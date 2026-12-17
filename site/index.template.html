@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Evonet AI Toolkit · 让 AI 帮你接入 Evonet 支付</title>
+<meta name="description" content="Evonet Integration Skill + Developer MCP：从需求澄清、方案选型、生成代码到沙箱验证，端到端完成 Evonet 收款集成。" />
+<style>
+:root{
+  --brand:#247BEA; --lift:#88C9FF; --lift2:#4EA5F5;
+  --navy:#0E2440; --navy2:#08152B; --navy3:#0C1D38;
+  --ink:#0E2440; --ink2:#2B4764; --mut:#5B7085; --dim:#8EA2B8;
+  --line:#DBE6F0; --line2:#D6E4F3; --bg:#F4F8FC; --tint:#EBF2F9;
+  --mint:#2FE0A6; --green:#12915f; --amber:#b86e00; --rose:#d4455a;
+  --font:"Satoshi","PingFang SC","Hiragino Sans","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;font:16px/1.65 var(--font);color:var(--ink);background:var(--navy2);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--lift2);outline-offset:3px;border-radius:10px}
+::selection{background:rgba(36,123,234,.28)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{background:var(--tint);color:var(--ink2);padding:1px 7px;border-radius:6px;font-size:.88em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.on-dark .eyebrow,.dark .eyebrow{color:var(--lift)}
+
+/* ===== floating glass nav ===== */
+.navw{position:fixed;top:16px;left:0;right:0;z-index:60;pointer-events:none}
+.nav{pointer-events:auto;max-width:1160px;margin:0 28px;margin-inline:auto;width:calc(100% - 56px);height:60px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 26px;
+  background:rgba(8,21,43,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 10px 40px -16px rgba(0,0,0,.6)}
+.nav svg{height:24px;width:auto;display:block}
+.nav .links{display:flex;gap:2px}
+.nav .links a{color:#c3d3e6;text-decoration:none;font-size:14px;padding:8px 14px;border-radius:999px;transition:.2s}
+.nav .links a:hover,.nav .links a.on{color:#fff;background:rgba(255,255,255,.1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;font:inherit;font-weight:600;font-size:15px;padding:13px 26px;border-radius:14px;text-decoration:none;transition:transform .2s var(--ease),background .2s,box-shadow .2s,border-color .2s}
+.btn.pill{border-radius:999px}
+.btn.p{background:var(--brand);color:#fff;box-shadow:0 10px 28px -10px rgba(36,123,234,.8)}
+.btn.p:hover{background:#3a8bf0;transform:translateY(-2px)}
+.btn.o{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.28)}
+.btn.o:hover{background:rgba(255,255,255,.14)}
+.btn.w{background:#fff;color:var(--navy)}
+.btn.w:hover{transform:translateY(-2px);box-shadow:0 14px 34px -12px rgba(0,0,0,.45)}
+.btn.s{padding:9px 20px;font-size:14px}
+
+/* ===== hero ===== */
+.hero{position:relative;color:#fff;padding:168px 0 150px;overflow:hidden;
+  background:radial-gradient(900px 520px at 78% 8%,rgba(36,123,234,.55),transparent 62%),radial-gradient(700px 500px at 0% 0%,rgba(78,165,245,.22),transparent 60%),linear-gradient(180deg,#0b2a52 0%,#0a2247 45%,#08152B 100%)}
+.hero::before{content:"";position:absolute;inset:0;opacity:.55;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(80% 70% at 60% 10%,#000,transparent 75%);mask-image:radial-gradient(80% 70% at 60% 10%,#000,transparent 75%)}
+.hero .in{position:relative;z-index:2;max-width:860px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--lift);border:1px solid rgba(136,201,255,.35);background:rgba(36,123,234,.14);padding:5px 14px;border-radius:999px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+h1{font-weight:700;font-size:clamp(46px,7.4vw,92px);line-height:.98;letter-spacing:-.045em;margin:22px 0 0}
+.hero .tag{font-size:clamp(20px,2.6vw,30px);font-weight:500;color:#dbe8f7;margin:18px 0 0;letter-spacing:-.01em}
+.acc{color:var(--lift2)}
+.on-dark .acc,.hero .acc,.dark .acc{color:var(--lift2)}
+.hero p.lead{max-width:600px;color:#b7cbe2;font-size:18px;margin:18px 0 32px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+
+/* floating info card (like “Now hiring”) */
+.float{position:relative;z-index:5;max-width:860px;margin:-92px auto 0;background:#fff;border-radius:28px;padding:30px 34px;box-shadow:0 40px 90px -40px rgba(8,21,43,.7);display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.float .st b{display:block;font-size:40px;line-height:1.05;letter-spacing:-.035em;color:var(--navy)}
+.float .st span{font-size:13.5px;color:var(--mut)}
+.float .top{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--green);font-size:14px;margin-bottom:-6px}
+.float .top i{width:8px;height:8px;border-radius:50%;background:#16b97a;box-shadow:0 0 0 4px rgba(22,185,122,.18)}
+
+/* ===== white sheet ===== */
+.sheet{position:relative;background:#fff;color:var(--ink);border-radius:56px 56px 0 0;margin-top:-34px;padding:140px 0 120px;z-index:3}
+.hero + .sheet{margin-top:-60px}
+.sec{padding-top:110px}
+.sec:first-child{padding-top:0}
+h2{font-weight:700;font-size:clamp(34px,5vw,60px);line-height:1.04;letter-spacing:-.04em;margin:10px 0 12px}
+.sub{color:var(--mut);max-width:620px;font-size:17px;margin:0 0 38px}
+.dark .sub{color:#aebfd3}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;transition:.3s var(--ease)}
+.card:hover{border-color:#b9d1ea;box-shadow:0 24px 50px -30px rgba(14,36,64,.45);transform:translateY(-3px)}
+.card h3{margin:0 0 8px;font-size:21px;letter-spacing:-.02em}
+.card p{margin:0;color:var(--mut);font-size:15.5px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ico{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#e5f0fd;color:#0b5d9f;font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:16px}
+
+/* stepper */
+.stepper{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:34px}
+.stepper button{background:var(--bg);border:1px solid var(--line);color:var(--mut);border-radius:18px;padding:16px 14px;cursor:pointer;text-align:left;font:inherit;transition:.25s var(--ease)}
+.stepper button .n{font-size:12px;color:var(--dim);font-weight:700}
+.stepper button .t{display:block;font-weight:700;color:var(--ink);font-size:15px;margin-top:2px;letter-spacing:-.01em}
+.stepper button:hover{border-color:#b9d1ea;background:#fff}
+.stepper button[aria-selected="true"]{background:var(--navy);border-color:var(--navy);box-shadow:0 18px 36px -18px rgba(14,36,64,.8)}
+.stepper button[aria-selected="true"] .n{color:var(--lift)}
+.stepper button[aria-selected="true"] .t{color:#fff}
+.pbar{height:4px;background:var(--tint);border-radius:4px;margin:16px 0;overflow:hidden}
+.pbar i{display:block;height:100%;width:16.6%;background:linear-gradient(90deg,var(--lift2),var(--brand));transition:width .45s var(--ease);border-radius:4px}
+.detail{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:30px}
+.detail h3{margin:0 0 8px;font-size:26px;letter-spacing:-.025em}
+.detail p{margin:0;color:var(--mut)}
+.detail ul{margin:14px 0 0;padding-left:20px;color:var(--ink2)}
+.detail li{margin:5px 0}
+.kv{display:grid;gap:12px;align-content:start}
+.kv div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kv small{display:block;color:var(--dim);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:3px}
+.kv span{font-size:14.5px;color:var(--ink2)}
+
+/* terminal */
+.term{background:var(--navy2);border-radius:28px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(8,21,43,.8);border:1px solid #16315a}
+.term .bar{display:flex;align-items:center;gap:7px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+.term .bar span{margin-left:10px;font-size:12.5px;color:#7f97b2}
+.term .bar button{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.18);color:#b7cbe2;border-radius:999px;font:inherit;font-size:12px;padding:3px 12px;cursor:pointer}
+.term .bar button:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.term .body{padding:22px 26px;height:420px;overflow:hidden;font-size:14.5px;line-height:1.65;display:flex;flex-direction:column;gap:10px;position:relative;color:#d4e2f1}
+.term .body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--navy2));pointer-events:none}
+.ln{animation:rise .35s ease both}
+.ln.u{color:#fff}.ln.u::before{content:"> ";color:var(--lift2);font-weight:700}
+.ln.a::before{content:"● ";color:#8b9dff}
+.ln.t{color:#9fd0ff;background:rgba(36,123,234,.16);border:1px solid rgba(136,201,255,.25);border-radius:12px;padding:8px 14px;font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
+.ln.t b{color:var(--mint);font-weight:600}
+.ln.n{color:#ffcb6b;font-size:13.5px}
+.caret{display:inline-block;width:8px;height:16px;background:var(--lift2);vertical-align:-3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== dark band (like Open roles) ===== */
+.dark{position:relative;background:var(--navy2);color:#fff;border-radius:56px;margin:0 -0px;padding:110px 0 120px;overflow:hidden;isolation:isolate}
+.dark::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(700px 360px at 30% 0%,rgba(36,123,234,.28),transparent 70%);}
+.dark::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background-image:radial-gradient(rgba(136,201,255,.35) 1.2px,transparent 1.4px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 60%);mask-image:linear-gradient(180deg,#000,transparent 60%)}
+.wiz{display:grid;grid-template-columns:1fr 1.12fr;gap:22px;align-items:start}
+.qbox{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:28px}
+.q{margin-bottom:22px}.q:last-child{margin-bottom:0}
+.q h4{margin:0 0 10px;font-size:13.5px;color:#aebfd3;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#e6eef8;border-radius:999px;padding:9px 16px;cursor:pointer;font:inherit;font-size:14.5px;transition:.2s}
+.opt:hover{border-color:rgba(255,255,255,.4)}
+.opt[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 8px 22px -8px rgba(36,123,234,.9)}
+.res{position:sticky;top:100px;background:#fff;color:var(--ink);border-radius:28px;padding:30px;box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}
+.res .tag{display:inline-block;font-size:12px;font-weight:700;color:#0b5d9f;background:#e5f0fd;border-radius:999px;padding:3px 12px}
+.res h3{font-size:34px;margin:12px 0 4px;letter-spacing:-.035em}
+.res p.why{color:var(--mut);margin:0 0 18px}
+.flow{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
+.flow li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--ink2)}
+.flow li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-weight:700;font-size:12.5px;display:grid;place-items:center;margin-top:1px}
+.note{border-radius:14px;padding:11px 15px;font-size:14px;margin-top:10px;border:1px solid #f1d9a3;background:#fff7e3;color:#6b4a06}
+.note.x{border-color:var(--line);background:var(--bg);color:var(--mut)}
+.fade{animation:rise .35s ease both}
+
+/* tools */
+.tbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.search{flex:1;min-width:240px;background:var(--bg);border:1px solid var(--line);border-radius:999px;color:var(--ink);padding:12px 20px;font:inherit;font-size:15px}
+.search::placeholder{color:var(--dim)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{background:#fff;border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600}
+.tabs button:hover{border-color:#b9d1ea}
+.tabs button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tool{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:.3s var(--ease)}
+.tool:hover{border-color:var(--brand);transform:translateY(-3px);box-shadow:0 22px 44px -26px rgba(36,123,234,.6)}
+.tool .nm{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--navy);font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tool .ds{display:block;color:var(--mut);font-size:14px;margin-top:8px;line-height:1.55}
+.tool .cp{display:block;font-size:11.5px;color:var(--dim);margin-top:10px}
+.b{font-family:var(--font);font-size:11px;border-radius:999px;padding:2px 9px;font-weight:700}
+.b.w{background:#fde8ec;color:var(--rose)}
+.b.r{background:#e1f6ed;color:var(--green)}
+.empty{grid-column:1/-1;color:var(--dim);padding:28px;text-align:center}
+.safe{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.safe div{background:var(--bg);border-radius:20px;padding:18px 20px;font-size:14.5px;color:var(--mut)}
+.safe b{display:block;color:var(--ink);margin-bottom:4px;font-size:15.5px}
+
+/* prompts */
+.prompts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.pr{display:flex;gap:14px;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:18px 22px;cursor:pointer;transition:.3s var(--ease)}
+.pr:hover{background:#fff;border-color:var(--brand);transform:translateY(-3px);box-shadow:0 22px 44px -28px rgba(36,123,234,.6)}
+.pr .q2{flex:1;font-size:15.5px;font-weight:500}
+.pr small{color:var(--brand);font-size:12px;font-weight:700;white-space:nowrap;background:#e5f0fd;border-radius:999px;padding:3px 10px}
+
+/* install */
+.agents{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.agents .opt{background:#fff;border-color:var(--line);color:var(--ink2);font-weight:600}
+.agents .opt[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:none}
+.inst{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.code{position:relative;background:var(--navy2);border-radius:22px;overflow:hidden}
+.code pre{margin:0;padding:20px 22px;overflow-x:auto;font-size:13.5px;line-height:1.75;color:#cfe2f6}
+.code .cb{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#cfe2f6;border-radius:999px;font:inherit;font-size:12px;padding:4px 12px;cursor:pointer}
+.code .cb:hover{background:rgba(255,255,255,.2);color:#fff}
+.code .cap{padding:12px 22px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#8ea2b8;padding-right:90px}
+.help{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:16px 20px;margin-top:18px;font-size:15px;color:var(--ink2)}
+
+/* status */
+.status{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.s{border-radius:24px;border:1px solid var(--line);background:#fff;padding:22px 24px}
+.s .h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;margin-bottom:8px}
+.s .h::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.s p{margin:0;color:var(--mut);font-size:14.5px}
+.s p b{color:var(--ink);display:block;font-size:16px;margin-bottom:3px;letter-spacing:-.01em}
+.s.ok .h{color:var(--green)}.s.no .h{color:var(--amber)}.s.na .h{color:var(--dim)}
+
+/* CTA */
+.ctaw{background:#fff;padding:0 0 110px}
+.ctab{position:relative;overflow:hidden;border-radius:36px;padding:64px 56px;color:#fff;display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between;
+  background:radial-gradient(120% 140% at 85% 0%,#4ea5f5 0%,transparent 55%),linear-gradient(120deg,#0b5d9f,#247BEA);box-shadow:0 40px 80px -40px rgba(36,123,234,.9)}
+.ctab h2{margin:0;font-size:clamp(30px,4.2vw,50px)}
+.ctab p{margin:10px 0 0;color:#dcecff;font-size:17px;max-width:520px}
+
+/* footer */
+footer{background:linear-gradient(180deg,#07111B 0%,#0A0C0F 160px);color:#ebf2f9;padding:72px 0 40px;position:relative;overflow:hidden}
+footer::before{content:"";position:absolute;inset:0;background:radial-gradient(820px 250px at 72% 0,rgba(2,117,221,.18),transparent 70%);pointer-events:none}
+.fgrid{position:relative;display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px}
+.fgrid svg{height:26px;width:auto;display:block}
+.fgrid p{color:#8ea2b8;font-size:14.5px;max-width:300px;margin:16px 0 0}
+.fgrid h5{margin:0 0 14px;font-size:12px;letter-spacing:.08em;color:#8ea2b8;font-weight:700}
+.fgrid ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fgrid a{color:#dbe8f7;text-decoration:none;font-size:14.5px}
+.fgrid a:hover{color:#fff;text-decoration:underline}
+.fbot{position:relative;margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;font-size:13px;color:#7f93aa}
+.fbot .live{display:inline-flex;align-items:center;gap:8px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--navy);border:1px solid var(--lift2);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:980px){
+  .nav .links{display:none}
+  .float{grid-template-columns:repeat(2,1fr);margin:-70px 20px 0}
+  .detail,.wiz,.inst{grid-template-columns:1fr}
+  .stepper{grid-template-columns:repeat(3,1fr)}
+  .tools,.safe,.status{grid-template-columns:1fr 1fr}
+  .res{position:static}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .sheet,.dark{border-radius:40px 40px 0 0}.dark{border-radius:40px}
+  .ctab{padding:44px 30px}
+}
+@media(max-width:620px){
+  .wrap{padding:0 20px}
+  .nav{width:calc(100% - 32px);padding-left:18px}
+  .hero{padding:130px 0 120px}
+  .g2,.tools,.safe,.status,.prompts,.g4{grid-template-columns:1fr}
+  .stepper{grid-template-columns:repeat(2,1fr)}
+  .float{grid-template-columns:1fr 1fr;padding:22px}
+  .float .st b{font-size:32px}
+  .term .body{height:380px}
+  .fgrid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">跳到主要内容</a>
+<div class="navw"><header class="nav">
+  <a href="#top" aria-label="Evonet AI Toolkit">{{LOGO}}</a>
+  <nav class="links" aria-label="页面导航"><a href="#flow">工作流</a><a href="#demo">演示</a><a href="#wizard">选型向导</a><a href="#tools">MCP 工具</a><a href="#install">安装</a><a href="#status">验证情况</a></nav>
+  <a class="btn p pill s" href="#install">立即安装</a>
+</header></div>
+
+<main id="main">
+<section class="hero" id="top"><div class="wrap"><div class="in">
+  <span class="chip"><i class="dot"></i>AI Toolkit · v1.1 · 官方文档为据</span>
+  <h1>Evonet<br />AI Toolkit</h1>
+  <p class="tag">让 AI 帮你接入 <span class="acc">Evonet 支付。</span></p>
+  <p class="lead">从澄清需求、选型、出方案、生成代码，到在沙箱里真实跑一笔支付。Integration Skill 负责「想清楚」，Developer MCP 负责「动起手」。</p>
+  <div class="cta"><a class="btn p" href="#wizard">试试选型向导</a><a class="btn o" href="#install">3 分钟安装</a></div>
+</div></div></section>
+
+<div class="wrap" style="position:relative;z-index:6">
+  <div class="float" id="stats" role="group" aria-label="工具包规模">
+    <div class="top"><i></i>Skill + MCP，可独立使用，组合更好</div>
+    <div class="st"><b data-n="3">3</b><span>集成方案<br />Drop-in / LinkPay / Direct API</span></div>
+    <div class="st"><b data-n="18">18</b><span>MCP 工具<br />按分组启用</span></div>
+    <div class="st"><b data-n="221">221</b><span>条官方结果码<br />含处理建议</span></div>
+    <div class="st"><b data-n="60" data-plus="1">60+</b><span>种支付方式<br />11 个分组</span></div>
+  </div>
+</div>
+
+<div class="sheet">
+<div class="wrap">
+
+<div class="sec" id="flow">
+  <span class="eyebrow">How it works</span>
+  <h2>Skill 想清楚，<span style="color:var(--brand)">MCP 动手做。</span></h2>
+  <p class="sub">两者可以单独使用，组合起来体验最好。点击下面的步骤，看 AI 在每一步具体做什么。</p>
+  <div class="g2">
+    <div class="card"><span class="ico">SKILL</span><h3>Integration Skill</h3><p>装进 Kiro / Cursor / Claude Code 等助手。按「澄清 → 方案文档（你确认后才写代码）→ 实现 → 评审」的流程工作，依据 21 份来自官方文档的参考资料，不凭印象编造 API；官方没写的会明确说「未覆盖」。</p></div>
+    <div class="card"><span class="ico">MCP</span><h3>Developer MCP</h3><p>18 个工具直连 Evonet 沙箱：建订单、发支付、查询、请款、退款、取消、钱包订阅，也能离线查测试卡与结果码。生产环境默认禁止写操作。</p></div>
+  </div>
+  <div class="stepper" id="stepper" role="tablist" aria-label="六步工作流"></div>
+  <div class="pbar"><i id="pfill"></i></div>
+  <div class="detail" id="detail" role="tabpanel" aria-live="polite"></div>
+</div>
+
+<div class="sec" id="demo">
+  <span class="eyebrow">Live walkthrough</span>
+  <h2>一句话，<span style="color:var(--brand)">走完全流程。</span></h2>
+  <p class="sub">下面是按 Skill 流程编排的演示脚本，不是实时调用。可以点右上角重播。</p>
+  <div class="term" aria-label="演示：AI 助手完成一次接入（演示脚本）">
+    <div class="bar"><i></i><i></i><i></i><span>agent · evonet-integration-assistant</span><button type="button" id="replay" aria-label="重播演示">重播</button></div>
+    <div class="body" id="term" role="log" aria-live="off"></div>
+  </div>
+</div>
+
+</div>
+
+<div class="wrap" style="margin-top:110px"></div>
+<div class="dark" id="wizard" style="margin:0 16px"><div class="wrap">
+  <span class="eyebrow" style="color:var(--lift)">Interactive</span>
+  <h2>选对<span class="acc">集成方案。</span></h2>
+  <p class="sub">把 Skill 里的选型决策表做成了向导，规则与 <code style="background:rgba(255,255,255,.12);color:#dbe8f7">router.md</code> 一致。点选即时出结果。</p>
+  <div class="wiz">
+    <div class="qbox">
+      <div class="q"><h4>① 业务场景</h4><div class="opts" data-k="scn">
+        <button class="opt" type="button" data-v="one" aria-pressed="true">一次性支付</button>
+        <button class="opt" type="button" data-v="cardsub" aria-pressed="false">卡订阅 / 循环 / 一键支付</button>
+        <button class="opt" type="button" data-v="walletsub" aria-pressed="false">钱包订阅（GCash、DANA、TNG…）</button></div></div>
+      <div class="q"><h4>② 最看重什么</h4><div class="opts" data-k="prio">
+        <button class="opt" type="button" data-v="fast" aria-pressed="true">最快上线</button>
+        <button class="opt" type="button" data-v="style" aria-pressed="false">结账页风格统一</button>
+        <button class="opt" type="button" data-v="ctrl" aria-pressed="false">完全自控流程与 UI</button></div></div>
+      <div class="q"><h4>③ PCI-DSS 能力</h4><div class="opts" data-k="pci">
+        <button class="opt" type="button" data-v="no" aria-pressed="true">没有 / 不想承担 SAQ-D</button>
+        <button class="opt" type="button" data-v="yes" aria-pressed="false">有 SAQ-D 资质</button></div></div>
+      <div class="q"><h4>④ 需要 Apple Pay / Google Pay 吗</h4><div class="opts" data-k="wallet">
+        <button class="opt" type="button" data-v="no" aria-pressed="true">不需要</button>
+        <button class="opt" type="button" data-v="yes" aria-pressed="false">需要</button></div></div>
+    </div>
+    <div class="res" id="res" role="region" aria-live="polite" aria-label="推荐结果"></div>
+  </div>
+</div></div>
+
+<div class="sheet" style="margin-top:-56px;padding-top:150px;padding-bottom:40px">
+<div class="wrap">
+
+<div class="sec" id="tools" style="padding-top:0">
+  <span class="eyebrow">Developer MCP</span>
+  <h2>18 个工具，<span style="color:var(--brand)">点一下复制。</span></h2>
+  <p class="sub"><span class="b w">写</span> 会创建或修改交易；<span class="b r">读</span> 只读。可按分组启用，也可整体切成只读模式。</p>
+  <div class="tbar"><input class="search" id="q" type="search" placeholder="搜索工具或功能，例如 refund、3DS、订阅…" aria-label="搜索工具" /><div class="tabs" id="tabs" role="group" aria-label="工具分组"></div></div>
+  <div class="tools" id="toolgrid"></div>
+  <div class="safe">
+    <div><b>生产默认拒绝写操作</b>需显式设置 <code>EVONET_ALLOW_PROD_WRITES=true</code></div>
+    <div><b>只读 / 分组启用</b><code>EVONET_READ_ONLY=true</code>、<code>--tools=reference</code></div>
+    <div><b>密钥不进对话</b>环境变量传入；<code>get_config</code> 永不回显完整 SignKey</div>
+  </div>
+</div>
+
+<div class="sec" id="prompts">
+  <span class="eyebrow">Try it</span>
+  <h2>装好之后，<span style="color:var(--brand)">对 AI 这样说。</span></h2>
+  <p class="sub">点击即可复制，粘贴到你的 AI 助手里。</p>
+  <div class="prompts" id="promptgrid"></div>
+</div>
+
+<div class="sec" id="install">
+  <span class="eyebrow">Install</span>
+  <h2>三步<span style="color:var(--brand)">装好。</span></h2>
+  <p class="sub">先选你用的 AI 助手，命令会跟着变。</p>
+  <div class="agents" id="agents" role="group" aria-label="选择 AI 助手"></div>
+  <div class="inst">
+    <div class="code"><div class="cap">① 安装 Skill（复制整个文件夹，含 references/）</div><pre id="c1"></pre><button class="cb" type="button" data-copy="c1">复制</button></div>
+    <div class="code"><div class="cap">② 构建 MCP</div><pre id="c2">cd mcp/evonet-developer-mcp-server
+npm install &amp;&amp; npm run build
+npm test    # 可选：本地 mock 冒烟测试</pre><button class="cb" type="button" data-copy="c2">复制</button></div>
+  </div>
+  <div class="code" style="margin-top:18px"><div class="cap" id="cap3">③ 配置 MCP</div><pre id="c3"></pre><button class="cb" type="button" data-copy="c3">复制</button></div>
+  <div class="help" id="help"></div>
+</div>
+
+<div class="sec" id="status">
+  <span class="eyebrow">Transparency</span>
+  <h2>验证情况，<span style="color:var(--brand)">如实说。</span></h2>
+  <p class="sub">哪些真的跑过，哪些还没有。</p>
+  <div class="status">
+    <div class="s ok"><div class="h">已通过</div><p><b>MCP 编译</b>npm run build</p></div>
+    <div class="s ok"><div class="h">已通过</div><p><b>MCP 全部工具</b>本地 mock Evonet + 真实 MCP 协议：请求头、请求体、路径、生产保护、只读、分组</p></div>
+    <div class="s ok"><div class="h">已通过</div><p><b>Node 参考实现</b>建单 / 服务端确认 / Webhook 幂等 / 退款</p></div>
+    <div class="s no"><div class="h">未做</div><p><b>真实 Evonet 沙箱联调</b>需要客户经理提供测试账号</p></div>
+    <div class="s no"><div class="h">未做</div><p><b>Drop-in 页面浏览器渲染</b>需要真实 sessionID</p></div>
+    <div class="s na"><div class="h">未实现</div><p><b>开发者中心类能力</b>OAuth、密钥托管、验收自动化：依赖未公开的内部接口</p></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div class="ctaw"><div class="wrap">
+  <div class="ctab">
+    <div><h2>Ready to connect?</h2><p>需要沙箱账号、生产地址或开通币种与支付方式，请联系 Evonet 客户经理。</p></div>
+    <a class="btn w pill" href="mailto:contact@evonetglobal.com">contact@evonetglobal.com</a>
+  </div>
+</div></div>
+</main>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><a href="#top" aria-label="Evonet">{{LOGO}}</a><p>Your payment specialist in Asia-Pacific. 本页介绍 Evonet AI Toolkit：让 AI 助手更快、更稳地完成 Evonet 接入。</p></div>
+    <div><h5>TOOLKIT</h5><ul><li><a href="#flow">工作流</a></li><li><a href="#wizard">选型向导</a></li><li><a href="#tools">MCP 工具</a></li><li><a href="#install">安装</a></li></ul></div>
+    <div><h5>RESOURCES</h5><ul><li><a href="https://developer.evonetonline.com">开发者中心</a></li><li><a href="https://developer.evonetonline.com/llms.txt">文档索引（llms.txt）</a></li><li><a href="https://payment-demo.everonet.com">支付演示</a></li><li><a href="https://hub.evonetonline.com">商户门户</a></li></ul></div>
+    <div><h5>COMPANY</h5><ul><li><a href="https://evonetglobal.com">evonetglobal.com</a></li><li><a href="mailto:contact@evonetglobal.com">联系我们</a></li></ul></div>
+  </div>
+  <div class="fbot"><span>© 2026 Evonet. 本页为内部工具包介绍页，生产地址、密钥与开通流程以客户经理和商户门户为准。</span><span class="live"><i class="dot"></i>事实来源：官方文档 88 页（2026-12-16）</span></div>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1600)}
+function copy(text){
+  function fb(){var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('已复制')}catch(e){toast('复制失败，请手动选择')}document.body.removeChild(a)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){toast('已复制')},fb)}else fb()
+}
+
+/* ---------- 演示终端（演示脚本，非实时调用） ---------- */
+var script=[
+ ['u','我要用 Evonet 接入中国香港 HKD 支付，信用卡 + 八达通，用 Drop-in，并在沙箱跑一笔测试支付。'],
+ ['a','先确认：单次还是订阅？技术栈和 Webhook 公网地址？'],
+ ['u','单次，Node + React，Webhook 用隧道。'],
+ ['a','选定 <b style="color:#fff">Drop-in</b>：要自定义结账页，又不想承担完整 PCI-DSS。未选 Direct API（需 SAQ-D）、LinkPay（定制度有限）。'],
+ ['n','⚠ 八达通 Octopus：HKD，单笔上限 3,000；是否已开通需向客户经理确认'],
+ ['n','⚠ Drop-in 的 3DS 与请款方式由 Evonet 商户配置决定（请求里没有对应参数），已列入待确认'],
+ ['a','方案已写入 <b style="color:#fff">EVONET_INTEGRATION_PLAN.md</b>。<b style="color:#fff">请确认后我再生成代码。</b>'],
+ ['u','确认方案。'],
+ ['t','$ check_connection → <b>鉴权通过（C0005 属正常探测）</b>'],
+ ['t','$ create_interaction {currency:"HKD", value:"100"} → <b>S0000 · sessionID</b>'],
+ ['a','前端用 sessionID 初始化 Drop-in；支付成功以服务端查询为准。测试卡 4682361588139983，OTP 123456。'],
+ ['t','$ get_interaction → <b>paid: true（S0000 + Paid + captured）</b>'],
+ ['a','<b style="color:#fff">交付说明</b>：已验证建单/查询/Webhook 幂等（本地 mock）；<span style="color:#ffcb6b">未验证</span>真实沙箱、八达通开通、生产 endpoint。']
+];
+var term=$('#term'),run=0;
+function play(){
+  var id=++run;term.innerHTML='';
+  if(reduce){script.forEach(function(s){add(s,true)});return}
+  var i=0;(function next(){
+    if(id!==run||i>=script.length)return;
+    var s=script[i++];var el=add(s,false);
+    if(s[0]==='u'||s[0]==='a'){typeInto(el,s[1],id,function(){setTimeout(next,s[0]==='u'?500:650)})}
+    else{setTimeout(next,s[0]==='t'?750:500)}
+  })();
+}
+function add(s,full){
+  var d=document.createElement('div');d.className='ln '+s[0];
+  if(full||s[0]==='t'||s[0]==='n')d.innerHTML=s[1];
+  term.appendChild(d);term.scrollTop=term.scrollHeight;return d;
+}
+function typeInto(el,html,id,done){
+  var tmp=document.createElement('div');tmp.innerHTML=html;var text=tmp.textContent,n=0;
+  if(/</.test(html)){el.innerHTML=html;done();return}
+  el.innerHTML='<span></span><i class="caret"></i>';var sp=el.firstChild;
+  (function tick(){
+    if(id!==run)return;n+=2;sp.textContent=text.slice(0,n);term.scrollTop=term.scrollHeight;
+    if(n>=text.length){var c=el.querySelector('.caret');if(c)c.remove();done()}else setTimeout(tick,16)
+  })();
+}
+$('#replay').addEventListener('click',play);
+
+/* ---------- 统计数字动画（默认已是最终值，滚动到时重放） ---------- */
+var stats=document.querySelectorAll('.float .st b');
+function countUp(el){
+  var to=+el.dataset.n,plus=el.dataset.plus?'+':'';
+  if(reduce)return;
+  var t0=null;(function f(t){if(!t0)t0=t;var p=Math.min((t-t0)/900,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)))+(p===1?plus:'');if(p<1)requestAnimationFrame(f)})(performance.now());
+}
+if('IntersectionObserver' in window&&!reduce){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){stats.forEach(countUp);io.disconnect()}})},{threshold:.5});io.observe($('#stats'));
+}
+
+/* ---------- 六步工作流 ---------- */
+var steps=[
+ {t:'澄清需求',h:'一次问完，不挤牙膏',d:'确认市场/币种、支付方式、业务场景、3DS、环境、技术栈和回调地址，缺什么问什么。',out:'scenario_profile（结构化需求）',ref:'shared-models/scenario-profile.yaml',li:['市场与币种 → 决定可用支付方式','场景：一次性 / 绑卡 / 订阅 / 按需代扣 / 一键支付','Webhook 必须是 Evonet 能访问的公网 HTTPS']},
+ {t:'选型与校验',h:'选对方案并说明理由',d:'在 Drop-in / LinkPay / Direct API 中选一个，写明被否决的备选；再用路由表里的组合校验拦住不合法的组合，卡 + Direct API 要过 PCI 门禁。',out:'选型结论 + 否决理由',ref:'references/router.md',li:['Apple Pay / Google Pay → 只能 Drop-in / LinkPay','无 SAQ-D 能力 → 不选 Direct API，坚持时先问','钱包订阅不属于三方案，走 POST /paymentMethod']},
+ {t:'方案文档',h:'EVONET_INTEGRATION_PLAN.md',d:'需求摘要、选型理由、流程图、凭据清单、接口顺序、状态机与 Webhook 策略、测试计划、风险与待确认项。输出后会停下来，等你确认才继续。',out:'方案文档（硬门禁）',ref:'references/output/solution-template.md',li:['你没有明确确认之前，不会生成任何代码','商户配置相关事项列入「待确认」','提示联系客户经理获取沙箱账号与 Go-live Checklist']},
+ {t:'生成代码',h:'后端保管密钥，前端接 SDK',d:'先探索现有项目，再按分支文件里的清单取官方文档，生成后端（建单、查询、请款、退款、Webhook）、前端、测试和 SETUP_GUIDE.md。',out:'可运行代码 + 测试 + 指南',ref:'references/variants/*.md · shared/implementation-rules.md',li:['密钥只从环境变量读取，绝不进前端或日志','Webhook 返回纯文本 SUCCESS，幂等，关键业务查询复核','交付前按清单自查，缺项先补齐']},
+ {t:'沙箱验证',h:'用 MCP 真实跑一遍',d:'确认连通 → 建单 → 按 action 引导 3DS/跳转 → 查询最终状态；失败时用官方结果码给出处理建议。',out:'验证记录',ref:'check_connection → create_interaction → get_interaction',li:['result.code=S0000 只是调用成功，还要看状态','生产环境默认拒绝写操作','没有真实跑过的，不声称「已验证」']},
+ {t:'交付说明',h:'讲清楚做了什么、没做什么',d:'选了什么方案及理由、改了哪些文件、哪些已验证（具体到命令/用例）、哪些未验证或需你和客户经理确认。',out:'交付摘要',ref:'SKILL.md · 交付说明',li:['已验证 / 未验证 / 待确认三栏分开写','生产配置、币种开通、Go-live Checklist 一律列为待确认']}
+];
+var cur=0,sb=$('#stepper');
+steps.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.innerHTML='<span class="n">0'+(i+1)+'</span><span class="t">'+s.t+'</span>';b.addEventListener('click',function(){setStep(i)});b.addEventListener('keydown',function(e){if(e.key==='ArrowRight')setStep(Math.min(cur+1,5),1);if(e.key==='ArrowLeft')setStep(Math.max(cur-1,0),1)});sb.appendChild(b)});
+function setStep(i,focus){cur=i;var s=steps[i];
+  Array.prototype.forEach.call(sb.children,function(b,k){b.setAttribute('aria-selected',k===i?'true':'false');b.tabIndex=k===i?0:-1;if(focus&&k===i)b.focus()});
+  $('#pfill').style.width=((i+1)/6*100)+'%';
+  $('#detail').innerHTML='<div><h3>'+s.h+'</h3><p>'+s.d+'</p><ul>'+s.li.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div><div class="kv"><div><small>产出</small><span>'+s.out+'</span></div><div><small>依据 / 工具</small><span class="mono" style="font-size:13px">'+esc(s.ref)+'</span></div></div>';
+}
+setStep(0);
+
+/* ---------- 选型向导（规则与 router.md 一致） ---------- */
+var st={scn:'one',prio:'fast',pci:'no',wallet:'no'};
+var info={
+ dropin:{n:'Drop-in',tag:'嵌入式收银组件',why:'嵌入你的结账页、外观可定制，敏感数据由 Evonet 处理，PCI 负担降低。',steps:['后端 <code>POST /interaction</code> 取 <code>sessionID</code>','前端 <code>new DropInSDK({sessionID,…})</code> 渲染','四个回调只更新界面','Webhook / <code>GET /interaction</code> 确认已支付'],ref:'references/variants/drop-in.md'},
+ linkpay:{n:'LinkPay',tag:'托管收银台 / 支付链接',why:'集成最简单，只需一个跳转链接，PCI 负担最低。',steps:['后端 <code>POST /interaction</code> 取 <code>linkUrl</code>','把用户重定向（或把链接发给用户）','returnUrl 回跳只是用户端跳转，<b>不能当支付成功依据</b>','Webhook / <code>GET /interaction</code> 确认已支付'],ref:'references/variants/linkpay.md'},
+ direct:{n:'Direct API',tag:'直连 API',why:'完全自控 UI 与流程，但商户承担 PCI-DSS（SAQ-D）。',steps:['自建 UI，后端 <code>POST /payment</code>','按响应 <code>action.type</code> 处理 3DS / 跳转 / 二维码','Webhook 返回纯文本 <code>SUCCESS</code>','authorized 后 Capture；退款用交易号'],ref:'references/variants/direct-api.md'}
+};
+function recommend(){
+  var ex=[],warn=[],key,wallet=st.wallet==='yes';
+  if(st.scn==='walletsub'){
+    return {special:true,steps:['<code>POST /paymentMethod</code> 申请 Token（<b>不扣款</b>）','用户跳转到钱包侧授权','从 Webhook 或 <code>GET /paymentMethod</code> 取 <code>token.value</code>','首次及后续扣款：<code>POST /payment</code>（type=token）'],warn:['支持：GCash/Maya、DANA、TrueMoney、Rabbit LINE Pay、TNG/Boost、Kakao Pay/Naver Pay、GrabPay、AlipayHK、Alipay。'],ex:[],ref:'references/variants/subscription-wallet.md'};
+  }
+  if(wallet)ex.push('Direct API：Apple Pay / Google Pay 只支持 Drop-in 与 LinkPay');
+  if(st.pci==='no')ex.push('Direct API：没有 SAQ-D 能力，不应自行收集卡信息');
+  var directOK=!wallet&&st.pci==='yes';
+  if(st.prio==='ctrl'){
+    if(directOK)key='direct';
+    else{key='dropin';warn.push('你想完全自控，但'+(wallet?'需要 Apple Pay / Google Pay':'没有 SAQ-D 资质')+'，Direct API 不适用；Drop-in 定制度最高，作为替代。'+(st.pci==='no'?'若坚持 Direct API，请先确认 PCI-DSS 合规路径（Skill 不会自动替你改选）。':''))}
+  }else key=st.prio==='fast'?'linkpay':'dropin';
+  if(st.scn==='cardsub'){
+    warn.push('订阅：首次带 <code>userInfo.reference</code> + <code>recurringProcessingModel</code> 生成 Token；<b>后续扣款统一走 POST /payment + token</b>。'+(key==='linkpay'?' LinkPay 页面上用户需勾选同意条款才会生成 Token。':''));
+    if(wallet)warn.push('Apple Pay / Google Pay 订阅仅 Drop-in / LinkPay 支持。');
+  }
+  if(key==='direct')warn.push('卡信息只在服务端处理，沙箱只用官方测试卡；开启 3DS 时 <code>returnURL</code> 必填。');
+  var r=info[key];r.key=key;r.warn=warn;r.ex=ex.filter(function(e){return e.indexOf(r.n+'：')!==0});return r;
+}
+function renderRes(){
+  var r=recommend(),h='<div class="fade">';
+  if(r.special)h+='<span class="tag">不属于三种集成方案</span><h3>钱包订阅</h3><p class="why">走 <code>POST /paymentMethod</code> 单独的流程。</p>';
+  else h+='<span class="tag">'+r.tag+'</span><h3>推荐：'+r.n+'</h3><p class="why">'+r.why+'</p>';
+  h+='<ol class="flow">'+r.steps.map(function(s,i){return '<li><i>'+(i+1)+'</i><span>'+s+'</span></li>'}).join('')+'</ol>';
+  r.warn.forEach(function(w){h+='<div class="note">'+w+'</div>'});
+  if(r.ex.length)h+='<div class="note x"><b>已排除：</b><br>'+r.ex.join('<br>')+'</div>';
+  h+='<div class="note x">参考：<code>'+r.ref+'</code> · 共同要求：以 Webhook 或服务端查询为准发货；写请求带 <code>Idempotency-Key</code>；币种/支付方式是否开通需向客户经理确认。</div></div>';
+  $('#res').innerHTML=h;
+}
+document.querySelectorAll('.opts[data-k]').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('.opt');if(!b)return;st[g.dataset.k]=b.dataset.v;Array.prototype.forEach.call(g.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false')});renderRes()})});
+renderRes();
+
+/* ---------- MCP 工具 ---------- */
+var tools=[
+ ['config','configure_evonet',1,'配置 keyId / signKey / 环境 / baseUrl / webhook / returnUrl，默认 0600 权限持久化'],
+ ['config','get_config',0,'查看当前配置，signKey 脱敏'],
+ ['config','clear_config',1,'清除本地凭据与配置'],
+ ['config','check_connection',0,'只读探测连通性与鉴权，C0005 表示鉴权通过'],
+ ['payments','create_payment',1,'POST /payment：card / e-wallet / token；3DS 缺 returnURL 提前报错；返回 nextStep'],
+ ['payments','get_payment',0,'查询单笔交易状态'],
+ ['payments','capture_payment',1,'对 authorized 交易请款'],
+ ['payments','refund_payment',1,'对 captured 交易全额或部分退款'],
+ ['payments','cancel_payment',1,'取消未请款交易'],
+ ['interactions','create_interaction',1,'同时返回 sessionID 与 linkUrl；订阅需 userInfo.reference'],
+ ['interactions','get_interaction',0,'查询订单；paid 按 S0000 + Paid + captured 计算'],
+ ['subscriptions','create_payment_method',1,'钱包订阅申请 Token（POST /paymentMethod，不扣款）'],
+ ['subscriptions','get_payment_method',0,'查询钱包订阅 Token 申请结果'],
+ ['reference','list_test_cards',0,'测试卡、3DS OTP、特殊金额触发'],
+ ['reference','list_payment_methods',0,'支付方式 / Alias / 币种 / 限额，可按市场筛选并附 action 流程'],
+ ['reference','explain_result_code',0,'221 条官方结果码：含义、分类、处理建议'],
+ ['reference','get_status_guide',0,'状态机、成功判定、Webhook 与幂等规则'],
+ ['reference','describe_api',0,'端点、请求头、三种方案速查']
+];
+var groups=['all','config','payments','interactions','subscriptions','reference'],gcur='all',tabs=$('#tabs');
+groups.forEach(function(g){var b=document.createElement('button');b.type='button';b.dataset.g=g;b.textContent=(g==='all'?'全部':g)+' '+(g==='all'?18:tools.filter(function(t){return t[0]===g}).length);b.addEventListener('click',function(){gcur=g;drawTools()});tabs.appendChild(b)});
+function drawTools(){
+  var q=$('#q').value.trim().toLowerCase();
+  Array.prototype.forEach.call(tabs.children,function(b){b.setAttribute('aria-pressed',b.dataset.g===gcur?'true':'false')});
+  var list=tools.filter(function(t){return (gcur==='all'||t[0]===gcur)&&(!q||(t[1]+' '+t[3]+' '+t[0]).toLowerCase().indexOf(q)>-1)});
+  var grid=$('#toolgrid');grid.innerHTML='';
+  if(!list.length){grid.innerHTML='<div class="empty">没有匹配的工具</div>';return}
+  list.forEach(function(t){var b=document.createElement('button');b.type='button';b.className='tool';b.setAttribute('aria-label','复制工具名 '+t[1]);
+    b.innerHTML='<span class="nm"><span>'+t[1]+'</span><span class="b '+(t[2]?'w">写':'r">读')+'</span></span><span class="ds">'+esc(t[3])+'</span><span class="cp">'+t[0]+' · 点击复制</span>';
+    b.addEventListener('click',function(){copy(t[1])});grid.appendChild(b)});
+}
+$('#q').addEventListener('input',drawTools);drawTools();
+
+/* ---------- 示例 Prompt ---------- */
+var prompts=[
+ ['我要用 Evonet 接入中国香港 HKD 支付，支持信用卡和八达通，用 Drop-in 方案，并在沙箱里跑一笔测试支付。','端到端'],
+ ['帮我选 Evonet 的集成方案：SaaS 订阅，要支持 Apple Pay，团队没有 PCI 资质。','选型'],
+ ['检查 Evonet 沙箱连接是否正常。','连通性'],
+ ['创建一个 100 HKD 的 LinkPay 订单，把支付链接给我。','LinkPay'],
+ ['用测试卡发起一笔 100 HKD 的沙箱支付并开启 3DS，告诉我下一步怎么做。','Direct API'],
+ ['I0051 是什么错误？该怎么处理？','结果码'],
+ ['给我日本市场 JPY 可用的支付方式和 Alias，以及各自的 action 处理流程。','支付方式'],
+ ['为我的 Node 后端写一个 Evonet Webhook 处理器：纯文本 SUCCESS、幂等、查询复核。','Webhook']
+];
+var pg=$('#promptgrid');prompts.forEach(function(p){var b=document.createElement('button');b.type='button';b.className='pr';b.innerHTML='<span class="q2">'+esc(p[0])+'</span><small>'+p[1]+' · 复制</small>';b.addEventListener('click',function(){copy(p[0])});pg.appendChild(b)});
+
+/* ---------- 安装（按助手切换） ---------- */
+var agents=[
+ {n:'Kiro',dir:'.kiro/skills/',mcp:'.kiro/settings/mcp.json',note:'Kiro 是 AI 编码 IDE。<b>.kiro/skills/</b> 是它加载 Skill 的目录：把 evonet-integration-assistant 整个文件夹放进去，Kiro 就能按需调用。放在项目根目录下只对该项目生效。'},
+ {n:'Claude Code',dir:'.claude/skills/',mcp:'.mcp.json 或 claude_desktop_config.json',note:'放在项目的 <b>.claude/skills/</b> 下。MCP 配置文件位置以你使用的 Claude 客户端为准。'},
+ {n:'Codex',dir:'.codex/skills/',mcp:'以 Codex 当前版本为准',note:'放在 <b>.codex/skills/</b> 下。MCP 配置位置请以 Codex 当前文档为准。'},
+ {n:'Cursor',dir:'（以 Cursor 当前版本的 skills / rules 目录为准）',mcp:'.cursor/mcp.json',note:'Cursor 的 Skill / 规则目录随版本变化，这里不替你猜路径；MCP 配置文件是 <b>.cursor/mcp.json</b>。'},
+ {n:'WorkBuddy',dir:'~/.workbuddy/skills/',mcp:'以 WorkBuddy 当前版本为准',note:'放在用户目录 <b>~/.workbuddy/skills/</b> 下。'}
+];
+var ac=0,ab=$('#agents');
+agents.forEach(function(a,i){var b=document.createElement('button');b.type='button';b.className='opt';b.textContent=a.n;b.addEventListener('click',function(){ac=i;drawInstall()});ab.appendChild(b)});
+var mcpJson='{\n  "mcpServers": {\n    "evonet-developer": {\n      "command": "node",\n      "args": ["/绝对路径/evonet-ai/mcp/evonet-developer-mcp-server/dist/index.js"],\n      "env": {\n        "EVONET_KEY_ID": "kid_xxx",\n        "EVONET_SIGN_KEY": "sk_sandbox_xxx",\n        "EVONET_ENV": "UAT"\n      }\n    }\n  }\n}';
+function drawInstall(){
+  var a=agents[ac];
+  Array.prototype.forEach.call(ab.children,function(b,i){b.setAttribute('aria-pressed',i===ac?'true':'false')});
+  var unknown=/^（/.test(a.dir);
+  var target=unknown?'<你的 Agent 的 skills 目录>':a.dir;
+  $('#c1').textContent='cp -r skills/evonet-integration-assistant '+target+'\n# '+a.n+(unknown?'：目录请以其当前版本为准':'：'+a.dir);
+  $('#c3').textContent=mcpJson;
+  $('#cap3').textContent='③ 配置 MCP · 写入 '+a.mcp+'（密钥用环境变量，不要贴进对话）';
+  $('#help').innerHTML='<b>'+a.n+'：</b>'+a.note;
+}
+drawInstall();
+document.querySelectorAll('.cb').forEach(function(b){b.addEventListener('click',function(){copy($('#'+b.dataset.copy).textContent)})});
+
+/* ---------- 导航高亮 ---------- */
+if('IntersectionObserver' in window){
+  var links=document.querySelectorAll('.nav .links a');
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('[id="flow"],[id="demo"],[id="wizard"],[id="tools"],[id="install"],[id="status"]').forEach(function(s){so.observe(s)});
+}
+play();
+})();
+</script>
+</body>
+</html>

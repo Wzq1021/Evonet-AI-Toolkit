@@ -1,0 +1,105 @@
+version: 0.2
+description: Evonet 集成需求归一化结构（scenario_profile）。字段取值尽量贴近 Evonet API 字段，便于代码生成直接映射。校验规则见 references/router.md。
+
+profile:
+  market:
+    type: list<string>
+    required: true
+    note: 目标市场，如 HK / JP / TW / KR / SG / TH / MY / ID / PH / CN / Global。决定可用支付方式（references/shared/payment-methods.md）
+
+  currency:
+    type: list<string>
+    required: true
+    note: ISO-4217，如 HKD / JPY / MYR
+
+  payment_method_type:
+    type: list<enum>
+    required: true
+    values: [card, e-wallet, onlineBanking, bankTransfer, cash, buyNowPayLater, carrierBilling, points, prepaidCard, applePay, googlePay]
+    note: 对应 paymentMethod.type；applePay / googlePay 只支持 drop_in / linkpay
+
+  payment_brand:
+    type: list<string>
+    required: false
+    note: 钱包 / 本地支付的 Alias（paymentBrand），必须来自 references/shared/payment-methods.md，不要猜
+
+  integration_mode:
+    type: enum
+    required: true
+    values:
+      - drop_in
+      - linkpay
+      - direct_api
+      - payment_method_api   # 钱包订阅：POST /paymentMethod，不属于三种集成方案
+
+  scenario:
+    type: enum
+    required: true
+    values:
+      - one_time        # 一次性支付
+      - saved_card      # 绑卡 / 已存卡支付
+      - subscription    # recurringProcessingModel=Subscription
+      - unscheduled     # recurringProcessingModel=Unscheduled（按需代扣）
+      - cof             # recurringProcessingModel=COF（一键支付）
+      - auth_only       # 仅认证 / 零额授权（isFirstCITTxn）
+
+  recurring_processing_model:
+    type: enum
+    required_if:
+      scenario: [subscription, unscheduled, cof]
+    values: [Subscription, Unscheduled, COF]
+    note: COF 只出现在 POST /payment 的枚举；POST /interaction（Drop-in / LinkPay）的枚举只有 Subscription / Unscheduled
+
+  authentication_3ds:
+    type: boolean
+    required: false
+    default: true
+    note: 对应 allowAuthentication；为 true 时 returnURL 必填
+
+  capture_mode:
+    type: enum
+    required: false
+    values: [immediate, delayed, manual]
+    note: 仅 Direct API 可由请求控制：immediate → captureAfterHours="0"；delayed → 指定小时数；manual → 自行调用 Capture。Drop-in / LinkPay 由 Evonet 商户配置决定，写入待确认项
+
+  environment:
+    type: enum
+    required: true
+    values: [UAT, PROD]
+    default: UAT
+    note: PROD 不自动执行任何写操作
+
+  stack:
+    type: object
+    required: false
+    fields:
+      backend: string
+      frontend: string
+
+  notification:
+    type: object
+    required: true
+    fields:
+      webhook_url: string    # Evonet 必须能访问的公网 HTTPS 地址
+      return_url: string
+
+  capabilities:
+    type: object
+    required: false
+    fields:
+      refund: boolean
+      partial_refund: boolean
+      dispute: boolean       # 公开文档无争议 API，见 references/shared/dispute.md
+
+  notes:
+    type: list<string>
+    required: false
+    note: 如 "PCI-DSS: certified" / "PCI-DSS: in_progress, sandbox only"
+
+workflow_branch:
+  type: enum
+  values: [drop-in, linkpay, direct-api, wallet-pay, subscription-card, subscription-wallet]
+
+variant_file:
+  type: string
+  note: 由 router.md 的路由表决定
