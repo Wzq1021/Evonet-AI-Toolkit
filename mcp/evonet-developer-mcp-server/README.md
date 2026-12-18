@@ -65,9 +65,10 @@ npm test        # 可选：本地 mock 冒烟测试
 | `EVONET_BASE_URL` | 覆盖 API 根地址。UAT 默认 `https://sandbox.evonetonline.com`；PROD 默认 `https://api.evonetonline.com`（官方 Migration Guide），**以商户门户下发为准** |
 | `EVONET_WEBHOOK_URL` / `EVONET_RETURN_URL` | 默认的异步通知 / 跳转地址 |
 | `EVONET_CONFIG_DIR` | 配置文件目录，默认 `~/.evonet-mcp` |
-| `EVONET_TOOLS` 或 `--tools=` | 只启用指定工具分组，逗号分隔：`config`、`payments`、`interactions`、`subscriptions`、`reference`，默认全部 |
+| `EVONET_TOOLS` 或 `--tools=` | 只启用指定工具分组，逗号分隔：`config`、`payments`、`interactions`、`subscriptions`、`reference`、`docs`，默认全部 |
 | `EVONET_READ_ONLY` | `true` 时隐藏所有会创建/修改交易的工具 |
 | `EVONET_ALLOW_PROD_WRITES` | 生产环境下默认**拒绝**写操作；设为 `true` 才放行 |
+| `EVONET_DEBUG_LOG` | 设为文件路径后，每次出站调用追加一行脱敏日志（见「安全」）。默认关闭 |
 
 建议只启用你需要的分组，例如只做联调查询：`--tools=reference,interactions` 加 `EVONET_READ_ONLY=true`。
 
@@ -77,7 +78,7 @@ npm test        # 可选：本地 mock 冒烟测试
 2. 「用测试卡发起一笔 100 HKD 的沙箱支付并开启 3DS」。
 3. 「创建一个 100 HKD 的 Drop-in 订单，并告诉我 sessionID」。
 
-## 可用工具（18 个）
+## 可用工具（21 个）
 
 ### config
 
@@ -97,6 +98,7 @@ npm test        # 可选：本地 mock 冒烟测试
 | `capture_payment` | 对 authorized 请款 |
 | `refund_payment` | 对 captured 全额/部分退款 |
 | `cancel_payment` | 取消未请款交易 |
+| `diagnose_payment` | 排障（只读）：`kind=payment` 查 `GET /payment/{id}`，`kind=interaction` 查 `GET /interaction/{id}`，返回结论、依据与建议的下一步 |
 
 ### interactions（Drop-in / LinkPay）
 
@@ -122,6 +124,13 @@ npm test        # 可选：本地 mock 冒烟测试
 | `get_status_guide` | 状态机、成功判定、Webhook 规则 |
 | `describe_api` | 端点/请求头/三种方案速查 |
 
+### docs（需要访问 developer.evonetonline.com，无需凭据）
+
+| 工具 | 说明 |
+|---|---|
+| `docs_search` | 在官方 `llms.txt` 索引里按关键词找页面（索引只含标题与摘要） |
+| `docs_read` | 读一页官方文档 Markdown 原文；只接受 `https://developer.evonetonline.com` 下的地址，其它域名、`http`、带账号密码的 URL 一律拒绝，不跟随重定向；超过 60000 字符截断 |
+
 `create_*` 工具都支持 `extra` 参数，用来传 `transInitiator`、`tradeInfo`、`authentication`、`metadata` 等未单独列出的字段（不会覆盖核心字段）。
 
 ## 已知限制与注意
@@ -137,8 +146,8 @@ npm test        # 可选：本地 mock 冒烟测试
 - 配置文件目录 `0700`、文件 `0600`。
 - signKey 只发往你配置的 Evonet 地址（`EVONET_BASE_URL` 或默认官方地址）。请确认 `EVONET_BASE_URL` 指向 Evonet 官方域名。
 - 生产环境默认禁止通过 MCP 创建/修改交易（`EVONET_ALLOW_PROD_WRITES`）。
-- 卡号属敏感数据，仅用沙箱测试卡；MCP 不记录请求体到磁盘。
+- 卡号属敏感数据，仅用沙箱测试卡。默认不记录请求体到磁盘；设置 `EVONET_DEBUG_LOG=<文件>` 后才会把每次出站调用追加到该文件（权限 `0600`），其中卡号只留后四位，CVV / SignKey / 授权头不写入，`token.value` 只留末 4 位。排障完成后请关闭或删除该文件。
 
 ## 版本
 
-遵循 Semver。当前 `1.1.0`（相对 1.0.0：补全缺失源文件、`create_interaction` 修正为同时返回 sessionID/linkUrl、新增钱包订阅工具、官方 200+ 结果码、工具分组/只读/生产保护）。
+遵循 Semver。当前 `1.2.0`（1.1.0 → 1.2.0：新增 `diagnose_payment`、`docs_search`、`docs_read`、`EVONET_DEBUG_LOG`、`docs` 分组。1.0.0 → 1.1.0：相对 1.0.0：补全缺失源文件、`create_interaction` 修正为同时返回 sessionID/linkUrl、新增钱包订阅工具、官方 200+ 结果码、工具分组/只读/生产保护）。

@@ -24,7 +24,9 @@
 | 组件 | 作用 | 独立可用 |
 |---|---|---|
 | [Integration Skill](./skills/evonet-integration-assistant) | 方案优先的 4 阶段流程（澄清 → 方案文档并等待确认 → 实现 → 评审）；21 份基于官方文档的参考资料，每个分支都有「写代码前取官方文档」清单 | ✅ |
-| [Developer MCP Server](./mcp/evonet-developer-mcp-server) | 18 个工具：沙箱支付/查询/请款/退款/取消、Drop-in/LinkPay 订单、钱包订阅 Token、测试卡、支付方式、200+ 官方结果码 | ✅ |
+| [Developer MCP Server](./mcp/evonet-developer-mcp-server) | 21 个工具：沙箱支付/查询/请款/退款/取消、Drop-in/LinkPay 订单、钱包订阅 Token、测试卡、支付方式、200+ 官方结果码，另有 `diagnose_payment` 排障与 `docs_search` / `docs_read` 查官方文档 | ✅ |
+| [Docs Skill](./skills/evonet-docs) | 查官方文档：搜索 `llms.txt`、读 `.md` 原文，只访问 developer.evonetonline.com | ✅ |
+| [Reconciliation Skill](./skills/evonet-reconciliation) | 对账：三类对账文件、对账键、多账少账、到账金额核算，附 Settlement Detail 比对脚本 | ✅ |
 | [Node 参考实现](./examples/node-dropin) | 零依赖的 Drop-in + LinkPay 最小后端与前端页：建单、服务端确认、Webhook（SUCCESS + 幂等 + 查询复核）、退款 | ✅ |
 
 ## 快速开始

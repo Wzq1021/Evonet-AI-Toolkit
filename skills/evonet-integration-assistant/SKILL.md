@@ -261,6 +261,8 @@ Evonet 支付集成的统一入口 Skill。Evonet 是面向游戏、AI、SaaS �
 - [ ] 订阅：Token 绑定、`userInfo.reference` 取自会话、取消订阅停用 Token
 - [ ] Drop-in：`environment` 可配置、生产锁版本并自托管兜底、四个事件处理
 - [ ] 日志无 SignKey / 完整卡号 / 完整 Token
+- [ ] 出站调用写入脱敏的 `evonet_debug.log`（格式见 `shared/implementation-rules.md`「调试日志」）
+- [ ] 交付说明含「合规提示」与「所依据的文档/校验假设」两小段
 - [ ] 已验证 / 未验证 / 待确认三栏分开交代
 
 ### 交付说明（Handoff）
@@ -285,7 +287,13 @@ Evonet 支付集成的统一入口 Skill。Evonet 是面向游戏、AI、SaaS �
 
 ## 排障模式
 
-用户在排查问题（报错、状态不对、通知没收到、疑似重复扣款）时：**不先改代码**。读 `shared/troubleshooting.md` 与 `shared/result-codes.md`，要求用户给出完整响应（`result.code` / `message` / `category`、`payment.status`、`failureCode`），再按症状定位。没读到真实响应前不要猜原因。
+用户在排查问题（报错、状态不对、通知没收到、疑似重复扣款）时：**不先改代码**。按五步走：
+
+1. **取证据**：要完整响应（`result.code` / `message` / `category`、`payment.status`、`failureCode`）与项目里的 `evonet_debug.log`（已脱敏）。有 MCP 时先调 `diagnose_payment`。没拿到真实响应前不要猜原因。
+2. **排查**：读 `shared/troubleshooting.md` 与 `shared/result-codes.md`，按症状定位；必要时用 `evonet-docs` Skill 或 MCP 的 `docs_search` / `docs_read` 取官方原文。
+3. **确认原因**：把结论和证据一一对应；证据不足就说「待确认」并给出需要补充的信息。
+4. **修复并验证**：改动最小化；在沙箱复测，说明验证了什么、没验证什么。
+5. **总结**：根因、修复点、预防措施（如补测试、补日志）。
 
 ## Ground rules
 

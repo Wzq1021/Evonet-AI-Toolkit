@@ -95,6 +95,27 @@
 - MCP 默认拒绝在生产环境写；除非用户明确要求并已设置 `EVONET_ALLOW_PROD_WRITES=true`，不要尝试绕过。
 - MCP 不可用或没有沙箱账号时，退回生成 curl / 代码 + 手工验证步骤，并提示联系客户经理（contact@evonetglobal.com）获取测试账号。**没有真实跑过的，不要声称已验证。**
 
+## 调试日志（强制）
+
+生成的代码里，每次出站 Evonet 调用与每次 Webhook 接收都写入项目根目录的 `evonet_debug.log`（已加入 `.gitignore`），一行一条：
+
+```
+[Evonet][{ISO时间}][{METHOD} {endpoint}] req={脱敏请求体} status={HTTP状态} res={脱敏响应体}
+[Evonet][{ISO时间}][WEBHOOK] body={脱敏通知体}
+```
+
+- 脱敏：卡号只留后四位，CVV / SignKey / `Authorization` 头 / 完整 Token 不写入。
+- 日志文件用于排障时提供证据；生产环境按需关闭或轮转，并保证文件不被 Web 访问。
+
+## 交付说明必带的两小段
+
+- **合规提示**：简述与所选方案相关的合规点（如 Direct API 处理卡数据需 PCI DSS 资质；Drop-in / LinkPay 卡数据不经过商户服务器），依据官方 FAQ，不自行扩展法律结论。
+- **所依据的文档与校验假设**：列出本次实际读取的官方文档页（URL）和没有官方依据、按假设处理的点（如请款方式由商户配置决定）。
+
+## 下一步指引（交付说明末尾）
+
+按顺序告诉用户：① 向客户经理（contact@evonetglobal.com）获取沙箱 KeyID/SignKey 并写入环境变量；② 跑连通性测试；③ 沙箱走一遍支付、Webhook、退款；④ 对照 Go-live Checklist 自查；⑤ 切生产（单独的密钥与 Base URL）。
+
 ## 禁止
 
 - 不要在官方文档没有依据时声称某字段必填

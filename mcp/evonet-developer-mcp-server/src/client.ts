@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { EvonetConfig, resolveBaseUrl } from './config';
+import { writeDebugLog } from './debuglog';
 
 export interface ApiResponse {
   status: number;
@@ -79,10 +80,12 @@ export async function request(
     } catch {
       data = { raw: text.slice(0, 2000) };
     }
+    writeDebugLog(method, path, res.status, body, data);
     return { status: res.status, ok: res.ok, data, url };
   } catch (err: any) {
     // 网络错误或超时：status=0。超时后应使用相同 Idempotency-Key 重试，而不是换 key。
     const reason = err?.name === 'AbortError' ? `请求超时（${REQUEST_TIMEOUT_MS / 1000}s）` : err?.message ?? String(err);
+    writeDebugLog(method, path, 0, body, { error: reason });
     return { status: 0, ok: false, data: { error: reason }, url };
   } finally {
     clearTimeout(timer);

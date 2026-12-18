@@ -1,3 +1,17 @@
+# Evonet Skills
+
+本目录有三个独立 Skill，各自复制到 skills 目录即可使用：
+
+| Skill | 用途 |
+|---|---|
+| `evonet-integration-assistant` | 集成：需求澄清 → 方案 → 代码 → 评审 / 排障（下文详述） |
+| `evonet-docs` | 查官方文档：搜索 `llms.txt`、读 `.md` 原文（附零依赖脚本 `scripts/evonet-docs.js`） |
+| `evonet-reconciliation` | 对账：对账文件、对账键、多账少账、到账核算（附 `scripts/reconcile.js`） |
+
+没有 onboarding（开户/入驻）Skill：Evonet 公开文档里没有对应的开户 API 或流程说明，开户请联系客户经理（contact@evonetglobal.com）。
+
+---
+
 # Evonet Integration Assistant（Skill）
 
 教 AI 编码助手完成 Evonet 收款集成：需求澄清 → 方案选型（Drop-in / LinkPay / Direct API）→ 方案文档 → 集成代码 → 沙箱验证。遵循 [Agent Skills](https://agentskills.io/) 开放标准。

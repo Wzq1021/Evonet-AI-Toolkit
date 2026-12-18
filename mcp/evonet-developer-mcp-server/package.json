@@ -1,6 +1,6 @@
 {
   "name": "evonet-developer-mcp-server",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Evonet Developer MCP Server - 在 AI 编码助手里调用 Evonet 沙箱支付 API",
   "main": "dist/index.js",
   "bin": {

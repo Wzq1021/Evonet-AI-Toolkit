@@ -22,6 +22,10 @@ const mock = http.createServer((req, res) => {
       }
       return res.end(JSON.stringify({ result: { code: 'C0005', message: 'Request resource merchantOrderID not exist', category: 'N' } }));
     }
+    if (req.method === 'GET' && req.url.startsWith('/payment/')) {
+      if (req.url.includes('auth1')) return res.end(JSON.stringify({ result: { code: 'S0000', message: 'Success' }, payment: { status: 'authorized' } }));
+      if (req.url.includes('dec1')) return res.end(JSON.stringify({ result: { code: 'S0000', message: 'Success' }, payment: { status: 'declined', failureCode: 'I0051', failureReason: 'insufficient funds' } }));
+    }
     if (req.url === '/interaction') {
       return res.end(JSON.stringify({ result: { code: 'S0000', message: 'Success' }, sessionID: 'sess_1234567890abcd', linkUrl: 'https://pay.example/l/1', merchantOrderInfo: { merchantOrderID: JSON.parse(body).merchantOrderInfo.merchantOrderID, status: 'Pending' } }));
     }
@@ -36,8 +40,10 @@ async function main() {
   await new Promise((r) => mock.listen(0, '127.0.0.1', r));
   const port = mock.address().port;
   const cfgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'evonet-mcp-test-'));
+  const debugLog = path.join(cfgDir, 'debug.log');
   const env = {
     ...process.env,
+    EVONET_DEBUG_LOG: debugLog,
     EVONET_KEY_ID: 'kid_test',
     EVONET_SIGN_KEY: 'sk_sandbox_secret_value_1234',
     EVONET_ENV: 'UAT',
@@ -54,7 +60,7 @@ async function main() {
   };
 
   const tools = (await client.listTools()).tools.map((t) => t.name);
-  assert.strictEqual(tools.length, 18, `应有 18 个工具，实际 ${tools.length}`);
+  assert.strictEqual(tools.length, 21, `应有 21 个工具，实际 ${tools.length}`);
 
   // get_config 不泄露完整密钥
   const cfg = await call('get_config');
@@ -123,7 +129,45 @@ async function main() {
   assert.strictEqual(tc.json.otp, '123456');
   assert.ok((await call('get_status_guide')).json.webhook.ack.includes('SUCCESS'));
 
+  // diagnose_payment：只读，解读状态
+  const d1 = await call('diagnose_payment', { kind: 'payment', id: 'auth1' });
+  assert.strictEqual(d1.json.verdict, 'action_required');
+  assert.ok(d1.json.nextActions.join().includes('capture_payment'));
+  const d2 = await call('diagnose_payment', { kind: 'payment', id: 'dec1' });
+  assert.strictEqual(d2.json.verdict, 'failed');
+  assert.ok(d2.json.findings.join().includes('I0051'));
+  const d3 = await call('diagnose_payment', { kind: 'interaction', id: 'paid1' });
+  assert.strictEqual(d3.json.verdict, 'success');
+  const d4 = await call('diagnose_payment', { kind: 'interaction', id: 'nope' });
+  assert.strictEqual(d4.json.verdict, 'failed');
+  assert.ok(d4.json.findings.join().includes('C0005'));
+
+  // docs_read：域名白名单（不依赖网络，拒绝发生在请求之前）
+  for (const bad of ['https://evil.example/x', 'http://developer.evonetonline.com/docs/a', 'https://developer.evonetonline.com.evil.example/a', 'https://user@developer.evonetonline.com/a', 'file:///etc/passwd']) {
+    const r = await call('docs_read', { url: bad });
+    assert.ok(r.isError && r.json.message.includes('只允许'), `应拒绝 ${bad}: ${JSON.stringify(r.json)}`);
+  }
+
+  // 调试日志：写入且已脱敏
+  const logTxt = fs.readFileSync(debugLog, 'utf8');
+  assert.ok(logTxt.includes('[Evonet][') && logTxt.includes('POST /payment'), '应写入调试日志');
+  assert.ok(!logTxt.includes('4895330111111119') && logTxt.includes('************1119'), '卡号必须脱敏为后四位');
+  assert.ok(!logTxt.includes('secret_value'), '日志不得含 SignKey');
+
   await client.close();
+
+  // 纯函数：文档地址规范化、索引解析与排序、脱敏
+  const docs = require('../dist/docs.js');
+  assert.strictEqual(docs.normalizeDocUrl('docs/result-code'), 'https://developer.evonetonline.com/docs/result-code.md');
+  assert.strictEqual(docs.normalizeDocUrl('https://developer.evonetonline.com/reference/post_payment'), 'https://developer.evonetonline.com/reference/post_payment.md');
+  const idx = docs.parseIndex('## A\n- [Refund API](https://developer.evonetonline.com/docs/refund.md): refund a txn\n- [Result Code](https://developer.evonetonline.com/docs/result-code.md)');
+  assert.strictEqual(idx.length, 2);
+  assert.strictEqual(docs.rankDocs(idx, 'refund')[0].title, 'Refund API');
+  const { maskDeep } = require('../dist/debuglog.js');
+  const m = maskDeep({ card: { cardInfo: { cardNumber: '4895330111111119', cvc: '123' } }, token: { value: 'pmt_abcdef1234' }, other: 'ok' });
+  assert.strictEqual(m.card.cardInfo.cvc, '***');
+  assert.strictEqual(m.token.value, '***1234');
+  assert.strictEqual(m.other, 'ok');
 
   // 生产环境默认禁止写操作；只读模式隐藏写工具；工具分组过滤
   const run = async (extraEnv, extraArgs = []) => {
@@ -146,7 +190,7 @@ async function main() {
   assert.ok(subTools.every((n) => ['list_test_cards', 'list_payment_methods', 'explain_result_code', 'get_status_guide', 'describe_api'].includes(n)), subTools.join());
   await sub.close();
 
-  console.log('OK  所有冒烟断言通过（18 个工具、请求头、请求体、PROD 保护、只读模式、分组过滤）');
+  console.log('OK  所有冒烟断言通过（21 个工具、请求头、请求体、diagnose、docs 白名单、调试日志脱敏、PROD 保护、只读模式、分组过滤）');
 }
 
 main()

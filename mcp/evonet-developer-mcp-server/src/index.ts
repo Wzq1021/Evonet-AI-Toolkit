@@ -4,19 +4,22 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema, Tool, TextContent } from '@modelcontextprotocol/sdk/types.js';
 import { loadConfig, saveConfig, clearConfig, safeConfigView, resolveBaseUrl, EvonetConfig, Environment } from './config';
 import { request, isoNow, newMerchantTransInfo, newMerchantTransID, ApiResponse } from './client';
+import { searchDocs, readDoc } from './docs';
+import { diagnose } from './diagnose';
 import { TEST_CARDS, PAYMENT_METHODS, ACTION_FLOWS, RESULT_CODES, RESULT_CODE_CATEGORIES, STATUS_GUIDE } from './data';
 
-const SERVER_VERSION = '1.1.0';
+const SERVER_VERSION = '1.2.0';
 
 // ---------------------------------------------------------------------------
 // 工具分组与访问控制（参考 Adyen MCP 的「只启用所需工具」做法）
 //   EVONET_TOOLS=config,reference,payments   或   --tools=reference,payments
 //   EVONET_READ_ONLY=true                    禁用所有会创建/修改交易的工具
 //   EVONET_ALLOW_PROD_WRITES=true            生产环境下才允许调用写工具（默认拒绝）
+//   EVONET_DEBUG_LOG=/path/evonet_debug.log  把每次出站调用（已脱敏）追加到该文件，便于排障
 // ---------------------------------------------------------------------------
 
-type Group = 'config' | 'payments' | 'interactions' | 'subscriptions' | 'reference';
-const ALL_GROUPS: Group[] = ['config', 'payments', 'interactions', 'subscriptions', 'reference'];
+type Group = 'config' | 'payments' | 'interactions' | 'subscriptions' | 'reference' | 'docs';
+const ALL_GROUPS: Group[] = ['config', 'payments', 'interactions', 'subscriptions', 'reference', 'docs'];
 
 function parseGroups(): Set<Group> {
   const argv = process.argv.find((a) => a.startsWith('--tools='))?.slice('--tools='.length);
@@ -353,6 +356,56 @@ const DEFS: ToolDef[] = [
     }
   },
   {
+    group: 'payments',
+    write: false,
+    needsConfig: true,
+    tool: {
+      name: 'diagnose_payment',
+      description:
+        '排障：查询并解读一笔交易或订单的当前状态。kind=payment 查 GET /payment/{id}（Direct API 的 merchantTransID）；kind=interaction 查 GET /interaction/{id}（Drop-in/LinkPay 的 merchantOrderID）。返回结论（success/processing/action_required/failed/unknown）、依据与建议的下一步。只读，不改变任何状态。',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['payment', 'interaction'], description: 'payment=单笔交易；interaction=Drop-in/LinkPay 订单' },
+          id: { type: 'string', description: 'kind=payment 时为 merchantTransID；kind=interaction 时为 merchantOrderID' }
+        },
+        required: ['kind', 'id']
+      },
+      annotations: { readOnlyHint: true }
+    }
+  },
+  {
+    group: 'docs',
+    write: false,
+    tool: {
+      name: 'docs_search',
+      description: '在 Evonet 官方文档索引（developer.evonetonline.com/llms.txt）里按关键词找页面，返回标题、URL、摘要。索引只含标题与摘要，不含正文；找到页面后用 docs_read 读原文。',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: '关键词，空格分隔，如 "refund merchantTransID"' },
+          limit: { type: 'number', description: '最多返回条数，默认 10，最大 30' }
+        },
+        required: ['query']
+      },
+      annotations: { readOnlyHint: true }
+    }
+  },
+  {
+    group: 'docs',
+    write: false,
+    tool: {
+      name: 'docs_read',
+      description: '读取一页 Evonet 官方文档的 Markdown 原文。只接受 https://developer.evonetonline.com 下的 URL 或路径（如 docs/result-code、reference/post_payment），会自动补 .md；其它域名一律拒绝。超过 60000 字符会截断。',
+      inputSchema: {
+        type: 'object',
+        properties: { url: { type: 'string', description: '文档 URL 或路径片段' } },
+        required: ['url']
+      },
+      annotations: { readOnlyHint: true }
+    }
+  },
+  {
     group: 'reference',
     write: false,
     tool: {
@@ -633,6 +686,24 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         const resp = await request(config, 'GET', `/paymentMethod?merchantTransID=${encodeURIComponent(String(args.merchantTransID))}`);
         return textResult(fmtResponse(resp));
       }
+
+      case 'diagnose_payment': {
+        const config = requireConfig();
+        const kind = args.kind === 'interaction' ? 'interaction' : 'payment';
+        const id = String(args.id ?? '').trim();
+        if (!id) throw new Error('请提供 id');
+        const resp = await request(config, 'GET', `/${kind}/${encodeURIComponent(id)}`);
+        return textResult({ kind, id, environment: config.environment, ...diagnose(kind, resp.status, resp.data) });
+      }
+
+      case 'docs_search': {
+        const limit = Math.min(Math.max(Number(args.limit) || 10, 1), 30);
+        const results = await searchDocs(String(args.query ?? ''), limit);
+        return textResult(results.length ? { count: results.length, results } : { count: 0, results: [], hint: '索引只含标题与摘要；换个关键词，或直接用 docs_read 读相关页面。' });
+      }
+
+      case 'docs_read':
+        return textResult(await readDoc(String(args.url ?? '')));
 
       case 'list_test_cards':
         return textResult(TEST_CARDS);
