@@ -146,91 +146,330 @@ header.top .r a.cur{color:#fff;background:rgba(255,255,255,.12)}
 .hero .btns a{padding:9px 20px;border-radius:9px;font-weight:600;text-decoration:none;font-size:15px}
 .hero .btns a.p{background:#fff;color:var(--navy)}
 .hero .btns a.s{border:1px solid rgba(255,255,255,.4);color:#fff}
+
+/* ================= v2 visual layer ================= */
+:root{--cyan:#36d6ff;--violet:#7b6cff;--glow:rgba(54,214,255,.35)}
+header.top{background:rgba(6,14,30,.94);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+header.top .r a.cta{background:linear-gradient(135deg,#247BEA,#36d6ff);box-shadow:0 4px 18px rgba(54,214,255,.28)}
+header.top .r a.cta:hover{filter:brightness(1.08);background:linear-gradient(135deg,#247BEA,#36d6ff)}
+
+/* animated hero for doc pages */
+.hero{position:relative;overflow:hidden;background:#060e1e;isolation:isolate}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.75}
+.hero::before{width:620px;height:620px;left:-140px;top:-260px;background:radial-gradient(circle,#1d5fd8 0%,transparent 65%);animation:drift1 18s ease-in-out infinite alternate}
+.hero::after{width:560px;height:560px;right:-120px;top:-180px;background:radial-gradient(circle,#2bb8ff 0%,transparent 62%);animation:drift2 22s ease-in-out infinite alternate;opacity:.55}
+.hero .in{position:relative}
+.hero .in::before{content:"";position:absolute;inset:-60px -2000px;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 60% 90% at 30% 40%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 60% 90% at 30% 40%,#000 30%,transparent 75%)}
+.hero h1{background:linear-gradient(120deg,#fff 30%,#9fdcff 70%,#36d6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .meta span{background:rgba(255,255,255,.05);backdrop-filter:blur(6px)}
+@keyframes drift1{to{transform:translate(160px,90px) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-140px,120px) scale(.92)}}
+
+/* cards & tables polish */
+.card{position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,transparent 40%,rgba(54,214,255,.0));transition:.3s;pointer-events:none}
+.card:hover{transform:translateY(-3px)}
+.code{box-shadow:0 10px 30px rgba(6,14,30,.18)}
+h2{position:relative}
+main h2::before{content:"";position:absolute;left:-18px;top:16px;width:4px;height:22px;border-radius:2px;background:linear-gradient(#247BEA,#36d6ff)}
+@media(max-width:960px){main h2::before{display:none}}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+
+/* ================= landing page ================= */
+body.landing{background:#050b18;color:#dbe7f6}
+.landing a{color:#7fd0ff}
+.lp-hero{position:relative;min-height:calc(100vh - 60px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
+.lp-hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.lp-hero .aur{position:absolute;z-index:-2;border-radius:50%;filter:blur(90px)}
+.lp-hero .a1{width:760px;height:760px;left:-220px;top:-280px;background:radial-gradient(circle,#1a4fd0,transparent 65%);animation:drift1 20s ease-in-out infinite alternate}
+.lp-hero .a2{width:680px;height:680px;right:-200px;bottom:-300px;background:radial-gradient(circle,#0fb6ff,transparent 60%);opacity:.6;animation:drift2 24s ease-in-out infinite alternate}
+.lp-hero .a3{width:420px;height:420px;left:45%;top:10%;background:radial-gradient(circle,#6b5cff,transparent 65%);opacity:.35;animation:drift1 26s ease-in-out infinite alternate-reverse}
+.lp-wrap{max-width:1280px;margin:0 auto;padding:0 28px;width:100%}
+.lp-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:70px 0}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#bfe6ff;border:1px solid rgba(127,208,255,.3);background:rgba(54,214,255,.08);border-radius:999px;padding:5px 14px;margin-bottom:22px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.lp-hero h1{font-size:58px;line-height:1.08;letter-spacing:-.035em;margin:0 0 22px;color:#fff}
+.grad{background:linear-gradient(100deg,#fff 0%,#a8e3ff 40%,#36d6ff 70%,#8c7dff 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.lp-hero p.sub{font-size:18.5px;color:#a9bdd6;max-width:560px;margin:0 0 30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:12px;font-weight:700;font-size:15.5px;text-decoration:none;transition:.2s}
+.landing .btn.p{background:linear-gradient(135deg,#247BEA,#36d6ff);color:#04101f;box-shadow:0 8px 30px rgba(54,214,255,.35)}
+.landing .btn.p:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(54,214,255,.5)}
+.landing .btn.g{border:1px solid rgba(255,255,255,.18);color:#e6f1ff;background:rgba(255,255,255,.04)}
+.landing .btn.g:hover{border-color:rgba(127,208,255,.6);background:rgba(127,208,255,.08)}
+.btns2{display:flex;gap:12px;flex-wrap:wrap}
+.agents{margin-top:34px;font-size:13px;color:#7f93ad;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.agents b{color:#c9d8ea;font-weight:600;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px 10px;background:rgba(255,255,255,.03)}
+
+/* terminal */
+.term{position:relative;border-radius:16px;background:rgba(8,16,34,.78);border:1px solid rgba(127,208,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset,0 0 60px rgba(36,123,234,.18);backdrop-filter:blur(10px);overflow:hidden}
+.term::before{content:"";position:absolute;inset:-1px;border-radius:16px;padding:1px;background:linear-gradient(140deg,rgba(54,214,255,.6),transparent 35%,transparent 65%,rgba(123,108,255,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.term .bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06);font-size:12.5px;color:#6f86a3}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#2a3a55}
+.term .bar i:nth-child(1){background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+.term .bar span{margin-left:10px}
+.term .bar em{margin-left:auto;font-style:normal;font-size:11px;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:1px 8px;color:#8ea2b8}
+.term pre{margin:0;padding:18px 20px 22px;min-height:400px;font:13.5px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfe2f6;white-space:pre-wrap;word-break:break-word}
+.term .u{color:#fff}.term .u::before{content:"› ";color:var(--cyan)}
+.term .t{color:#8c7dff}.term .ok{color:#3ee59a}.term .w{color:#ffcf5c}.term .d{color:#6f86a3}
+.caret{display:inline-block;width:8px;height:16px;background:var(--cyan);vertical-align:-3px;animation:pulse 1s steps(2) infinite}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid rgba(255,255,255,.08);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));overflow:hidden}
+.stats div{padding:26px 24px;border-right:1px solid rgba(255,255,255,.07)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:40px;line-height:1.1;letter-spacing:-.03em;color:#fff}
+.stats b sup{font-size:18px;color:var(--cyan);margin-left:2px}
+.stats span{font-size:14px;color:#8ea2b8}
+
+/* sections */
+.lp-sec{padding:96px 0;position:relative}
+.lp-sec .eyebrow{font-size:13px;letter-spacing:.14em;color:var(--cyan);font-weight:700;margin-bottom:12px}
+.lp-sec h2{font-size:40px;line-height:1.15;letter-spacing:-.03em;color:#fff;margin:0 0 14px;padding:0}
+.lp-sec h2::before{display:none}
+.lp-sec .lede{font-size:17px;color:#9fb2c8;max-width:760px;margin:0 0 44px}
+
+/* architecture diagram */
+.arch{position:relative;border-radius:22px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(ellipse at 50% 0%,rgba(36,123,234,.16),transparent 60%),rgba(255,255,255,.02);padding:34px}
+.arch svg{width:100%;height:auto;display:block}
+.arch .flow-line{stroke-dasharray:6 8;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.arch text{font-family:var(--font)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.bx{grid-column:span 2;position:relative;border-radius:20px;padding:26px 26px 24px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:.3s}
+.bx.wide{grid-column:span 3}
+.bx::before{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;background:radial-gradient(circle,var(--c,rgba(54,214,255,.25)),transparent 70%);transition:.4s}
+.bx:hover{border-color:rgba(127,208,255,.35);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.bx:hover::before{transform:scale(1.25)}
+.bx .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(54,214,255,.12);border:1px solid rgba(54,214,255,.25);margin-bottom:16px;font-size:20px}
+.bx h3{color:#fff;font-size:19px;margin:0 0 8px}
+.bx p{color:#9fb2c8;font-size:14.5px;margin:0}
+.bx code{background:rgba(255,255,255,.07);color:#bfe6ff}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;counter-reset:t}
+.tl::before{content:"";position:absolute;left:8%;right:8%;top:23px;height:2px;background:linear-gradient(90deg,#247BEA,#36d6ff,#8c7dff);opacity:.6}
+.tl div{text-align:center;padding:0 10px;position:relative}
+.tl div::before{counter-increment:t;content:counter(t);display:grid;place-items:center;width:48px;height:48px;margin:0 auto 16px;border-radius:50%;background:#0a1730;border:2px solid #36d6ff;color:#fff;font-weight:800;box-shadow:0 0 22px var(--glow);position:relative}
+.tl div.gate::before{content:"✓";background:linear-gradient(135deg,#247BEA,#36d6ff);color:#04101f;border-color:transparent}
+.tl b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
+.tl span{font-size:13.5px;color:#8ea2b8}
+
+/* dark table / notes on landing */
+.landing .tw{border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.02)}
+.landing th{background:rgba(255,255,255,.05);color:#c9d8ea}
+.landing td{border-color:rgba(255,255,255,.07);color:#b9c9dc}
+.landing th{border-color:rgba(255,255,255,.07)}
+.landing code{background:rgba(255,255,255,.07);color:#bfe6ff}
+.st-ok{color:#3ee59a;font-weight:700}.st-no{color:#ffcf5c;font-weight:700}
+.safe{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.safe div{border-radius:16px;padding:22px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025)}
+.safe b{display:block;color:#fff;margin-bottom:6px}
+.safe span{font-size:14px;color:#9fb2c8}
+.cta-band{border-radius:26px;padding:60px 40px;text-align:center;position:relative;overflow:hidden;border:1px solid rgba(127,208,255,.2);background:radial-gradient(ellipse at 50% 120%,rgba(54,214,255,.35),transparent 60%),linear-gradient(135deg,#0b2350,#071430)}
+.cta-band h2{margin-bottom:10px}
+.cta-band p{color:#a9bdd6;margin:0 auto 28px;max-width:620px}
+.cta-band .btns2{justify-content:center}
+.disc{font-size:13px;color:#6f86a3;margin-top:14px}
+
+@media(max-width:1060px){
+  .lp-grid{grid-template-columns:1fr;gap:36px;padding:48px 0}
+  .lp-hero h1{font-size:42px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats div:nth-child(2){border-right:0}
+  .stats div:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.07)}
+  .bento{grid-template-columns:1fr 1fr}
+  .bx,.bx.wide{grid-column:span 1}
+  .bx:last-child{grid-column:span 2}
+  .safe{grid-template-columns:1fr 1fr}
+  .lp-sec h2{font-size:30px}
+}
+@media(max-width:760px){.tl{grid-template-columns:1fr;gap:22px}.tl::before{display:none}}
+@media(max-width:640px){.bento,.safe{grid-template-columns:1fr}.bx:last-child{grid-column:span 1}.term pre{min-height:340px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){
+  .hero::before,.hero::after,.lp-hero .aur,.grad,.arch .flow-line,.pill i,.caret{animation:none!important}
+  .rv{opacity:1;transform:none}
+}
 </style>
 </head>
-<body>
+<body class="landing">
 <a class="sr" href="#main">跳到正文</a>
 <header class="top"><div class="in">
   <a href="index.html" aria-label="Evonet AI Toolkit"><svg role="img" aria-label="Evonet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 685 151" fill="none"><g clip-path="url(#clip0_253_582)"><path d="M664.923 150.148C657.615 150.148 651.184 148.989 645.63 146.67C640.076 144.352 635.764 140.513 632.695 135.152C629.772 129.791 628.31 122.546 628.31 113.418V62.779H609.675V42.3495H628.31L631.16 14.0959H654.619V42.3495H684.435V62.779H654.619V113.418C654.619 119.359 655.788 123.416 658.126 125.589C660.465 127.762 664.557 128.849 670.403 128.849H683.558V150.148H664.923Z" fill="white"></path><path d="M552.426 150.106C541.464 150.106 531.745 147.788 523.268 143.152C514.937 138.37 508.36 131.85 503.537 123.591C498.86 115.188 496.521 105.408 496.521 94.2512C496.521 82.9498 498.86 73.0248 503.537 64.4763C508.214 55.9278 514.718 49.2628 523.049 44.4814C531.526 39.5552 541.391 37.092 552.645 37.092C563.315 37.092 572.669 39.4827 580.708 44.2641C588.892 48.9006 595.177 55.1309 599.562 62.9549C604.093 70.779 606.358 79.6173 606.358 89.4698C606.358 90.9187 606.358 92.5125 606.358 94.2512C606.358 95.9899 606.212 97.8735 605.92 99.9019H515.595V83.1671H579.831C579.392 75.1982 576.615 68.9679 571.5 64.4763C566.384 59.8398 560.026 57.5216 552.426 57.5216C547.018 57.5216 541.976 58.7531 537.299 61.2163C532.768 63.5345 529.114 67.1568 526.337 72.083C523.706 76.8644 522.391 83.0222 522.391 90.5565V96.8592C522.391 103.524 523.706 109.247 526.337 114.029C528.968 118.81 532.549 122.505 537.08 125.113C541.757 127.576 546.799 128.808 552.207 128.808C558.199 128.808 563.242 127.504 567.334 124.895C571.427 122.143 574.496 118.448 576.542 113.811H603.289C601.243 120.766 597.808 126.996 592.985 132.502C588.308 137.863 582.535 142.137 575.665 145.325C568.796 148.513 561.049 150.106 552.426 150.106Z" fill="white"></path><path d="M378.631 150.148V42.3492H401.212L403.404 59.7361H404.281C407.935 53.5058 412.758 48.652 418.751 45.1746C424.889 41.5523 432.417 39.7412 441.332 39.7412C450.102 39.7412 457.629 41.6248 463.913 45.3919C470.198 49.0142 475.021 54.52 478.383 61.9094C481.744 69.1539 483.425 78.1371 483.425 88.859V150.148H457.336V91.467C457.336 81.9043 455.29 74.5873 451.198 69.5161C447.251 64.3001 441.113 61.6921 432.782 61.6921C427.374 61.6921 422.551 62.9961 418.312 65.6041C414.22 68.2121 410.932 71.9793 408.447 76.9055C406.108 81.6869 404.939 87.555 404.939 94.5097V150.148H378.631Z" fill="white"></path><path d="M308.769 150.106C298.391 150.106 289.037 147.716 280.706 142.934C272.375 138.153 265.725 131.56 260.756 123.157C255.933 114.608 253.521 104.756 253.521 93.5992C253.521 82.4427 255.933 72.5901 260.756 64.0416C265.725 55.4931 272.375 48.9006 280.706 44.2641C289.183 39.4827 298.611 37.092 308.988 37.092C319.511 37.092 328.938 39.4827 337.269 44.2641C345.6 48.9006 352.177 55.4931 357 64.0416C361.97 72.5901 364.454 82.4427 364.454 93.5992C364.454 104.756 361.97 114.608 357 123.157C352.177 131.56 345.527 138.153 337.05 142.934C328.719 147.716 319.292 150.106 308.769 150.106ZM308.769 128.59C314.03 128.59 318.78 127.286 323.019 124.678C327.403 122.07 330.911 118.231 333.542 113.159C336.319 107.943 337.708 101.423 337.708 93.5992C337.708 85.7751 336.392 79.2551 333.761 74.039C331.131 68.823 327.623 64.9834 323.238 62.5203C318.853 59.9122 314.176 58.6082 309.207 58.6082C304.091 58.6082 299.341 59.9122 294.957 62.5203C290.572 64.9834 286.991 68.823 284.214 74.039C281.583 79.2551 280.268 85.7751 280.268 93.5992C280.268 101.423 281.583 107.943 284.214 113.159C286.991 118.231 290.499 122.07 294.737 124.678C299.122 127.286 303.799 128.59 308.769 128.59Z" fill="white"></path><path d="M174.622 150.148L138.448 42.3494H166.072L193.476 132.109H194.573L221.977 42.3494H249.162L212.988 150.148H174.622Z" fill="white"></path><path d="M53.1006 123.697H124.969V150.188H26.5508V88.376H53.1006V123.697ZM26.5508 88.376H0V61.8848H26.5508V88.376ZM124.786 88.376H53.1006V61.8848H124.786V88.376ZM124.787 26.126H53.1006V61.8848H26.5508V0.0722656H46.2031V0H124.787V26.126Z" fill="white"></path></g><defs><clipPath id="clip0_253_582"><rect width="685" height="151" fill="white"></rect></clipPath></defs></svg></a>
   <div class="r"><a href="index.html" class="cur">概览</a><a href="install.html">安装</a><a href="skill.html">集成 Skill</a><a href="mcp.html">Developer MCP</a><a href="https://developer.evonetonline.com" target="_blank" rel="noopener">开发者中心</a><a href="https://github.com/Wzq1021/Evonet-AI-Toolkit" target="_blank" rel="noopener">GitHub</a><a class="cta" href="install.html">开始安装</a></div>
 </div></header>
 
-<div class="hero" id="top"><div class="in">
-  <h1>Evonet AI Toolkit</h1>
-  <p>让 AI 编程工具读懂 Evonet 的官方文档：先理解你的业务、给出方案并等你确认，再生成收款集成代码，最后在沙箱里真实调用接口验证。</p>
-  <div class="meta"><span>Drop-in</span><span>LinkPay</span><span>Direct API</span><span>订阅 / 循环扣款</span><span>Webhook</span><span>对账</span></div>
-  <div class="btns"><a class="p" href="install.html">开始安装</a><a class="s" href="skill.html">了解集成 Skill</a><a class="s" href="mcp.html">了解 Developer MCP</a></div>
-</div></div>
+<main id="main" style="padding:0">
 
-<div class="layout">
-<aside class="toc" aria-label="本页目录">
-  <h4>本页内容</h4>
-  <ul id="tocl">
-    <li><a href="#parts">工具包由什么组成</a></li>
-    <li><a href="#flow">一次完整的集成怎么走</a></li>
-    <li><a href="#start">三步开始</a></li>
-    <li><a href="#safe">安全原则</a></li>
-    <li><a href="#status">验证情况</a></li>
-  </ul>
-</aside>
-
-<main id="main">
-  <div class="crumb">Evonet AI Toolkit / 概览</div>
-
-  <div class="note warn"><b class="t">使用前请注意</b>
-    <ul>
-      <li>AI 生成的代码仅供参考，<b>务必审查后再部署上线</b>。</li>
-      <li>内容整理自 Evonet 官方开发者文档；官方没写的地方（例如 Webhook 签名）会明确标注「官方文档未覆盖」，不会编造。</li>
-      <li>目前<b>尚未用真实 Evonet 沙箱账号联调</b>，见下方「验证情况」。</li>
-    </ul>
+<section class="lp-hero" id="top">
+  <div class="aur a1"></div><div class="aur a2"></div><div class="aur a3"></div>
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="lp-wrap">
+    <div class="lp-grid">
+      <div>
+        <div class="pill"><i></i>Evonet AI Toolkit · Skill + MCP</div>
+        <h1>用自然语言，<br /><span class="grad">让 AI 完成 Evonet 收款集成</span></h1>
+        <p class="sub">把 Evonet 的官方文档和集成经验交给 AI 编程工具。它会先理解你的业务、给出方案并等你确认，再生成集成代码，最后在沙箱里真实调用接口验证。</p>
+        <div class="btns2">
+          <a class="btn p" href="install.html">开始安装 →</a>
+          <a class="btn g" href="skill.html">了解集成 Skill</a>
+          <a class="btn g" href="mcp.html">了解 Developer MCP</a>
+        </div>
+        <div class="agents">适用于 <b>Kiro</b><b>Claude Code</b><b>Codex</b><b>Cursor</b> 等支持 <code>SKILL.md</code> 的工具</div>
+      </div>
+      <div class="term" role="img" aria-label="示意动画：AI 使用 Evonet Skill 与 MCP 完成一次 Drop-in 集成">
+        <div class="bar"><i></i><i></i><i></i><span>AI 编程工具 · evonet-integration-assistant</span><em>示意动画</em></div>
+        <pre id="tty"></pre>
+      </div>
+    </div>
+    <div class="stats rv" style="margin-bottom:70px">
+      <div><b data-n="3">3</b><span>个 Skill：集成、文档、对账</span></div>
+      <div><b data-n="19">19</b><span>个 MCP 工具</span></div>
+      <div><b data-n="221">221</b><span>条官方结果码，含处理建议</span></div>
+      <div><b data-n="88">88</b><span>页官方文档整理为事实依据</span></div>
+    </div>
   </div>
+</section>
 
-  <h2 id="parts">工具包由什么组成</h2>
-  <div class="cards">
-    <a class="card" href="skill.html"><span class="tag">Skill</span><h3>集成 Skill</h3><p>方案优先的 4 阶段流程：澄清需求、产出方案文档并等待确认、生成代码、评审或排障。每个分支都附有「写代码前先取官方文档」清单。</p><span class="go">查看详情 →</span></a>
-    <a class="card" href="mcp.html"><span class="tag">MCP</span><h3>Developer MCP</h3><p>19 个工具，让 AI 在沙箱里创建支付与订单、查询、请款、退款，并能解读交易状态、查官方文档与结果码。</p><span class="go">查看详情 →</span></a>
-    <a class="card" href="install.html"><span class="tag">安装</span><h3>安装与配置</h3><p>从克隆仓库、安装 Skill、构建并配置 MCP，到第一次连通检查的完整步骤。</p><span class="go">开始安装 →</span></a>
+<section class="lp-sec" id="arch">
+  <div class="lp-wrap">
+    <div class="eyebrow rv">HOW IT WORKS</div>
+    <h2 class="rv">Skill 负责想清楚，MCP 负责动手验证</h2>
+    <p class="lede rv">Skill 让 AI 按 Evonet 的规则理解需求、选型、出方案、写代码；MCP 让 AI 用你的沙箱凭据真实调用 Evonet 接口，并按官方规则判断结果。两者可以单独使用，组合效果最好。</p>
+    <div class="arch rv">
+      <svg viewBox="0 0 1100 360" role="img" aria-label="架构：开发者通过 AI 编程工具使用 Skill 与 MCP，Skill 读取官方文档，MCP 调用 Evonet 沙箱 API 与官方文档">
+        <defs>
+          <linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="900" y2="0"><stop offset="0" stop-color="#247BEA"/><stop offset="1" stop-color="#36d6ff"/></linearGradient>
+          <linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.08)"/><stop offset="1" stop-color="rgba(255,255,255,.02)"/></linearGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g fill="none" stroke="url(#gl)" stroke-width="2" class="flow-line">
+          <path d="M170 180 H260"/>
+          <path d="M470 160 C 520 160, 520 95, 580 95"/>
+          <path d="M470 200 C 520 200, 520 265, 580 265"/>
+          <path d="M800 95 C 860 95, 860 95, 900 95"/>
+          <path d="M800 265 C 860 265, 860 265, 900 265"/>
+          <path d="M800 250 C 850 220, 860 140, 900 115"/>
+        </g>
+        <g font-size="15" fill="#fff">
+          <rect x="20" y="140" width="150" height="80" rx="14" fill="url(#gb)" stroke="rgba(255,255,255,.14)"/>
+          <text x="95" y="175" text-anchor="middle" font-weight="700">开发者</text>
+          <text x="95" y="198" text-anchor="middle" font-size="12.5" fill="#8ea2b8">用自然语言描述需求</text>
+
+          <rect x="260" y="120" width="210" height="120" rx="16" fill="rgba(36,123,234,.14)" stroke="rgba(54,214,255,.55)" filter="url(#glow)"/>
+          <text x="365" y="168" text-anchor="middle" font-weight="700" font-size="17">AI 编程工具</text>
+          <text x="365" y="192" text-anchor="middle" font-size="12.5" fill="#9fdcff">Kiro · Claude Code</text>
+          <text x="365" y="210" text-anchor="middle" font-size="12.5" fill="#9fdcff">Codex · Cursor</text>
+
+          <rect x="580" y="45" width="220" height="100" rx="14" fill="url(#gb)" stroke="rgba(140,125,255,.5)"/>
+          <text x="690" y="80" text-anchor="middle" font-weight="700">Skills</text>
+          <text x="690" y="103" text-anchor="middle" font-size="12" fill="#b6acff">evonet-integration-assistant</text>
+          <text x="690" y="122" text-anchor="middle" font-size="12" fill="#b6acff">evonet-docs · evonet-reconciliation</text>
+
+          <rect x="580" y="215" width="220" height="100" rx="14" fill="url(#gb)" stroke="rgba(54,214,255,.5)"/>
+          <text x="690" y="250" text-anchor="middle" font-weight="700">Developer MCP</text>
+          <text x="690" y="273" text-anchor="middle" font-size="12" fill="#9fdcff">19 个工具 · stdio 本地运行</text>
+          <text x="690" y="292" text-anchor="middle" font-size="12" fill="#9fdcff">密钥只从环境变量读取</text>
+
+          <rect x="900" y="55" width="180" height="80" rx="14" fill="url(#gb)" stroke="rgba(255,255,255,.14)"/>
+          <text x="990" y="89" text-anchor="middle" font-weight="700">官方文档</text>
+          <text x="990" y="111" text-anchor="middle" font-size="12" fill="#8ea2b8">developer.evonetonline.com</text>
+
+          <rect x="900" y="225" width="180" height="80" rx="14" fill="url(#gb)" stroke="rgba(255,255,255,.14)"/>
+          <text x="990" y="259" text-anchor="middle" font-weight="700">Evonet 沙箱 API</text>
+          <text x="990" y="281" text-anchor="middle" font-size="12" fill="#8ea2b8">sandbox.evonetonline.com</text>
+        </g>
+        <g font-size="11" fill="#7f93ad">
+          <text x="850" y="86" text-anchor="middle">取官方原文</text>
+          <text x="850" y="256" text-anchor="middle">真实调用</text>
+          <text x="880" y="178" text-anchor="middle">docs_*</text>
+        </g>
+      </svg>
+    </div>
   </div>
-  <p>另有两个独立 Skill：<code>evonet-docs</code>（查官方文档）与 <code>evonet-reconciliation</code>（对账），以及一份零依赖的 Node 参考实现 <code>examples/node-dropin</code>。</p>
+</section>
 
-  <h2 id="flow">一次完整的集成怎么走</h2>
-  <div class="flow">
-    <div class="n"><b>1 描述需求</b>用自然语言说清场景、市场、币种、技术栈</div>
-    <div class="n"><b>2 澄清</b>只问会改变实现的问题，一次问完</div>
-    <div class="n gate"><b>3 方案文档</b>你确认之后才会写代码</div>
-    <div class="n"><b>4 生成代码</b>建单、Webhook、查询、退款、测试、运行说明</div>
-    <div class="n"><b>5 沙箱验证</b>用 MCP 真实调用，按状态判定结果</div>
+<section class="lp-sec" id="features" style="padding-top:20px">
+  <div class="lp-wrap">
+    <div class="eyebrow rv">WHY IT'S DIFFERENT</div>
+    <h2 class="rv">不只是生成代码，而是按 Evonet 的规则把集成做对</h2>
+    <p class="lede rv">端点、字段、状态和结果码都取自官方文档，在此之上叠加支付集成的通用安全做法；官方没写的地方，会明确说「官方文档未覆盖」，不会编造。</p>
+    <div class="bento">
+      <div class="bx wide rv"><div class="ic">◆</div><h3>方案优先，确认后才写代码</h3><p>先澄清需求，在 Drop-in、LinkPay、Direct API 之间选型并校验组合是否合法，产出方案文档。<b style="color:#fff">你确认之前不写任何代码。</b></p></div>
+      <div class="bx wide rv" style="--c:rgba(140,125,255,.3)"><div class="ic">◇</div><h3>写代码前先取官方原文</h3><p>每个集成分支都附有「写代码前必须读」的官方文档清单，字段、枚举、必填项以官方 API 参考为准，不凭记忆。</p></div>
+      <div class="bx rv"><div class="ic">▶</div><h3>沙箱真实验证</h3><p>MCP 在沙箱里建单、查询、请款、退款；订单成功按 <code>S0000</code> + <code>Paid</code> + <code>captured</code> 三项判定。</p></div>
+      <div class="bx rv" style="--c:rgba(62,229,154,.25)"><div class="ic">⊕</div><h3>排障有依据</h3><p><code>diagnose_payment</code> 查询并解读交易状态，结合 221 条官方结果码给出依据与下一步。</p></div>
+      <div class="bx rv" style="--c:rgba(255,207,92,.22)"><div class="ic">≡</div><h3>对账有据可依</h3><p>对账 Skill 讲清三类对账文件与对账键，附脚本比对商户流水与 Settlement Detail。</p></div>
+    </div>
   </div>
+</section>
 
-  <h2 id="start">三步开始</h2>
-  <ol class="plain">
-    <li><b>拿到沙箱账号</b>：联系 Evonet 客户经理（<a href="mailto:contact@evonetglobal.com">contact@evonetglobal.com</a>）获取沙箱 <code>KeyID</code> 与 <code>SignKey</code>。</li>
-    <li><b>安装 Skill 与 MCP</b>：见<a href="install.html">安装页</a>。</li>
-    <li><b>对 AI 说出需求</b>：例如「我有个电商网站，帮我接入 Evonet 单笔支付：Drop-in，香港 HKD，信用卡，Node 后端。」</li>
-  </ol>
+<section class="lp-sec" id="flow" style="padding-top:20px">
+  <div class="lp-wrap">
+    <div class="eyebrow rv">THE FLOW</div>
+    <h2 class="rv">一次完整的集成怎么走</h2>
+    <p class="lede rv">每一步都有明确的产出，确认方案是硬门禁。</p>
+    <div class="tl rv">
+      <div><b>描述需求</b><span>说清场景、市场、币种、技术栈</span></div>
+      <div><b>澄清</b><span>只问会改变实现的问题，一次问完</span></div>
+      <div class="gate"><b>确认方案</b><span>方案文档经你确认才继续</span></div>
+      <div><b>生成代码</b><span>建单、Webhook、查询、退款、测试、运行说明</span></div>
+      <div><b>沙箱验证</b><span>用 MCP 真实调用，按状态判定</span></div>
+    </div>
+  </div>
+</section>
 
-  <h2 id="safe">安全原则</h2>
-  <ul class="plain">
-    <li><b>密钥只放环境变量</b>：SignKey 只在服务端读取；MCP 不接受在对话里传密钥，也不把密钥写入磁盘。</li>
-    <li><b>沙箱与生产分离</b>：MCP 默认拒绝在生产环境创建或修改交易。</li>
-    <li><b>成功以服务端为准</b>：发货依据是 Webhook 或服务端查询，不是前端回调。</li>
-    <li><b>不转录官方测试账号</b>：文档里的测试账号和密码只指向官方页面，不写进代码或仓库。</li>
-  </ul>
+<section class="lp-sec" id="safe" style="padding-top:20px">
+  <div class="lp-wrap">
+    <div class="eyebrow rv">SECURE BY DEFAULT</div>
+    <h2 class="rv">安全默认</h2>
+    <p class="lede rv">涉及资金的集成，默认就要安全。</p>
+    <div class="safe rv">
+      <div><b>密钥不进对话</b><span>SignKey 只从环境变量读取；MCP 不提供在对话里设置密钥的工具，也不写入磁盘。</span></div>
+      <div><b>生产默认只读</b><span>生产环境默认拒绝创建或修改交易，需显式设置 <code>EVONET_ALLOW_PROD_WRITES=true</code>。</span></div>
+      <div><b>成功以服务端为准</b><span>发货依据是 Webhook 或服务端查询，不是前端回调或 returnUrl。</span></div>
+      <div><b>日志自动脱敏</b><span>MCP 调试日志默认关闭；开启后卡号只留后四位，CVV、SignKey 不写入。</span></div>
+    </div>
+  </div>
+</section>
 
-  <h2 id="status">验证情况</h2>
-  <div class="tw"><table>
-    <thead><tr><th>项目</th><th>方式</th><th>结果</th></tr></thead>
-    <tbody>
-      <tr><td>MCP 全部工具</td><td><code>npm test</code>：本地模拟 Evonet + 真实 MCP 协议，断言请求头、请求体、路径、diagnose、文档域名白名单、日志脱敏、生产保护、只读、分组</td><td><b style="color:var(--ok)">通过</b></td></tr>
-      <tr><td>Node 参考实现</td><td>建单 / 服务端确认 / Webhook 幂等 / 退款</td><td><b style="color:var(--ok)">通过</b></td></tr>
-      <tr><td>Skill 引用与官方链接</td><td>内部引用与官方文档链接逐个校验</td><td><b style="color:var(--ok)">通过</b></td></tr>
-      <tr><td>对账脚本</td><td>用官方公开示例文件核对，汇总金额与独立计算一致</td><td><b style="color:var(--ok)">通过</b>（非真实商户数据）</td></tr>
-      <tr><td>真实 Evonet 沙箱联调</td><td>需要客户经理提供沙箱账号</td><td><b style="color:var(--warn)">未做</b></td></tr>
-      <tr><td>在真实 Kiro / Cursor / Claude Code 中安装并完整对话</td><td>见仓库 <code>VERIFY.md</code></td><td><b style="color:var(--warn)">未做</b></td></tr>
-    </tbody>
-  </table></div>
+<section class="lp-sec" id="status" style="padding-top:20px">
+  <div class="lp-wrap">
+    <div class="eyebrow rv">HONEST STATUS</div>
+    <h2 class="rv">验证情况</h2>
+    <p class="lede rv">哪些跑过、哪些还没有，如实列出。</p>
+    <div class="tw rv"><table>
+      <thead><tr><th>项目</th><th>方式</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td>MCP 全部工具</td><td><code>npm test</code>：本地模拟 Evonet + 真实 MCP 协议，断言请求头、请求体、路径、diagnose、文档域名白名单、日志脱敏、生产保护、只读、分组</td><td class="st-ok">通过</td></tr>
+        <tr><td>Node 参考实现</td><td>建单 / 服务端确认 / Webhook 幂等 / 退款</td><td class="st-ok">通过</td></tr>
+        <tr><td>Skill 引用与官方链接</td><td>内部引用与 46 个官方文档链接逐个校验</td><td class="st-ok">通过</td></tr>
+        <tr><td>对账脚本</td><td>用官方公开示例文件核对，汇总金额与独立计算一致</td><td class="st-ok">通过（非真实商户数据）</td></tr>
+        <tr><td>真实 Evonet 沙箱联调</td><td>需要客户经理提供沙箱账号</td><td class="st-no">未做</td></tr>
+        <tr><td>在真实 Kiro / Cursor / Claude Code 中安装并完整对话</td><td>见仓库 <code>VERIFY.md</code></td><td class="st-no">未做</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="lp-sec" style="padding-top:20px">
+  <div class="lp-wrap">
+    <div class="cta-band rv">
+      <h2>四步装好，开始第一次集成</h2>
+      <p>先联系 Evonet 客户经理（<a href="mailto:contact@evonetglobal.com">contact@evonetglobal.com</a>）获取沙箱账号，再按安装页四步完成配置。只装 Skill 也可以先做方案与代码。</p>
+      <div class="btns2"><a class="btn p" href="install.html">开始安装 →</a><a class="btn g" href="https://github.com/Wzq1021/Evonet-AI-Toolkit" target="_blank" rel="noopener">查看 GitHub 仓库</a></div>
+      <div class="disc">AI 生成的代码仅供参考，务必审查并在沙箱验证后再上线。</div>
+    </div>
+  </div>
+</section>
+
 </main>
-</div>
 
 <footer><div class="in">
   <div>© 2026 Evonet AI Toolkit · 事实来源：<a href="https://developer.evonetonline.com" target="_blank" rel="noopener">Evonet 开发者中心</a>（88 页，2026-12-16）</div>
@@ -247,6 +486,15 @@ function copy(text){
   if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){toast('已复制')},fb)}else fb()
 }
 document.addEventListener('click',function(e){var b=e.target.closest('.cb');if(b){copy(document.getElementById(b.dataset.copy).textContent)}});
+/* 滚动渐显：落地页用 .rv 显式标注；文档页自动给正文块加上 */
+if(!document.body.classList.contains('landing')){
+  [].forEach.call(document.querySelectorAll('main > h2, main > .tw, main > .note, main > .cards, main > .code, main > .steps, main > details, main > .flow'),function(el){el.classList.add('rv')});
+}
+var rvs=[].slice.call(document.querySelectorAll('.rv'));
+if('IntersectionObserver' in window&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+  rvs.forEach(function(el){ro.observe(el)});
+}else rvs.forEach(function(el){el.classList.add('in')});
 if('IntersectionObserver' in window){
   var links=[].slice.call(document.querySelectorAll('#tocl a'));
   var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
@@ -256,5 +504,57 @@ if('IntersectionObserver' in window){
 })();
 </script>
 
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- 网络粒子背景 ---- */
+var cv=document.getElementById('net'),ctx=cv.getContext('2d'),W,H,P=[],dpr=Math.min(window.devicePixelRatio||1,2);
+function size(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  var n=Math.round(Math.min(90,W*H/16000));P=[];for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.6+.6})}
+function frame(){ctx.clearRect(0,0,W,H);
+  for(var i=0;i<P.length;i++){var p=P[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    for(var j=i+1;j<P.length;j++){var q=P[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;if(d<14000){ctx.strokeStyle='rgba(90,190,255,'+(0.16*(1-d/14000))+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}}
+    ctx.fillStyle='rgba(140,215,255,.75)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}
+  if(!reduce)requestAnimationFrame(frame)}
+size();frame();window.addEventListener('resize',function(){size();if(reduce)frame()});
+
+/* ---- 终端示意动画（内容与 Skill / MCP 的真实行为一致，但不是真实输出） ---- */
+var S=[
+ ['u','帮我接入 Evonet 单笔支付：Drop-in，香港 HKD，信用卡，Node 后端'],
+ ['d','● Phase 1 · 澄清需求'],
+ ['ok','✓ 推荐 Drop-in：POST /interaction 返回 sessionID，前端 SDK 渲染收银台'],
+ ['w','‖ Phase 2 · 方案文档已生成，等待你确认…'],
+ ['u','确认'],
+ ['d','● Phase 3 · 读取官方文档原文后生成代码'],
+ ['ok','✓ 建单接口 · Webhook（返回 SUCCESS，幂等）· 查询兜底 · 退款 · 测试'],
+ ['t','◆ evonet-developer › check_connection'],
+ ['ok','✓ 连通且鉴权通过（C0005 = 订单不存在，属正常探测结果）'],
+ ['t','◆ evonet-developer › create_interaction  100.00 HKD'],
+ ['ok','✓ result.code = S0000，返回 sessionID 与 linkUrl'],
+ ['d','  支付结果以 Webhook 或 get_interaction 为准']
+];
+var tty=document.getElementById('tty');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+if(reduce){tty.innerHTML=S.map(function(l){return '<span class="'+l[0]+'">'+esc(l[1])+'</span>'}).join('\n');}
+else{
+  var li=0,ci=0,done='';
+  (function type(){
+    if(li>=S.length){tty.innerHTML=done+'<span class="caret"></span>';setTimeout(function(){li=0;ci=0;done='';type()},5200);return}
+    var l=S[li],typing=l[0]==='u';
+    if(typing&&ci<l[1].length){ci++;tty.innerHTML=done+'<span class="u">'+esc(l[1].slice(0,ci))+'</span><span class="caret"></span>';setTimeout(type,38);return}
+    done+='<span class="'+l[0]+'">'+esc(l[1])+'</span>\n';li++;ci=0;tty.innerHTML=done+'<span class="caret"></span>';
+    setTimeout(type,typing?420:(S[li-1][0]==='w'?1300:520));
+  })();
+}
+
+/* ---- 数字递增 ---- */
+var nums=[].slice.call(document.querySelectorAll('[data-n]'));
+function count(el){var n=+el.dataset.n,t0=null;if(reduce){el.textContent=n;return}
+  requestAnimationFrame(function st(ts){if(t0===null)t0=ts;var k=Math.max(0,Math.min(1,(ts-t0)/1400));el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)})}
+if('IntersectionObserver' in window){var no=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){count(e.target);no.unobserve(e.target)}})});nums.forEach(function(n){no.observe(n)})}
+})();
+</script>
 </body>
 </html>

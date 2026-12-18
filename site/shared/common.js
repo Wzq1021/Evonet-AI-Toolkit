@@ -8,6 +8,15 @@ function copy(text){
   if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){toast('已复制')},fb)}else fb()
 }
 document.addEventListener('click',function(e){var b=e.target.closest('.cb');if(b){copy(document.getElementById(b.dataset.copy).textContent)}});
+/* 滚动渐显：落地页用 .rv 显式标注；文档页自动给正文块加上 */
+if(!document.body.classList.contains('landing')){
+  [].forEach.call(document.querySelectorAll('main > h2, main > .tw, main > .note, main > .cards, main > .code, main > .steps, main > details, main > .flow'),function(el){el.classList.add('rv')});
+}
+var rvs=[].slice.call(document.querySelectorAll('.rv'));
+if('IntersectionObserver' in window&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+  rvs.forEach(function(el){ro.observe(el)});
+}else rvs.forEach(function(el){el.classList.add('in')});
 if('IntersectionObserver' in window){
   var links=[].slice.call(document.querySelectorAll('#tocl a'));
   var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
