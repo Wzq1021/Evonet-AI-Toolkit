@@ -29,6 +29,8 @@ header.top svg{height:24px;width:auto;display:block}
 header.top .r{display:flex;align-items:center;gap:6px}
 header.top .r a{color:#c3d3e6;text-decoration:none;font-size:14px;padding:7px 12px;border-radius:8px}
 header.top .r a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header.top .r a.lang{border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:13px;padding:5px 11px;letter-spacing:.02em}
+header.top .r a.lang:hover{border-color:rgba(127,208,255,.7)}
 header.top .r a.cta{background:var(--brand);color:#fff;font-weight:600}
 header.top .r a.cta:hover{background:#3a8bf0}
 
@@ -129,7 +131,7 @@ footer a{color:#dbe8f7}
   .layout{grid-template-columns:1fr;gap:0}
   aside.toc{display:none}
   .hero h1,h1{font-size:32px}
-  header.top .r a:not(.cta){display:none}
+  header.top .r a:not(.cta):not(.lang){display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
@@ -297,12 +299,16 @@ body.landing{background:#050b18;color:#dbe7f6}
   .rv{opacity:1;transform:none}
 }
 </style>
+<script>(function(){try{var k="evonet-lang";document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang]");if(a)localStorage.setItem(k,a.getAttribute("data-lang"))});if(!localStorage.getItem(k)){var ls=navigator.languages||[navigator.language||""];var zh=ls.some(function(l){return /^zh/i.test(l)});if(!zh){localStorage.setItem(k,"en");location.replace("en/"+(location.pathname.split("/").pop()||"index.html")+location.hash)}}}catch(e){}})();</script>
+<link rel="alternate" hreflang="zh-CN" href="https://wzq1021.github.io/Evonet-AI-Toolkit/install.html" />
+<link rel="alternate" hreflang="en" href="https://wzq1021.github.io/Evonet-AI-Toolkit/en/install.html" />
+<link rel="alternate" hreflang="x-default" href="https://wzq1021.github.io/Evonet-AI-Toolkit/install.html" />
 </head>
 <body>
 <a class="sr" href="#main">跳到正文</a>
 <header class="top"><div class="in">
   <a href="index.html" aria-label="Evonet AI Toolkit"><svg role="img" aria-label="Evonet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 685 151" fill="none"><g clip-path="url(#clip0_253_582)"><path d="M664.923 150.148C657.615 150.148 651.184 148.989 645.63 146.67C640.076 144.352 635.764 140.513 632.695 135.152C629.772 129.791 628.31 122.546 628.31 113.418V62.779H609.675V42.3495H628.31L631.16 14.0959H654.619V42.3495H684.435V62.779H654.619V113.418C654.619 119.359 655.788 123.416 658.126 125.589C660.465 127.762 664.557 128.849 670.403 128.849H683.558V150.148H664.923Z" fill="white"></path><path d="M552.426 150.106C541.464 150.106 531.745 147.788 523.268 143.152C514.937 138.37 508.36 131.85 503.537 123.591C498.86 115.188 496.521 105.408 496.521 94.2512C496.521 82.9498 498.86 73.0248 503.537 64.4763C508.214 55.9278 514.718 49.2628 523.049 44.4814C531.526 39.5552 541.391 37.092 552.645 37.092C563.315 37.092 572.669 39.4827 580.708 44.2641C588.892 48.9006 595.177 55.1309 599.562 62.9549C604.093 70.779 606.358 79.6173 606.358 89.4698C606.358 90.9187 606.358 92.5125 606.358 94.2512C606.358 95.9899 606.212 97.8735 605.92 99.9019H515.595V83.1671H579.831C579.392 75.1982 576.615 68.9679 571.5 64.4763C566.384 59.8398 560.026 57.5216 552.426 57.5216C547.018 57.5216 541.976 58.7531 537.299 61.2163C532.768 63.5345 529.114 67.1568 526.337 72.083C523.706 76.8644 522.391 83.0222 522.391 90.5565V96.8592C522.391 103.524 523.706 109.247 526.337 114.029C528.968 118.81 532.549 122.505 537.08 125.113C541.757 127.576 546.799 128.808 552.207 128.808C558.199 128.808 563.242 127.504 567.334 124.895C571.427 122.143 574.496 118.448 576.542 113.811H603.289C601.243 120.766 597.808 126.996 592.985 132.502C588.308 137.863 582.535 142.137 575.665 145.325C568.796 148.513 561.049 150.106 552.426 150.106Z" fill="white"></path><path d="M378.631 150.148V42.3492H401.212L403.404 59.7361H404.281C407.935 53.5058 412.758 48.652 418.751 45.1746C424.889 41.5523 432.417 39.7412 441.332 39.7412C450.102 39.7412 457.629 41.6248 463.913 45.3919C470.198 49.0142 475.021 54.52 478.383 61.9094C481.744 69.1539 483.425 78.1371 483.425 88.859V150.148H457.336V91.467C457.336 81.9043 455.29 74.5873 451.198 69.5161C447.251 64.3001 441.113 61.6921 432.782 61.6921C427.374 61.6921 422.551 62.9961 418.312 65.6041C414.22 68.2121 410.932 71.9793 408.447 76.9055C406.108 81.6869 404.939 87.555 404.939 94.5097V150.148H378.631Z" fill="white"></path><path d="M308.769 150.106C298.391 150.106 289.037 147.716 280.706 142.934C272.375 138.153 265.725 131.56 260.756 123.157C255.933 114.608 253.521 104.756 253.521 93.5992C253.521 82.4427 255.933 72.5901 260.756 64.0416C265.725 55.4931 272.375 48.9006 280.706 44.2641C289.183 39.4827 298.611 37.092 308.988 37.092C319.511 37.092 328.938 39.4827 337.269 44.2641C345.6 48.9006 352.177 55.4931 357 64.0416C361.97 72.5901 364.454 82.4427 364.454 93.5992C364.454 104.756 361.97 114.608 357 123.157C352.177 131.56 345.527 138.153 337.05 142.934C328.719 147.716 319.292 150.106 308.769 150.106ZM308.769 128.59C314.03 128.59 318.78 127.286 323.019 124.678C327.403 122.07 330.911 118.231 333.542 113.159C336.319 107.943 337.708 101.423 337.708 93.5992C337.708 85.7751 336.392 79.2551 333.761 74.039C331.131 68.823 327.623 64.9834 323.238 62.5203C318.853 59.9122 314.176 58.6082 309.207 58.6082C304.091 58.6082 299.341 59.9122 294.957 62.5203C290.572 64.9834 286.991 68.823 284.214 74.039C281.583 79.2551 280.268 85.7751 280.268 93.5992C280.268 101.423 281.583 107.943 284.214 113.159C286.991 118.231 290.499 122.07 294.737 124.678C299.122 127.286 303.799 128.59 308.769 128.59Z" fill="white"></path><path d="M174.622 150.148L138.448 42.3494H166.072L193.476 132.109H194.573L221.977 42.3494H249.162L212.988 150.148H174.622Z" fill="white"></path><path d="M53.1006 123.697H124.969V150.188H26.5508V88.376H53.1006V123.697ZM26.5508 88.376H0V61.8848H26.5508V88.376ZM124.786 88.376H53.1006V61.8848H124.786V88.376ZM124.787 26.126H53.1006V61.8848H26.5508V0.0722656H46.2031V0H124.787V26.126Z" fill="white"></path></g><defs><clipPath id="clip0_253_582"><rect width="685" height="151" fill="white"></rect></clipPath></defs></svg></a>
-  <div class="r"><a href="index.html">概览</a><a href="install.html" class="cur">安装</a><a href="skill.html">集成 Skill</a><a href="mcp.html">Developer MCP</a><a href="https://developer.evonetonline.com" target="_blank" rel="noopener">开发者中心</a><a href="https://github.com/Wzq1021/Evonet-AI-Toolkit" target="_blank" rel="noopener">GitHub</a><a class="cta" href="install.html">开始安装</a></div>
+  <div class="r"><a href="index.html">概览</a><a href="install.html" class="cur">安装</a><a href="skill.html">集成 Skill</a><a href="mcp.html">Developer MCP</a><a href="https://developer.evonetonline.com" target="_blank" rel="noopener">开发者中心</a><a href="https://github.com/Wzq1021/Evonet-AI-Toolkit" target="_blank" rel="noopener">GitHub</a><a class="lang" href="en/install.html" hreflang="en" lang="en" data-lang="en" title="Switch to English" aria-label="语言: EN">EN</a><a class="cta" href="install.html">开始安装</a></div>
 </div></header>
 
 <div class="hero" id="top"><div class="in">
