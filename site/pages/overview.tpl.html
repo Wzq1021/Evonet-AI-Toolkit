@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Evonet AI Toolkit · 用 AI 接入 Evonet 收款</title>
+<meta name="description" content="Evonet AI Toolkit：集成 Skill、Developer MCP 与参考实现。用自然语言描述需求，让 AI 编程工具给出方案、生成 Evonet 收款集成代码，并在沙箱里验证。" />
+{{STYLE}}
+</head>
+<body>
+<a class="sr" href="#main">跳到正文</a>
+{{HEADER}}
+
+<div class="hero" id="top"><div class="in">
+  <h1>Evonet AI Toolkit</h1>
+  <p>让 AI 编程工具读懂 Evonet 的官方文档：先理解你的业务、给出方案并等你确认，再生成收款集成代码，最后在沙箱里真实调用接口验证。</p>
+  <div class="meta"><span>Drop-in</span><span>LinkPay</span><span>Direct API</span><span>订阅 / 循环扣款</span><span>Webhook</span><span>对账</span></div>
+  <div class="btns"><a class="p" href="install.html">开始安装</a><a class="s" href="skill.html">了解集成 Skill</a><a class="s" href="mcp.html">了解 Developer MCP</a></div>
+</div></div>
+
+<div class="layout">
+<aside class="toc" aria-label="本页目录">
+  <h4>本页内容</h4>
+  <ul id="tocl">
+    <li><a href="#parts">工具包由什么组成</a></li>
+    <li><a href="#flow">一次完整的集成怎么走</a></li>
+    <li><a href="#start">三步开始</a></li>
+    <li><a href="#safe">安全原则</a></li>
+    <li><a href="#status">验证情况</a></li>
+  </ul>
+</aside>
+
+<main id="main">
+  <div class="crumb">Evonet AI Toolkit / 概览</div>
+
+  <div class="note warn"><b class="t">使用前请注意</b>
+    <ul>
+      <li>AI 生成的代码仅供参考，<b>务必审查后再部署上线</b>。</li>
+      <li>内容整理自 Evonet 官方开发者文档；官方没写的地方（例如 Webhook 签名）会明确标注「官方文档未覆盖」，不会编造。</li>
+      <li>目前<b>尚未用真实 Evonet 沙箱账号联调</b>，见下方「验证情况」。</li>
+    </ul>
+  </div>
+
+  <h2 id="parts">工具包由什么组成</h2>
+  <div class="cards">
+    <a class="card" href="skill.html"><span class="tag">Skill</span><h3>集成 Skill</h3><p>方案优先的 4 阶段流程：澄清需求、产出方案文档并等待确认、生成代码、评审或排障。每个分支都附有「写代码前先取官方文档」清单。</p><span class="go">查看详情 →</span></a>
+    <a class="card" href="mcp.html"><span class="tag">MCP</span><h3>Developer MCP</h3><p>19 个工具，让 AI 在沙箱里创建支付与订单、查询、请款、退款，并能解读交易状态、查官方文档与结果码。</p><span class="go">查看详情 →</span></a>
+    <a class="card" href="install.html"><span class="tag">安装</span><h3>安装与配置</h3><p>从克隆仓库、安装 Skill、构建并配置 MCP，到第一次连通检查的完整步骤。</p><span class="go">开始安装 →</span></a>
+  </div>
+  <p>另有两个独立 Skill：<code>evonet-docs</code>（查官方文档）与 <code>evonet-reconciliation</code>（对账），以及一份零依赖的 Node 参考实现 <code>examples/node-dropin</code>。</p>
+
+  <h2 id="flow">一次完整的集成怎么走</h2>
+  <div class="flow">
+    <div class="n"><b>1 描述需求</b>用自然语言说清场景、市场、币种、技术栈</div>
+    <div class="n"><b>2 澄清</b>只问会改变实现的问题，一次问完</div>
+    <div class="n gate"><b>3 方案文档</b>你确认之后才会写代码</div>
+    <div class="n"><b>4 生成代码</b>建单、Webhook、查询、退款、测试、运行说明</div>
+    <div class="n"><b>5 沙箱验证</b>用 MCP 真实调用，按状态判定结果</div>
+  </div>
+
+  <h2 id="start">三步开始</h2>
+  <ol class="plain">
+    <li><b>拿到沙箱账号</b>：联系 Evonet 客户经理（<a href="mailto:contact@evonetglobal.com">contact@evonetglobal.com</a>）获取沙箱 <code>KeyID</code> 与 <code>SignKey</code>。</li>
+    <li><b>安装 Skill 与 MCP</b>：见<a href="install.html">安装页</a>。</li>
+    <li><b>对 AI 说出需求</b>：例如「我有个电商网站，帮我接入 Evonet 单笔支付：Drop-in，香港 HKD，信用卡，Node 后端。」</li>
+  </ol>
+
+  <h2 id="safe">安全原则</h2>
+  <ul class="plain">
+    <li><b>密钥只放环境变量</b>：SignKey 只在服务端读取；MCP 不接受在对话里传密钥，也不把密钥写入磁盘。</li>
+    <li><b>沙箱与生产分离</b>：MCP 默认拒绝在生产环境创建或修改交易。</li>
+    <li><b>成功以服务端为准</b>：发货依据是 Webhook 或服务端查询，不是前端回调。</li>
+    <li><b>不转录官方测试账号</b>：文档里的测试账号和密码只指向官方页面，不写进代码或仓库。</li>
+  </ul>
+
+  <h2 id="status">验证情况</h2>
+  <div class="tw"><table>
+    <thead><tr><th>项目</th><th>方式</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td>MCP 全部工具</td><td><code>npm test</code>：本地模拟 Evonet + 真实 MCP 协议，断言请求头、请求体、路径、diagnose、文档域名白名单、日志脱敏、生产保护、只读、分组</td><td><b style="color:var(--ok)">通过</b></td></tr>
+      <tr><td>Node 参考实现</td><td>建单 / 服务端确认 / Webhook 幂等 / 退款</td><td><b style="color:var(--ok)">通过</b></td></tr>
+      <tr><td>Skill 引用与官方链接</td><td>内部引用与官方文档链接逐个校验</td><td><b style="color:var(--ok)">通过</b></td></tr>
+      <tr><td>对账脚本</td><td>用官方公开示例文件核对，汇总金额与独立计算一致</td><td><b style="color:var(--ok)">通过</b>（非真实商户数据）</td></tr>
+      <tr><td>真实 Evonet 沙箱联调</td><td>需要客户经理提供沙箱账号</td><td><b style="color:var(--warn)">未做</b></td></tr>
+      <tr><td>在真实 Kiro / Cursor / Claude Code 中安装并完整对话</td><td>见仓库 <code>VERIFY.md</code></td><td><b style="color:var(--warn)">未做</b></td></tr>
+    </tbody>
+  </table></div>
+</main>
+</div>
+
+{{FOOTER}}
+{{COMMONJS}}
+</body>
+</html>

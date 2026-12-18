@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>安装与配置 · Evonet AI Toolkit</title>
+<meta name="description" content="安装 Evonet 集成 Skill 与 Developer MCP：克隆仓库、复制 Skill、构建并配置 MCP、第一次连通检查。" />
+{{STYLE}}
+</head>
+<body>
+<a class="sr" href="#main">跳到正文</a>
+{{HEADER}}
+
+<div class="hero" id="top"><div class="in">
+  <h1>安装与配置</h1>
+  <p>四步装好 Skill 与 MCP：克隆仓库、安装 Skill、构建并配置 MCP、做第一次连通检查。Skill 和 MCP 可以只装其中一个。</p>
+  <div class="meta"><span>Node.js 18+</span><span>Git</span><span>Kiro · Claude Code · Codex · Cursor</span></div>
+</div></div>
+
+<div class="layout">
+<aside class="toc" aria-label="本页目录">
+  <h4>本页内容</h4>
+  <ul id="tocl">
+    <li><a href="#prereq">前提条件</a></li>
+    <li><a href="#s1">1. 克隆仓库</a></li>
+    <li><a href="#skill">2. 安装 Skill</a></li>
+    <li><a href="#mcp">3. 构建并配置 MCP</a></li>
+    <li><a href="#check">4. 连通检查</a></li>
+    <li><a href="#update">更新</a></li>
+    <li><a href="#faq">常见问题</a></li>
+  </ul>
+</aside>
+
+<main id="main">
+  <div class="crumb"><a href="index.html">Evonet AI Toolkit</a> / 安装与配置</div>
+
+  <div class="note warn"><b class="t">关于密钥</b>
+    <ul>
+      <li>沙箱 <code>KeyID</code> / <code>SignKey</code> 只放在 MCP 配置的 <code>env</code> 里，<b>不要粘贴到对话，不要写进代码，不要提交进仓库</b>。</li>
+      <li>只使用沙箱密钥，<b>不要把生产密钥交给 AI</b>。</li>
+      <li>本页的配置示例用 <code>&lt;你的 KeyID&gt;</code> 占位，请自行替换。</li>
+    </ul>
+  </div>
+
+  <h2 id="prereq">前提条件</h2>
+  <ol class="plain">
+    <li><b>沙箱账号</b>：联系 Evonet 客户经理（<a href="mailto:contact@evonetglobal.com">contact@evonetglobal.com</a>）获取沙箱 <code>KeyID</code>、<code>SignKey</code> 与商户门户访问权限。只装 Skill、不调用沙箱接口时可以先不要。</li>
+    <li><b>环境</b>：Git；装 MCP 还需要 Node.js 18 或更高版本。</li>
+    <li><b>AI 编程工具</b>：Kiro、Claude Code、Codex、Cursor 等支持 <code>SKILL.md</code> 的工具。</li>
+  </ol>
+
+  <div class="note"><b class="t">选择你的 AI 工具</b>
+    <label>AI 工具：<select id="agent" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px"></select></label>
+    选择后，下面的目录和配置文件路径会自动更新。
+  </div>
+
+  <h2 id="s1">1. 克隆仓库</h2>
+  <div class="code"><div class="cap">任意目录运行</div><pre id="c-clone">git clone https://github.com/Wzq1021/Evonet-AI-Toolkit.git evonet-ai</pre><button class="cb" type="button" data-copy="c-clone">复制</button></div>
+
+  <h2 id="skill">2. 安装 Skill</h2>
+  <p>仓库里有三个独立 Skill，按需复制：</p>
+  <div class="tw"><table>
+    <thead><tr><th>Skill</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>evonet-integration-assistant</code></td><td>集成：澄清 → 方案 → 代码 → 评审 / 排障</td></tr>
+      <tr><td><code>evonet-docs</code></td><td>查官方文档</td></tr>
+      <tr><td><code>evonet-reconciliation</code></td><td>对账</td></tr>
+    </tbody>
+  </table></div>
+  <div id="skill-panel"></div>
+  <div class="note"><b class="t">必须整个目录复制</b>Skill 文件夹要连同 <code>references/</code>、<code>shared-models/</code>、<code>scripts/</code> 一起复制。只复制 <code>SKILL.md</code> 会让 Skill 失去全部官方事实依据。</div>
+  <div class="note warn"><b class="t">未验证</b>我们没有实际跑过 <code>npx skills add</code> 这类一键安装命令，请先用上面的复制方式；团队试通后再更新说明。</div>
+
+  <h2 id="mcp">3. 构建并配置 MCP</h2>
+  <ol class="plain">
+    <li>构建：
+      <div class="code"><div class="cap">在仓库根目录运行</div><pre id="c-build">cd evonet-ai/mcp/evonet-developer-mcp-server
+npm ci
+npm run build</pre><button class="cb" type="button" data-copy="c-build">复制</button></div>
+      产物是 <code>dist/index.js</code>。</li>
+    <li>把下面的配置写入 <span id="cfgpath"></span>，并把路径换成你本机 <code>dist/index.js</code> 的<b>绝对路径</b>：
+      <div class="code"><div class="cap">MCP 配置（仅沙箱）</div><pre id="mcpcfg">{
+  "mcpServers": {
+    "evonet-developer": {
+      "command": "node",
+      "args": ["/绝对路径/evonet-ai/mcp/evonet-developer-mcp-server/dist/index.js"],
+      "env": {
+        "EVONET_KEY_ID": "&lt;你的 KeyID&gt;",
+        "EVONET_SIGN_KEY": "&lt;你的 SignKey&gt;",
+        "EVONET_ENV": "UAT"
+      }
+    }
+  }
+}</pre><button class="cb" type="button" data-copy="mcpcfg">复制</button></div></li>
+    <li>保存后重启 MCP（或重启工具）。<b>环境变量只在启动时读取</b>，改了凭据必须重启。</li>
+  </ol>
+  <div class="note"><b class="t">避免把密钥提交进仓库</b>优先把配置放在<b>用户级</b>配置目录；如果放在项目里，请把该配置文件加入 <code>.gitignore</code>。</div>
+  <p>可选：只启用需要的工具分组，例如联调查询用 <code>"args": [".../dist/index.js", "--tools=reference,interactions,docs"]</code>，并在 <code>env</code> 里加 <code>"EVONET_READ_ONLY": "true"</code>。完整变量见 <a href="mcp.html#env">MCP 页</a>。</p>
+
+  <h2 id="check">4. 连通检查</h2>
+  <ol class="plain">
+    <li>对 AI 说：<q>检查 Evonet 沙箱连接</q>（调用 <code>check_connection</code>）。</li>
+    <li>返回 <code>C0005</code>（订单不存在）说明<b>连通且鉴权通过</b>。</li>
+    <li>然后试：<q>创建一个 100 HKD 的 Drop-in 订单，告诉我 sessionID</q>。</li>
+  </ol>
+  <p>仓库自带的本地自检（不访问 Evonet，用于确认构建没问题）：</p>
+  <div class="code"><div class="cap">自检</div><pre id="c-test">cd evonet-ai/mcp/evonet-developer-mcp-server && npm test
+cd ../../examples/node-dropin && node test.js</pre><button class="cb" type="button" data-copy="c-test">复制</button></div>
+
+  <h2 id="update">更新</h2>
+  <p>在仓库里 <code>git pull</code>，重新复制 Skill 目录并重新 <code>npm ci && npm run build</code>；或者用符号链接指向仓库里的 Skill 目录，更新自动生效。</p>
+
+  <h2 id="faq">常见问题</h2>
+  <details><summary>工具列表里看不到 Evonet 的工具</summary><div class="a">
+    <p>确认 <code>args</code> 里是 <code>dist/index.js</code> 的绝对路径、已执行 <code>npm run build</code>、Node 版本 ≥ 18；改完配置后要重启 MCP。</p>
+  </div></details>
+  <details><summary>提示「尚未配置凭据」</summary><div class="a">
+    <p>说明 <code>env</code> 里没有 <code>EVONET_KEY_ID</code> / <code>EVONET_SIGN_KEY</code>，或改完后没有重启。MCP 不提供在对话里设置密钥的功能，这是有意的。</p>
+  </div></details>
+  <details><summary>连通检查返回的不是 C0005</summary><div class="a">
+    <p>让 AI 用 <code>explain_result_code</code> 查返回的结果码，并核对 <code>EVONET_ENV</code>、<code>EVONET_BASE_URL</code> 与密钥是否属于同一个环境（沙箱密钥不能用于生产地址）。</p>
+  </div></details>
+  <details><summary>想让 AI 在生产环境操作</summary><div class="a">
+    <p>MCP 默认拒绝在生产环境创建或修改交易，不建议开启。确需要时需显式设置 <code>EVONET_ALLOW_PROD_WRITES=true</code>，并先在沙箱完成全部验证。</p>
+  </div></details>
+  <details><summary>只想装 Skill，不装 MCP 可以吗？</summary><div class="a">
+    <p>可以。Skill 可以独立完成选型、方案与代码生成；没有 MCP 时会退回生成 curl 与手工验证步骤，并如实说明哪些没有验证。</p>
+  </div></details>
+</main>
+</div>
+
+{{FOOTER}}
+{{COMMONJS}}
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var T={
+ kiro:{n:'Kiro',skills:'.kiro/skills/',mcp:'<code>.kiro/settings/mcp.json</code>（项目级）或 <code>~/.kiro/settings/mcp.json</code>（用户级）'},
+ claude:{n:'Claude Code',skills:'.claude/skills/',mcp:'项目根目录的 <code>.mcp.json</code>，或用 <code>claude mcp add</code> 命令添加（具体以 Claude Code 当前文档为准）'},
+ codex:{n:'Codex',skills:'.codex/skills/',mcp:'Codex 的 MCP 配置文件（格式与路径以 Codex 当前文档为准，上面的 JSON 需按其格式改写）'},
+ cursor:{n:'Cursor',skills:null,mcp:'<code>.cursor/mcp.json</code>（项目级）或 <code>~/.cursor/mcp.json</code>（用户级）'},
+ wb:{n:'WorkBuddy',skills:'~/.workbuddy/skills/',mcp:'WorkBuddy 的 MCP 配置（路径与格式以其文档为准）'}
+};
+var cur='kiro';
+var sel=$('#agent');
+sel.innerHTML=Object.keys(T).map(function(k){return '<option value="'+k+'">'+T[k].n+'</option>'}).join('');
+sel.addEventListener('change',function(){cur=sel.value;draw()});
+function code(cap,id,text){return '<div class="code"><div class="cap">'+cap+'</div><pre id="'+id+'"></pre><button class="cb" type="button" data-copy="'+id+'">复制</button></div>'}
+function draw(){
+  var t=T[cur],p=$('#skill-panel'),names='evonet-ai/skills/evonet-integration-assistant evonet-ai/skills/evonet-docs evonet-ai/skills/evonet-reconciliation';
+  if(t.skills){
+    p.innerHTML='<p>在你的<b>项目文件夹</b>里运行（想让所有项目都能用，改成用户目录下的同名 skills 目录）：</p>'+code('复制 Skill','c-skill');
+    $('#c-skill').textContent='mkdir -p '+t.skills+'\ncp -r '+names+' '+t.skills;
+  }else{
+    p.innerHTML='<div class="note warn"><b class="t">请确认目录</b>Cursor 的 Skill / 规则目录随版本变化，这里不替你猜路径。请把 <code>evonet-ai/skills/</code> 下的三个文件夹整个放到你当前 Cursor 版本支持的 skills 目录。</div>';
+  }
+  $('#cfgpath').innerHTML=t.mcp;
+}
+draw();
+})();
+</script>
+</body>
+</html>

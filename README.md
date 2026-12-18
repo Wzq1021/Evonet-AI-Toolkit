@@ -113,7 +113,7 @@ evonet-ai/
 │   └── node-dropin/               # 零依赖 Drop-in + LinkPay 示例（含测试）
 └── site/
     ├── index.html                 # 介绍页（自包含，直接双击打开；含方案选型器）
-    ├── index.template.html  build.py  evonet-logo-white.svg
+    ├── pages/*.tpl.html  shared/  build.py  evonet-logo-white.svg   # python3 site/build.py 生成 index/install/skill/mcp 四页
 ```
 
 ## 资源

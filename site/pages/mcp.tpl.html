@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Developer MCP · Evonet AI Toolkit</title>
+<meta name="description" content="Evonet Developer MCP：19 个工具，让 AI 在沙箱里创建支付与订单、查询、请款、退款、解读状态、查官方文档。" />
+{{STYLE}}
+</head>
+<body>
+<a class="sr" href="#main">跳到正文</a>
+{{HEADER}}
+
+<div class="hero" id="top"><div class="in">
+  <h1>Developer MCP</h1>
+  <p>Skill 负责「想清楚」，MCP 负责「动手验证」。它是一个本地运行的 MCP 服务（stdio），让 AI 助手用你的沙箱凭据真实调用 Evonet 接口，并按官方规则解读结果。</p>
+  <div class="meta"><span>19 个工具</span><span>仅环境变量传密钥</span><span>生产默认只读</span><span>按分组启用</span></div>
+  <div class="btns"><a class="p" href="install.html#mcp">安装并配置</a></div>
+</div></div>
+
+<div class="layout">
+<aside class="toc" aria-label="本页目录">
+  <h4>本页内容</h4>
+  <ul id="tocl">
+    <li><a href="#what">它能做什么</a></li>
+    <li><a href="#tools">工具列表</a></li>
+    <li><a href="#try">怎么用</a></li>
+    <li><a href="#env">环境变量</a></li>
+    <li><a href="#safety">安全默认</a></li>
+    <li><a href="#debug">调试日志</a></li>
+    <li><a href="#limits">限制与验证情况</a></li>
+  </ul>
+</aside>
+
+<main id="main">
+  <div class="crumb"><a href="index.html">Evonet AI Toolkit</a> / Developer MCP</div>
+
+  <h2 id="what">它能做什么</h2>
+  <ul class="plain">
+    <li><b>联调</b>：创建 Direct API 支付、Drop-in / LinkPay 订单，查询、请款、退款、取消；钱包订阅申请 Token。</li>
+    <li><b>判定</b>：按官方规则判定成功（<code>S0000</code> 只表示调用成功，订单还要看 <code>Paid</code> 与 <code>captured</code>）。</li>
+    <li><b>排障</b>：<code>diagnose_payment</code> 查询并解读一笔交易或订单，给出结论、依据和下一步。</li>
+    <li><b>查资料</b>：测试卡、支付方式、221 条官方结果码、状态机，以及官方文档搜索与原文读取。</li>
+  </ul>
+  <div class="note"><b class="t">和 Skill 的分工</b>Skill 帮你选型、出方案、写代码；MCP 在沙箱里真实调用来验证。两者可以单独使用，组合体验最好。</div>
+
+  <h2 id="tools">工具列表</h2>
+  <p><span class="b w">写</span> 会创建或修改交易；<span class="b r">读</span> 只读。</p>
+  <div class="tw"><table>
+    <thead><tr><th>分组</th><th>工具</th><th>说明</th></tr></thead>
+    <tbody>{{TOOLROWS}}</tbody>
+  </table></div>
+  <p><code>create_*</code> 工具支持 <code>extra</code> 参数，用来传 <code>transInitiator</code>、<code>tradeInfo</code>、<code>authentication</code>、<code>metadata</code> 等未单独列出的字段（不会覆盖核心字段）。</p>
+
+  <h2 id="try">怎么用</h2>
+  <p>配置好后（见<a href="install.html#mcp">安装页</a>），直接对 AI 说：</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:150px">目的</th><th>示例</th></tr></thead>
+    <tbody>
+      <tr><td>检查连通</td><td><q>检查 Evonet 沙箱连接</q>（返回 <code>C0005</code> 表示连通且鉴权通过）</td></tr>
+      <tr><td>Drop-in / LinkPay</td><td><q>创建一个 100 HKD 的 Drop-in 订单，告诉我 sessionID</q></td></tr>
+      <tr><td>Direct API</td><td><q>用测试卡发起一笔 100 HKD 的沙箱支付并开启 3DS</q></td></tr>
+      <tr><td>排障</td><td><q>帮我看看订单 xxx 为什么没变成已支付</q></td></tr>
+      <tr><td>查结果码</td><td><q>I0051 是什么意思，怎么处理？</q></td></tr>
+      <tr><td>查文档</td><td><q>官方文档里退款接口的字段怎么写？</q></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="env">环境变量</h2>
+  <div class="tw"><table>
+    <thead><tr><th>变量</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>EVONET_KEY_ID</code> / <code>EVONET_SIGN_KEY</code></td><td>凭据，<b>只通过这里传入</b></td></tr>
+      <tr><td><code>EVONET_ENV</code></td><td><code>UAT</code>（默认，沙箱）或 <code>PROD</code></td></tr>
+      <tr><td><code>EVONET_BASE_URL</code></td><td>覆盖 API 根地址。UAT 默认 <code>https://sandbox.evonetonline.com</code>；生产以商户门户下发为准</td></tr>
+      <tr><td><code>EVONET_WEBHOOK_URL</code> / <code>EVONET_RETURN_URL</code></td><td>默认的异步通知 / 跳转地址</td></tr>
+      <tr><td><code>EVONET_TOOLS</code> 或 <code>--tools=</code></td><td>只启用指定分组，逗号分隔：<code>config</code>、<code>payments</code>、<code>interactions</code>、<code>subscriptions</code>、<code>reference</code>、<code>docs</code></td></tr>
+      <tr><td><code>EVONET_READ_ONLY</code></td><td><code>true</code> 时隐藏所有写工具</td></tr>
+      <tr><td><code>EVONET_ALLOW_PROD_WRITES</code></td><td>生产环境默认拒绝写操作；设为 <code>true</code> 才放行</td></tr>
+      <tr><td><code>EVONET_DEBUG_LOG</code></td><td>设为文件路径后，每次出站调用追加一行脱敏日志；默认关闭</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="safety">安全默认</h2>
+  <ul class="plain">
+    <li><b>密钥不进对话、不落盘</b>：没有「在对话里配置密钥」的工具，也不写配置文件。<code>get_config</code> 只显示脱敏后的 SignKey。</li>
+    <li><b>生产环境拒绝写操作</b>，需显式设置 <code>EVONET_ALLOW_PROD_WRITES=true</code>。</li>
+    <li><b>文档读取域名白名单</b>：<code>docs_read</code> 只接受 <code>https://developer.evonetonline.com</code>，其它域名、<code>http</code>、带账号密码的地址一律拒绝，不跟随重定向。</li>
+    <li>只用沙箱测试卡；不要把生产密钥交给 AI。</li>
+  </ul>
+
+  <h2 id="debug">调试日志</h2>
+  <p>设置 <code>EVONET_DEBUG_LOG=/path/evonet_debug.log</code> 后，每次出站调用追加一行：卡号只留后四位，CVV、SignKey、授权头不写入，<code>token.value</code> 只留末 4 位，文件权限 <code>0600</code>。排障完成后请关闭或删除该文件。</p>
+
+  <h2 id="limits">限制与验证情况</h2>
+  <ul class="plain">
+    <li>基于 Evonet 公开 REST API（<code>KeyID</code> + <code>Key-based</code> 认证），端点与字段取自官方文档。</li>
+    <li>暂不包含：OAuth 登录、密钥自动生成与上传、验收测试自动化、争议处理。官方文档没有公开这些接口。</li>
+    <li>Drop-in / LinkPay 的 <code>POST /interaction</code> 没有 3DS 与请款参数，由商户配置决定；联调时需确认订单最终是 <code>captured</code>。</li>
+    <li><b>尚未用真实沙箱账号联调</b>：现有测试用本地模拟的 Evonet 接口，验证的是请求头、请求体、路径与返回处理。</li>
+  </ul>
+</main>
+</div>
+
+{{FOOTER}}
+{{COMMONJS}}
+</body>
+</html>
