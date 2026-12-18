@@ -6,8 +6,8 @@
 
 基于 Evonet **公开 REST API**（`KeyID` + `Key-based` 认证）实现，所有端点与字段取自官方文档 https://developer.evonetonline.com 。
 
-- ✅ 已实现：凭据配置、连通检查、支付/查询/请款/退款/取消、`/interaction`（Drop-in/LinkPay）、钱包订阅 `/paymentMethod`、测试卡、支付方式（含 action 流程）、200+ 条官方结果码、状态与 Webhook 指南。
-- ⏳ 未实现（Evonet 无公开接口）：PayerMax 风格的「开发者中心」类能力——OAuth 设备码登录、密钥对自动生成与上传、验收测试自动化、争议处理。拿到官方接口资料后可按相同结构扩展。
+- ✅ 已实现：连通检查、支付/查询/请款/退款/取消、`/interaction`（Drop-in/LinkPay）、钱包订阅 `/paymentMethod`、测试卡、支付方式（含 action 流程）、200+ 条官方结果码、状态与 Webhook 指南。
+- ⏳ 暂不包含（官方文档未公开相关接口）：OAuth 登录、密钥自动生成与上传、验收测试自动化、争议处理。
 - 验证情况：本仓库的 `npm test` 用本地 mock 的 Evonet 通过真实 MCP stdio 协议验证了全部工具的请求头、请求体、路径与返回；**尚未用真实沙箱账号联调**（需要 Evonet 客户经理提供测试账号）。
 
 ## 前置条件
@@ -38,8 +38,8 @@ npm test        # 可选：本地 mock 冒烟测试
       "command": "node",
       "args": ["/绝对路径/evonet-ai/mcp/evonet-developer-mcp-server/dist/index.js"],
       "env": {
-        "EVONET_KEY_ID": "kid_xxx",
-        "EVONET_SIGN_KEY": "sk_sandbox_xxx",
+        "EVONET_KEY_ID": "<你的 KeyID>",
+        "EVONET_SIGN_KEY": "<你的 SignKey>",
         "EVONET_ENV": "UAT"
       }
     }
@@ -54,7 +54,7 @@ npm test        # 可选：本地 mock 冒烟测试
 | Claude Code | `claude_desktop_config.json` / `.mcp.json` |
 | VS Code Copilot | `.vscode/mcp.json` |
 
-不想把密钥写进配置文件时，也可以对 Agent 说「配置 Evonet 沙箱凭据」并调用 `configure_evonet`（默认以 `0600` 权限写入 `~/.evonet-mcp/config.json`，`persist:false` 仅存内存）。凭据读取优先级：本次会话 `configure_evonet` > 环境变量 > 配置文件。
+**密钥只通过环境变量传入**：MCP 不提供「在对话里配置密钥」的工具，也不把密钥写入磁盘；改了 `env` 后重启 MCP 生效。不要把 KeyID / SignKey 提交进仓库：`mcp.json` 若放在项目里，请加入 `.gitignore`，或放在用户级配置目录。
 
 ### 环境变量
 
@@ -64,7 +64,6 @@ npm test        # 可选：本地 mock 冒烟测试
 | `EVONET_ENV` | `UAT`（默认）或 `PROD` |
 | `EVONET_BASE_URL` | 覆盖 API 根地址。UAT 默认 `https://sandbox.evonetonline.com`；PROD 默认 `https://api.evonetonline.com`（官方 Migration Guide），**以商户门户下发为准** |
 | `EVONET_WEBHOOK_URL` / `EVONET_RETURN_URL` | 默认的异步通知 / 跳转地址 |
-| `EVONET_CONFIG_DIR` | 配置文件目录，默认 `~/.evonet-mcp` |
 | `EVONET_TOOLS` 或 `--tools=` | 只启用指定工具分组，逗号分隔：`config`、`payments`、`interactions`、`subscriptions`、`reference`、`docs`，默认全部 |
 | `EVONET_READ_ONLY` | `true` 时隐藏所有会创建/修改交易的工具 |
 | `EVONET_ALLOW_PROD_WRITES` | 生产环境下默认**拒绝**写操作；设为 `true` 才放行 |
@@ -78,15 +77,13 @@ npm test        # 可选：本地 mock 冒烟测试
 2. 「用测试卡发起一笔 100 HKD 的沙箱支付并开启 3DS」。
 3. 「创建一个 100 HKD 的 Drop-in 订单，并告诉我 sessionID」。
 
-## 可用工具（21 个）
+## 可用工具（19 个）
 
 ### config
 
 | 工具 | 说明 |
 |---|---|
-| `configure_evonet` | 配置 keyId / signKey / 环境 / baseUrl / webhook / returnUrl |
 | `get_config` | 查看当前配置（signKey 脱敏） |
-| `clear_config` | 清除本地配置 |
 | `check_connection` | 只读探测连通性与鉴权（`GET /interaction/{id}`，不创建交易） |
 
 ### payments（Direct API）
@@ -143,11 +140,10 @@ npm test        # 可选：本地 mock 冒烟测试
 ## 安全
 
 - `get_config` 不回显完整 signKey，只显示脱敏值。
-- 配置文件目录 `0700`、文件 `0600`。
 - signKey 只发往你配置的 Evonet 地址（`EVONET_BASE_URL` 或默认官方地址）。请确认 `EVONET_BASE_URL` 指向 Evonet 官方域名。
 - 生产环境默认禁止通过 MCP 创建/修改交易（`EVONET_ALLOW_PROD_WRITES`）。
 - 卡号属敏感数据，仅用沙箱测试卡。默认不记录请求体到磁盘；设置 `EVONET_DEBUG_LOG=<文件>` 后才会把每次出站调用追加到该文件（权限 `0600`），其中卡号只留后四位，CVV / SignKey / 授权头不写入，`token.value` 只留末 4 位。排障完成后请关闭或删除该文件。
 
 ## 版本
 
-遵循 Semver。当前 `1.2.0`（1.1.0 → 1.2.0：新增 `diagnose_payment`、`docs_search`、`docs_read`、`EVONET_DEBUG_LOG`、`docs` 分组。1.0.0 → 1.1.0：相对 1.0.0：补全缺失源文件、`create_interaction` 修正为同时返回 sessionID/linkUrl、新增钱包订阅工具、官方 200+ 结果码、工具分组/只读/生产保护）。
+遵循 Semver。当前 `1.2.0`（凭据改为仅环境变量，移除 `configure_evonet` / `clear_config`；1.1.0 → 1.2.0：新增 `diagnose_payment`、`docs_search`、`docs_read`、`EVONET_DEBUG_LOG`、`docs` 分组。1.0.0 → 1.1.0：相对 1.0.0：补全缺失源文件、`create_interaction` 修正为同时返回 sessionID/linkUrl、新增钱包订阅工具、官方 200+ 结果码、工具分组/只读/生产保护）。

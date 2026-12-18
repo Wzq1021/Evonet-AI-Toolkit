@@ -2,7 +2,7 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema, Tool, TextContent } from '@modelcontextprotocol/sdk/types.js';
-import { loadConfig, saveConfig, clearConfig, safeConfigView, resolveBaseUrl, EvonetConfig, Environment } from './config';
+import { loadConfig, safeConfigView, resolveBaseUrl, EvonetConfig } from './config';
 import { request, isoNow, newMerchantTransInfo, newMerchantTransID, ApiResponse } from './client';
 import { searchDocs, readDoc } from './docs';
 import { diagnose } from './diagnose';
@@ -11,7 +11,7 @@ import { TEST_CARDS, PAYMENT_METHODS, ACTION_FLOWS, RESULT_CODES, RESULT_CODE_CA
 const SERVER_VERSION = '1.2.0';
 
 // ---------------------------------------------------------------------------
-// 工具分组与访问控制（参考 Adyen MCP 的「只启用所需工具」做法）
+// 工具分组与访问控制（按需只启用所需工具）
 //   EVONET_TOOLS=config,reference,payments   或   --tools=reference,payments
 //   EVONET_READ_ONLY=true                    禁用所有会创建/修改交易的工具
 //   EVONET_ALLOW_PROD_WRITES=true            生产环境下才允许调用写工具（默认拒绝）
@@ -63,7 +63,7 @@ function requireConfig(): EvonetConfig {
   const config = loadConfig();
   if (!config) {
     throw new Error(
-      'Evonet 尚未配置凭据。请先调用 configure_evonet（提供 keyId 与 signKey），或设置环境变量 EVONET_KEY_ID 与 EVONET_SIGN_KEY。沙箱账号可联系 Evonet 客户经理（contact@evonetglobal.com）获取。'
+      'Evonet 尚未配置凭据。请在 MCP 配置的 env 里设置 EVONET_KEY_ID 与 EVONET_SIGN_KEY（不要把密钥贴进对话），然后重启 MCP。沙箱账号可联系 Evonet 客户经理（contact@evonetglobal.com）获取。'
     );
   }
   return config;
@@ -107,43 +107,12 @@ const extraProp = {
 const DEFS: ToolDef[] = [
   {
     group: 'config',
-    write: true,
-    tool: {
-      name: 'configure_evonet',
-      description:
-        '配置 Evonet 凭据与环境。keyId（kid_xxx）与 signKey 必填；environment 为 UAT（默认，沙箱 https://sandbox.evonetonline.com）或 PROD（默认 https://api.evonetonline.com，以客户经理下发的为准，可用 baseUrl 覆盖）。默认以 0600 权限持久化到 ~/.evonet-mcp/config.json，persist=false 则只存内存。优先建议用环境变量配置，避免把密钥贴进对话。',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          keyId: { type: 'string', description: 'KeyID，形如 kid_xxx' },
-          signKey: { type: 'string', description: '签名密钥 SignKey，形如 sk_sandbox_xxx（对应请求头 Authorization）' },
-          environment: { type: 'string', enum: ['UAT', 'PROD'], description: '环境，默认 UAT' },
-          baseUrl: { type: 'string', description: 'API 根地址，覆盖默认值' },
-          webhook: { type: 'string', description: '默认异步通知地址' },
-          returnUrl: { type: 'string', description: '默认支付完成跳转地址' },
-          persist: { type: 'boolean', description: '是否写入本地配置文件，默认 true' }
-        },
-        required: ['keyId', 'signKey']
-      }
-    }
-  },
-  {
-    group: 'config',
     write: false,
     tool: {
       name: 'get_config',
       description: '查看当前 Evonet 配置（signKey 脱敏，不会返回完整密钥）。',
       inputSchema: { type: 'object', properties: {} },
       annotations: { readOnlyHint: true }
-    }
-  },
-  {
-    group: 'config',
-    write: true,
-    tool: {
-      name: 'clear_config',
-      description: '清除本地保存的 Evonet 凭据与配置。',
-      inputSchema: { type: 'object', properties: {} }
     }
   },
   {
@@ -494,32 +463,9 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (def.needsConfig) guardProdWrite(def, loadConfig());
 
     switch (name) {
-      case 'configure_evonet': {
-        const environment: Environment = args.environment === 'PROD' ? 'PROD' : 'UAT';
-        const config: EvonetConfig = {
-          keyId: String(args.keyId),
-          signKey: String(args.signKey),
-          environment,
-          baseUrl: pickString(args.baseUrl),
-          webhook: pickString(args.webhook),
-          returnUrl: pickString(args.returnUrl)
-        };
-        saveConfig(config, args.persist !== false);
-        return textResult({
-          ok: true,
-          config: safeConfigView(config),
-          ...(environment === 'PROD' ? { warning: '已切换到生产环境。默认禁止写操作，需 EVONET_ALLOW_PROD_WRITES=true；生产地址与密钥请以 Evonet 客户经理/商户门户下发为准。' } : {})
-        });
-      }
-
       case 'get_config': {
         const config = loadConfig();
-        return textResult(config ? safeConfigView(config) : { configured: false, message: '尚未配置凭据' });
-      }
-
-      case 'clear_config': {
-        clearConfig();
-        return textResult({ ok: true, message: '已清除本地 Evonet 配置' });
+        return textResult(config ? safeConfigView(config) : { configured: false, message: '尚未配置凭据。请在 MCP 配置的 env 中设置 EVONET_KEY_ID、EVONET_SIGN_KEY（可选 EVONET_ENV、EVONET_BASE_URL、EVONET_WEBHOOK_URL、EVONET_RETURN_URL），重启 MCP 后生效。' });
       }
 
       case 'check_connection': {
@@ -555,7 +501,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         if (wh) body.webhook = wh;
         if (args.userInfo) body.userInfo = args.userInfo;
         if (body.allowAuthentication === true && !body.returnURL) {
-          throw new Error('allowAuthentication=true 时 returnURL 必填（官方要求），请传 returnURL 或先在 configure_evonet 设置默认 returnUrl。');
+          throw new Error('allowAuthentication=true 时 returnURL 必填（官方要求），请传 returnURL，或在 MCP 的 env 里设置 EVONET_RETURN_URL。');
         }
         mergeExtra(body, args.extra);
         const resp = await request(config, 'POST', '/payment', body, pickString(args.idempotencyKey) ?? merchantTransID);

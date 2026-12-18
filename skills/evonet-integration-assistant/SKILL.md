@@ -5,7 +5,7 @@ description: 当开发者要设计、实现、评审或排查 Evonet 收款集�
 
 # Evonet Integration Assistant
 
-Evonet 支付集成的统一入口 Skill。Evonet 是面向游戏、AI、SaaS 与电商等行业的全球支付平台，覆盖卡组织（Visa / Mastercard / JCB / AmEx / Diners / UnionPay）、Apple Pay / Google Pay、Alipay+ 与亚洲各市场的钱包、网银、便利店、银行转账、先买后付等。
+Evonet 支付集成的统一入口 Skill。Evonet 是面向游戏、AI、SaaS 与电商等行业的全球支付平台，覆盖卡组织（Visa / Mastercard / JCB / AmEx / Diners / UnionPay）、Apple Pay / Google Pay与亚洲各市场的钱包、网银、便利店、银行转账、先买后付等。
 
 **原则：方案优先，不是代码优先。** 先理解并确认方案，再写代码；事实以官方文档为准；没真实跑过的不声称已验证。回复一律用简体中文，技术专有名词与字段名保留英文。
 

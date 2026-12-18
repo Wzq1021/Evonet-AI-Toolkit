@@ -15,8 +15,8 @@
 
 | Header | 必填 | 值 |
 |---|---|---|
-| `Authorization` | 是 | SignKey，如 `sk_sandbox_...` / 生产 key |
-| `KeyID` | 是 | 如 `kid_...`，≤36 字符 |
+| `Authorization` | 是 | SignKey（沙箱与生产各一把） |
+| `KeyID` | 是 | KeyID，≤36 字符 |
 | `DateTime` | 是 | ISO 8601，带时区，如 `2026-12-16T19:06:00+08:00` |
 | `SignType` | 是 | 固定 `Key-based` |
 | `Content-Type` | 是 | `application/json` |
@@ -40,6 +40,6 @@
 ## 凭据安全（红线）
 
 - SignKey / KeyID 只在服务端从环境变量或密钥管理服务读取，**绝不**写进前端、仓库、日志或对话。
-- 示例代码一律用占位符 `<KEY_ID>` / `<SIGN_KEY>`；文档里出现的 `sk_sandbox_...` 是示例，不是真凭据。
+- 示例代码一律用占位符 `<KEY_ID>` / `<SIGN_KEY>`；
 - 日志里对 `Authorization` 脱敏；不打印完整 SignKey。
 - 沙箱与生产的密钥、base URL、Drop-in SDK 的 `environment` 必须分开配置。

@@ -55,7 +55,7 @@ mkdir -p ~/.kiro/skills && cp -r evonet-ai/skills/evonet-integration-assistant ~
 
 ### 可选：Agent Skills CLI
 
-本仓库的布局（`skills/<name>/SKILL.md`）与 [Agent Skills](https://agentskills.io/) 约定一致，PayerMax 的仓库用 `npx skills add <repo> --skill <name> -a <agent>` 安装。**我们没有实际跑过这条命令**，如果可用，仓库推上去后在团队里先试一次再写进正式文档。
+本仓库的布局（`skills/<name>/SKILL.md`）与 [Agent Skills](https://agentskills.io/) 约定一致，通常可以用 `npx skills add <repo> --skill <name> -a <agent>` 安装。**我们没有实际跑过这条命令**，团队先试一次再写进正式文档。
 
 ### 更新
 

@@ -1,6 +1,6 @@
 # Evonet AI Toolkit
 
-为 Evonet 全球支付平台做的 AI 开发工具包，让 AI 编码助手从理解需求、选型、出方案、生成代码，到沙箱联调验证，端到端完成收款集成。形态参考 PayerMax 的「Integration Skills + Developer MCP」，并借鉴 Adyen MCP 的「只启用所需工具」思路。
+为 Evonet 全球支付平台做的 AI 开发工具包，让 AI 编码助手从理解需求、选型、出方案、生成代码，到沙箱联调验证，端到端完成收款集成。由三部分组成：Integration Skill（想清楚）、Developer MCP（动手验证）、参考实现。MCP 支持按分组只启用所需工具。
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -24,7 +24,7 @@
 | 组件 | 作用 | 独立可用 |
 |---|---|---|
 | [Integration Skill](./skills/evonet-integration-assistant) | 方案优先的 4 阶段流程（澄清 → 方案文档并等待确认 → 实现 → 评审）；21 份基于官方文档的参考资料，每个分支都有「写代码前取官方文档」清单 | ✅ |
-| [Developer MCP Server](./mcp/evonet-developer-mcp-server) | 21 个工具：沙箱支付/查询/请款/退款/取消、Drop-in/LinkPay 订单、钱包订阅 Token、测试卡、支付方式、200+ 官方结果码，另有 `diagnose_payment` 排障与 `docs_search` / `docs_read` 查官方文档 | ✅ |
+| [Developer MCP Server](./mcp/evonet-developer-mcp-server) | 19 个工具：沙箱支付/查询/请款/退款/取消、Drop-in/LinkPay 订单、钱包订阅 Token、测试卡、支付方式、200+ 官方结果码，另有 `diagnose_payment` 排障与 `docs_search` / `docs_read` 查官方文档 | ✅ |
 | [Docs Skill](./skills/evonet-docs) | 查官方文档：搜索 `llms.txt`、读 `.md` 原文，只访问 developer.evonetonline.com | ✅ |
 | [Reconciliation Skill](./skills/evonet-reconciliation) | 对账：三类对账文件、对账键、多账少账、到账金额核算，附 Settlement Detail 比对脚本 | ✅ |
 | [Node 参考实现](./examples/node-dropin) | 零依赖的 Drop-in + LinkPay 最小后端与前端页：建单、服务端确认、Webhook（SUCCESS + 幂等 + 查询复核）、退款 | ✅ |
@@ -54,7 +54,7 @@ npm install && npm run build
     "evonet-developer": {
       "command": "node",
       "args": ["/绝对路径/evonet-ai/mcp/evonet-developer-mcp-server/dist/index.js"],
-      "env": { "EVONET_KEY_ID": "kid_xxx", "EVONET_SIGN_KEY": "sk_sandbox_xxx", "EVONET_ENV": "UAT" }
+      "env": { "EVONET_KEY_ID": "<你的 KeyID>", "EVONET_SIGN_KEY": "<你的 SignKey>", "EVONET_ENV": "UAT" }
     }
   }
 }
@@ -80,8 +80,8 @@ Agent 会：确认需求 → 选型并说明理由 → 输出 `EVONET_INTEGRATIO
 
 - **事实来自官方文档**：所有端点、字段、状态、结果码取自 https://developer.evonetonline.com 的原文（共 88 页，抓取日期 2026-12-16）。官方没写的（比如 Webhook 签名）明确标注「官方文档未覆盖」，并给出替代做法（来源 IP 白名单 + 查询复核），不编造。
 - **纠正了上一版的一处事实错误**：`POST /interaction` 一次同时返回 `sessionID` 与 `linkUrl`，没有「mode」区分请求。
-- **MCP 安全默认**：生产环境默认拒绝写操作（`EVONET_ALLOW_PROD_WRITES`）；`EVONET_READ_ONLY` 隐藏写工具；`--tools=` 按分组启用；`get_config` 永不回显完整密钥。
-- **预留扩展（未实现）**：PayerMax 那类开发者中心能力（OAuth 登录、密钥托管、验收自动化、争议处理）依赖 Evonet 内部接口，官方未公开，因此不在本版范围。
+- **MCP 安全默认**：生产环境默认拒绝写操作（`EVONET_ALLOW_PROD_WRITES`）；`EVONET_READ_ONLY` 隐藏写工具；`--tools=` 按分组启用；`get_config` 永不回显完整密钥；凭据只通过环境变量传入，不经过对话、不写磁盘。
+- **暂不包含**：OAuth 登录、密钥托管、验收自动化、争议处理接口。这些依赖 Evonet 未公开的能力，官方文档没有覆盖，因此不在当前范围。
 
 ## 验证情况
 

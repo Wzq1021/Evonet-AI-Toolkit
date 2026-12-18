@@ -267,7 +267,7 @@ footer a{color:#dbe8f7}
   <p>对账脚本的列名取自官方公开示例文件，用示例文件做过测试，<b>没有用真实商户数据验证过</b>。</p>
 
   <h2 id="mcp">配套：Developer MCP</h2>
-  <p>Skill 负责「想清楚」，MCP 负责「动手验证」。两者可以单独使用，组合体验最好。共 21 个工具，可按分组启用；设置 <code>EVONET_DEBUG_LOG</code> 可把每次出站调用（已脱敏）写入日志文件，便于排障。</p>
+  <p>Skill 负责「想清楚」，MCP 负责「动手验证」。两者可以单独使用，组合体验最好。共 19 个工具，可按分组启用；设置 <code>EVONET_DEBUG_LOG</code> 可把每次出站调用（已脱敏）写入日志文件，便于排障。</p>
   <div class="tw"><table>
     <thead><tr><th>分组</th><th>工具</th><th>说明</th></tr></thead>
     <tbody id="tool-body"></tbody>
@@ -417,13 +417,11 @@ $('#ex-body').innerHTML=ex.map(function(e,i){return '<tr><td><b>'+e[0]+'</b></td
 $('#ex-body').addEventListener('click',function(e){var b=e.target.closest('.cp');if(b)copy(ex[+b.dataset.i][1])});
 
 /* ---- MCP 配置 ---- */
-$('#mcpcfg').textContent='{\n  "mcpServers": {\n    "evonet-developer": {\n      "command": "node",\n      "args": ["/绝对路径/evonet-ai/mcp/evonet-developer-mcp-server/dist/index.js"],\n      "env": {\n        "EVONET_KEY_ID": "kid_xxx",\n        "EVONET_SIGN_KEY": "sk_sandbox_xxx",\n        "EVONET_ENV": "UAT"\n      }\n    }\n  }\n}';
+$('#mcpcfg').textContent='{\n  "mcpServers": {\n    "evonet-developer": {\n      "command": "node",\n      "args": ["/绝对路径/evonet-ai/mcp/evonet-developer-mcp-server/dist/index.js"],\n      "env": {\n        "EVONET_KEY_ID": "<你的 KeyID>",\n        "EVONET_SIGN_KEY": "<你的 SignKey>",\n        "EVONET_ENV": "UAT"\n      }\n    }\n  }\n}';
 
 /* ---- MCP 工具表 ---- */
 var mt=[
- ['config','configure_evonet',1,'配置 KeyID / SignKey / 环境 / webhook / returnUrl'],
  ['config','get_config',0,'查看当前配置（SignKey 脱敏）'],
- ['config','clear_config',1,'清除本地凭据与配置'],
  ['config','check_connection',0,'只读探测连通性与鉴权（C0005 表示鉴权通过）'],
  ['payments','create_payment',1,'Direct API 支付（POST /payment）'],
  ['payments','get_payment',0,'查询单笔交易'],

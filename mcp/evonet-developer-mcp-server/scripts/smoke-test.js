@@ -44,11 +44,10 @@ async function main() {
   const env = {
     ...process.env,
     EVONET_DEBUG_LOG: debugLog,
-    EVONET_KEY_ID: 'kid_test',
-    EVONET_SIGN_KEY: 'sk_sandbox_secret_value_1234',
+    EVONET_KEY_ID: 'test-key-id',
+    EVONET_SIGN_KEY: 'test-sign-key-for-unit-test-only',
     EVONET_ENV: 'UAT',
     EVONET_BASE_URL: `http://127.0.0.1:${port}`,
-    EVONET_CONFIG_DIR: cfgDir
   };
   const entry = path.join(__dirname, '..', 'dist', 'index.js');
 
@@ -60,18 +59,20 @@ async function main() {
   };
 
   const tools = (await client.listTools()).tools.map((t) => t.name);
-  assert.strictEqual(tools.length, 21, `应有 21 个工具，实际 ${tools.length}`);
+  assert.strictEqual(tools.length, 19, `应有 19 个工具，实际 ${tools.length}`);
+
+  assert.ok(!tools.includes('configure_evonet') && !tools.includes('clear_config'), '不应再有通过对话传入密钥的工具');
 
   // get_config 不泄露完整密钥
   const cfg = await call('get_config');
-  assert.ok(!JSON.stringify(cfg.json).includes('secret_value'), 'get_config 不得回显完整 signKey');
+  assert.ok(!JSON.stringify(cfg.json).includes('for-unit-test-only'), 'get_config 不得回显完整 signKey');
 
   // check_connection：C0005 视为鉴权通过；校验请求头
   const cc = await call('check_connection');
   assert.ok(cc.json.verdict.includes('鉴权通过'), cc.json.verdict);
   const h = seen[0].headers;
-  assert.strictEqual(h.authorization, 'sk_sandbox_secret_value_1234');
-  assert.strictEqual(h.keyid, 'kid_test');
+  assert.strictEqual(h.authorization, 'test-sign-key-for-unit-test-only');
+  assert.strictEqual(h.keyid, 'test-key-id');
   assert.strictEqual(h.signtype, 'Key-based');
   assert.ok(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/.test(h.datetime), `DateTime 格式不对: ${h.datetime}`);
 
@@ -152,7 +153,7 @@ async function main() {
   const logTxt = fs.readFileSync(debugLog, 'utf8');
   assert.ok(logTxt.includes('[Evonet][') && logTxt.includes('POST /payment'), '应写入调试日志');
   assert.ok(!logTxt.includes('4895330111111119') && logTxt.includes('************1119'), '卡号必须脱敏为后四位');
-  assert.ok(!logTxt.includes('secret_value'), '日志不得含 SignKey');
+  assert.ok(!logTxt.includes('for-unit-test-only'), '日志不得含 SignKey');
 
   await client.close();
 
@@ -190,7 +191,7 @@ async function main() {
   assert.ok(subTools.every((n) => ['list_test_cards', 'list_payment_methods', 'explain_result_code', 'get_status_guide', 'describe_api'].includes(n)), subTools.join());
   await sub.close();
 
-  console.log('OK  所有冒烟断言通过（21 个工具、请求头、请求体、diagnose、docs 白名单、调试日志脱敏、PROD 保护、只读模式、分组过滤）');
+  console.log('OK  所有冒烟断言通过（19 个工具、请求头、请求体、diagnose、docs 白名单、调试日志脱敏、PROD 保护、只读模式、分组过滤）');
 }
 
 main()

@@ -33,8 +33,8 @@ const mock = http.createServer((req, res) => {
 
 async function main() {
   await new Promise((r) => mock.listen(0, '127.0.0.1', r));
-  process.env.EVONET_KEY_ID = 'kid_test';
-  process.env.EVONET_SIGN_KEY = 'sk_sandbox_test';
+  process.env.EVONET_KEY_ID = 'test-key-id';
+  process.env.EVONET_SIGN_KEY = 'test-sign-key-for-unit-test-only';
   process.env.EVONET_BASE_URL = `http://127.0.0.1:${mock.address().port}`;
   const { server } = require('./server');
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -44,9 +44,9 @@ async function main() {
   // 1. 建单：同时拿到 sessionID 与 linkUrl，凭据在请求头里且不返回给前端
   const created = await (await post('/api/orders', { amount: '100', currency: 'HKD', userReference: 'u1' })).json();
   assert.ok(created.sessionID && created.linkUrl && created.merchantOrderID);
-  assert.ok(!JSON.stringify(created).includes('sk_sandbox_test'));
+  assert.ok(!JSON.stringify(created).includes('test-sign-key-for-unit-test-only'));
   const c = calls.find((x) => x.url === '/interaction');
-  assert.strictEqual(c.headers.authorization, 'sk_sandbox_test');
+  assert.strictEqual(c.headers.authorization, 'test-sign-key-for-unit-test-only');
   assert.strictEqual(c.headers.signtype, 'Key-based');
   assert.ok(c.headers['idempotency-key']);
   assert.ok(created.merchantOrderID.length <= 32);
