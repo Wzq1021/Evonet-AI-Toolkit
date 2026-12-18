@@ -112,8 +112,9 @@ evonet-ai/
 ├── examples/
 │   └── node-dropin/               # 零依赖 Drop-in + LinkPay 示例（含测试）
 └── site/
-    ├── index.html                 # 概览页；另有 install.html / skill.html / mcp.html（均自包含，双击即可打开；python3 site/build.py 重新生成）
-    ├── pages/*.tpl.html  shared/  build.py  evonet-logo-white.svg   # python3 site/build.py 生成 index/install/skill/mcp 四页
+    ├── index.html                 # 中文概览页；另有 install.html / skill.html / mcp.html（均自包含，双击即可打开）
+    ├── en/                        # 英文版四页（由中文模板 + i18n/en.py 翻译表生成）
+    ├── pages/*.tpl.html  i18n/  shared/  build.py  evonet-logo-white.svg   # python3 site/build.py 生成中英两套页面；漏译或中文页改动未同步翻译时构建失败
 ```
 
 ## 资源

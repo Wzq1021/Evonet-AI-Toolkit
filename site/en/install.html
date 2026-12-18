@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Install and configure · Evonet AI Toolkit</title>
+<meta name="description" content="Install the Evonet Integration Skill and Developer MCP: clone the repository, copy the Skills, build and configure the MCP, and run the first connection check." />
+<style>
+:root{
+  --brand:#247BEA; --brand-d:#0b5d9f; --lift:#88C9FF;
+  --navy:#0E2440; --navy2:#08152B; --ink:#0E2440; --ink2:#2B4764; --mut:#5B7085; --dim:#8EA2B8;
+  --line:#DBE6F0; --bg:#F4F8FC; --tint:#EBF2F9;
+  --ok:#12915f; --warn:#b86e00; --warn-bg:#FFF7E3; --warn-line:#F1D9A3; --info-bg:#EAF3FE; --info-line:#BBD6F7;
+  --font:"Satoshi","PingFang SC","Hiragino Sans","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font:16px/1.75 var(--font);color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid #8cc4f5;outline-offset:2px;border-radius:6px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{background:var(--tint);color:var(--ink2);padding:1px 6px;border-radius:5px;font-size:.88em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:var(--navy2);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+header.top .in{max-width:1280px;margin:0 auto;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header.top svg{height:24px;width:auto;display:block}
+header.top .r{display:flex;align-items:center;gap:6px}
+header.top .r a{color:#c3d3e6;text-decoration:none;font-size:14px;padding:7px 12px;border-radius:8px}
+header.top .r a:hover{color:#fff;background:rgba(255,255,255,.1)}
+header.top .r a.lang{border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:13px;padding:5px 11px;letter-spacing:.02em}
+header.top .r a.lang:hover{border-color:rgba(127,208,255,.7)}
+header.top .r a.cta{background:var(--brand);color:#fff;font-weight:600}
+header.top .r a.cta:hover{background:#3a8bf0}
+
+/* layout */
+.layout{max-width:1280px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
+aside.toc{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding:36px 0}
+aside.toc h4{margin:0 0 10px;font-size:12px;letter-spacing:.08em;color:var(--dim);font-weight:700}
+aside.toc ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+aside.toc li a{display:block;padding:5px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--mut);text-decoration:none;font-size:14px;line-height:1.5}
+aside.toc li a:hover{color:var(--ink)}
+aside.toc li a.on{color:var(--brand);border-left-color:var(--brand);font-weight:600}
+aside.toc li.sub a{padding-left:28px;font-size:13px}
+main{padding:44px 0 90px;min-width:0}
+.crumb{font-size:13px;color:var(--dim);margin-bottom:10px}
+h1{font-size:40px;line-height:1.15;letter-spacing:-.03em;margin:0 0 18px}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.02em;margin:56px 0 14px;padding-top:6px}
+h3{font-size:19px;margin:30px 0 10px;letter-spacing:-.01em}
+p{margin:0 0 14px}
+.lead{font-size:17px;color:var(--ink2)}
+ul.plain,ol.plain{margin:0 0 14px;padding-left:22px}
+ul.plain li,ol.plain li{margin:6px 0}
+
+/* callouts */
+.note{border-radius:10px;padding:14px 18px;margin:18px 0;border:1px solid var(--info-line);background:var(--info-bg);font-size:15px}
+.note b.t{display:block;margin-bottom:4px;color:var(--brand-d)}
+.note.warn{border-color:var(--warn-line);background:var(--warn-bg)}
+.note.warn b.t{color:var(--warn)}
+.note ul{margin:6px 0 0;padding-left:20px}
+.note li{margin:3px 0}
+
+/* steps */
+.steps{counter-reset:s;display:grid;gap:0;margin:18px 0}
+.step{position:relative;padding:0 0 28px 54px;border-left:2px solid var(--line);margin-left:15px}
+.step:last-child{border-left-color:transparent;padding-bottom:0}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:-17px;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.step > h3{margin:0 0 10px;font-size:20px}
+
+/* tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:0;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:9px 16px;font:inherit;font-size:14.5px;color:var(--mut);cursor:pointer;font-weight:600}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+.tabpanel{padding:16px 0 0}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+
+/* code */
+.code{position:relative;background:var(--navy2);border-radius:10px;margin:10px 0 14px;overflow:hidden}
+.code .cap{padding:8px 16px;font-size:12.5px;color:#8ea2b8;border-bottom:1px solid rgba(255,255,255,.08);padding-right:84px}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.7;color:#cfe2f6}
+.code .cb{position:absolute;top:6px;right:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#cfe2f6;border-radius:7px;font:inherit;font-size:12px;padding:3px 11px;cursor:pointer}
+.code .cb:hover{background:rgba(255,255,255,.2);color:#fff}
+
+/* tables */
+.tw{overflow-x:auto;margin:12px 0 18px;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);color:var(--ink2);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.ex{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ex q{quotes:"“" "”";color:var(--ink)}
+.cp{flex:none;background:#fff;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12px;color:var(--brand);padding:2px 10px;cursor:pointer}
+.cp:hover{border-color:var(--brand);background:var(--info-bg)}
+.b{font-size:11px;border-radius:999px;padding:1px 8px;font-weight:700}
+.b.w{background:#fde8ec;color:#c43d52}.b.r{background:#e1f6ed;color:var(--ok)}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0 6px}
+.flow .n{flex:1 1 150px;min-width:150px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.flow .n b{display:block;color:var(--navy);margin-bottom:2px}
+.flow .n.gate{background:var(--navy);border-color:var(--navy);color:#dbe8f7}
+.flow .n.gate b{color:#fff}
+
+/* faq */
+details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fff}
+details[open]{background:var(--bg)}
+summary{cursor:pointer;padding:13px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--dim);font-weight:400;font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details .a{padding:0 18px 14px;color:var(--ink2);font-size:15px}
+details .a p:last-child{margin-bottom:0}
+
+/* hero strip */
+.hero{background:linear-gradient(120deg,#0b2a52,#0a2247 55%,#247BEA);color:#fff}
+.hero .in{max-width:1280px;margin:0 auto;padding:46px 28px 40px}
+.hero h1{color:#fff;margin:0 0 12px;font-size:42px}
+.hero p{color:#d3e3f6;max-width:780px;font-size:17px;margin:0}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero .meta span{font-size:13px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 12px;color:#e3effb}
+
+footer{background:linear-gradient(180deg,#07111B,#0A0C0F 160px);color:#9fb2c8;padding:38px 0;font-size:14px}
+footer .in{max-width:1280px;margin:0 auto;padding:0 28px;display:flex;flex-wrap:wrap;gap:12px 36px;justify-content:space-between}
+footer a{color:#dbe8f7}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--navy);color:#fff;padding:9px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  aside.toc{display:none}
+  .hero h1,h1{font-size:32px}
+  header.top .r a:not(.cta):not(.lang){display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.card{display:block;border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff;text-decoration:none;color:var(--ink);transition:.15s}
+.card:hover{border-color:var(--brand);box-shadow:0 6px 20px rgba(36,123,234,.12)}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0 0 10px;color:var(--ink2);font-size:14.5px}
+.card .go{color:var(--brand);font-weight:600;font-size:14px}
+.card .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 9px;margin-bottom:8px;background:var(--tint);color:var(--brand-d)}
+header.top .r a.cur{color:#fff;background:rgba(255,255,255,.12)}
+.hero .btns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.hero .btns a{padding:9px 20px;border-radius:9px;font-weight:600;text-decoration:none;font-size:15px}
+.hero .btns a.p{background:#fff;color:var(--navy)}
+.hero .btns a.s{border:1px solid rgba(255,255,255,.4);color:#fff}
+
+/* ================= v2 visual layer ================= */
+:root{--cyan:#36d6ff;--violet:#7b6cff;--glow:rgba(54,214,255,.35)}
+header.top{background:rgba(6,14,30,.94);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+header.top .r a.cta{background:linear-gradient(135deg,#247BEA,#36d6ff);box-shadow:0 4px 18px rgba(54,214,255,.28)}
+header.top .r a.cta:hover{filter:brightness(1.08);background:linear-gradient(135deg,#247BEA,#36d6ff)}
+
+/* animated hero for doc pages */
+.hero{position:relative;overflow:hidden;background:#060e1e;isolation:isolate}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.75}
+.hero::before{width:620px;height:620px;left:-140px;top:-260px;background:radial-gradient(circle,#1d5fd8 0%,transparent 65%);animation:drift1 18s ease-in-out infinite alternate}
+.hero::after{width:560px;height:560px;right:-120px;top:-180px;background:radial-gradient(circle,#2bb8ff 0%,transparent 62%);animation:drift2 22s ease-in-out infinite alternate;opacity:.55}
+.hero .in{position:relative}
+.hero .in::before{content:"";position:absolute;inset:-60px -2000px;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 60% 90% at 30% 40%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 60% 90% at 30% 40%,#000 30%,transparent 75%)}
+.hero h1{background:linear-gradient(120deg,#fff 30%,#9fdcff 70%,#36d6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .meta span{background:rgba(255,255,255,.05);backdrop-filter:blur(6px)}
+@keyframes drift1{to{transform:translate(160px,90px) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-140px,120px) scale(.92)}}
+
+/* cards & tables polish */
+.card{position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,transparent 40%,rgba(54,214,255,.0));transition:.3s;pointer-events:none}
+.card:hover{transform:translateY(-3px)}
+.code{box-shadow:0 10px 30px rgba(6,14,30,.18)}
+h2{position:relative}
+main h2::before{content:"";position:absolute;left:-18px;top:16px;width:4px;height:22px;border-radius:2px;background:linear-gradient(#247BEA,#36d6ff)}
+@media(max-width:960px){main h2::before{display:none}}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+
+/* ================= landing page ================= */
+body.landing{background:#050b18;color:#dbe7f6}
+.landing a{color:#7fd0ff}
+.lp-hero{position:relative;min-height:calc(100vh - 60px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
+.lp-hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.lp-hero .aur{position:absolute;z-index:-2;border-radius:50%;filter:blur(90px)}
+.lp-hero .a1{width:760px;height:760px;left:-220px;top:-280px;background:radial-gradient(circle,#1a4fd0,transparent 65%);animation:drift1 20s ease-in-out infinite alternate}
+.lp-hero .a2{width:680px;height:680px;right:-200px;bottom:-300px;background:radial-gradient(circle,#0fb6ff,transparent 60%);opacity:.6;animation:drift2 24s ease-in-out infinite alternate}
+.lp-hero .a3{width:420px;height:420px;left:45%;top:10%;background:radial-gradient(circle,#6b5cff,transparent 65%);opacity:.35;animation:drift1 26s ease-in-out infinite alternate-reverse}
+.lp-wrap{max-width:1280px;margin:0 auto;padding:0 28px;width:100%}
+.lp-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:70px 0}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#bfe6ff;border:1px solid rgba(127,208,255,.3);background:rgba(54,214,255,.08);border-radius:999px;padding:5px 14px;margin-bottom:22px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.lp-hero h1{font-size:58px;line-height:1.08;letter-spacing:-.035em;margin:0 0 22px;color:#fff}
+.grad{background:linear-gradient(100deg,#fff 0%,#a8e3ff 40%,#36d6ff 70%,#8c7dff 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.lp-hero p.sub{font-size:18.5px;color:#a9bdd6;max-width:560px;margin:0 0 30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:12px;font-weight:700;font-size:15.5px;text-decoration:none;transition:.2s}
+.landing .btn.p{background:linear-gradient(135deg,#247BEA,#36d6ff);color:#04101f;box-shadow:0 8px 30px rgba(54,214,255,.35)}
+.landing .btn.p:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(54,214,255,.5)}
+.landing .btn.g{border:1px solid rgba(255,255,255,.18);color:#e6f1ff;background:rgba(255,255,255,.04)}
+.landing .btn.g:hover{border-color:rgba(127,208,255,.6);background:rgba(127,208,255,.08)}
+.btns2{display:flex;gap:12px;flex-wrap:wrap}
+.agents{margin-top:34px;font-size:13px;color:#7f93ad;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.agents b{color:#c9d8ea;font-weight:600;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px 10px;background:rgba(255,255,255,.03)}
+
+/* terminal */
+.term{position:relative;border-radius:16px;background:rgba(8,16,34,.78);border:1px solid rgba(127,208,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset,0 0 60px rgba(36,123,234,.18);backdrop-filter:blur(10px);overflow:hidden}
+.term::before{content:"";position:absolute;inset:-1px;border-radius:16px;padding:1px;background:linear-gradient(140deg,rgba(54,214,255,.6),transparent 35%,transparent 65%,rgba(123,108,255,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.term .bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06);font-size:12.5px;color:#6f86a3}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#2a3a55}
+.term .bar i:nth-child(1){background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+.term .bar span{margin-left:10px}
+.term .bar em{margin-left:auto;font-style:normal;font-size:11px;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:1px 8px;color:#8ea2b8}
+.term pre{margin:0;padding:18px 20px 22px;min-height:400px;font:13.5px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfe2f6;white-space:pre-wrap;word-break:break-word}
+.term .u{color:#fff}.term .u::before{content:"› ";color:var(--cyan)}
+.term .t{color:#8c7dff}.term .ok{color:#3ee59a}.term .w{color:#ffcf5c}.term .d{color:#6f86a3}
+.caret{display:inline-block;width:8px;height:16px;background:var(--cyan);vertical-align:-3px;animation:pulse 1s steps(2) infinite}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid rgba(255,255,255,.08);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));overflow:hidden}
+.stats div{padding:26px 24px;border-right:1px solid rgba(255,255,255,.07)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:40px;line-height:1.1;letter-spacing:-.03em;color:#fff}
+.stats b sup{font-size:18px;color:var(--cyan);margin-left:2px}
+.stats span{font-size:14px;color:#8ea2b8}
+
+/* sections */
+.lp-sec{padding:96px 0;position:relative}
+.lp-sec .eyebrow{font-size:13px;letter-spacing:.14em;color:var(--cyan);font-weight:700;margin-bottom:12px}
+.lp-sec h2{font-size:40px;line-height:1.15;letter-spacing:-.03em;color:#fff;margin:0 0 14px;padding:0}
+.lp-sec h2::before{display:none}
+.lp-sec .lede{font-size:17px;color:#9fb2c8;max-width:760px;margin:0 0 44px}
+
+/* architecture diagram */
+.arch{position:relative;border-radius:22px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(ellipse at 50% 0%,rgba(36,123,234,.16),transparent 60%),rgba(255,255,255,.02);padding:34px}
+.arch svg{width:100%;height:auto;display:block}
+.arch .flow-line{stroke-dasharray:6 8;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.arch text{font-family:var(--font)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.bx{grid-column:span 2;position:relative;border-radius:20px;padding:26px 26px 24px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:.3s}
+.bx.wide{grid-column:span 3}
+.bx::before{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;background:radial-gradient(circle,var(--c,rgba(54,214,255,.25)),transparent 70%);transition:.4s}
+.bx:hover{border-color:rgba(127,208,255,.35);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.bx:hover::before{transform:scale(1.25)}
+.bx .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(54,214,255,.12);border:1px solid rgba(54,214,255,.25);margin-bottom:16px;font-size:20px}
+.bx h3{color:#fff;font-size:19px;margin:0 0 8px}
+.bx p{color:#9fb2c8;font-size:14.5px;margin:0}
+.bx code{background:rgba(255,255,255,.07);color:#bfe6ff}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;counter-reset:t}
+.tl::before{content:"";position:absolute;left:8%;right:8%;top:23px;height:2px;background:linear-gradient(90deg,#247BEA,#36d6ff,#8c7dff);opacity:.6}
+.tl div{text-align:center;padding:0 10px;position:relative}
+.tl div::before{counter-increment:t;content:counter(t);display:grid;place-items:center;width:48px;height:48px;margin:0 auto 16px;border-radius:50%;background:#0a1730;border:2px solid #36d6ff;color:#fff;font-weight:800;box-shadow:0 0 22px var(--glow);position:relative}
+.tl div.gate::before{content:"✓";background:linear-gradient(135deg,#247BEA,#36d6ff);color:#04101f;border-color:transparent}
+.tl b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
+.tl span{font-size:13.5px;color:#8ea2b8}
+
+/* dark table / notes on landing */
+.landing .tw{border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.02)}
+.landing th{background:rgba(255,255,255,.05);color:#c9d8ea}
+.landing td{border-color:rgba(255,255,255,.07);color:#b9c9dc}
+.landing th{border-color:rgba(255,255,255,.07)}
+.landing code{background:rgba(255,255,255,.07);color:#bfe6ff}
+.st-ok{color:#3ee59a;font-weight:700}.st-no{color:#ffcf5c;font-weight:700}
+.safe{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.safe div{border-radius:16px;padding:22px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025)}
+.safe b{display:block;color:#fff;margin-bottom:6px}
+.safe span{font-size:14px;color:#9fb2c8}
+.cta-band{border-radius:26px;padding:60px 40px;text-align:center;position:relative;overflow:hidden;border:1px solid rgba(127,208,255,.2);background:radial-gradient(ellipse at 50% 120%,rgba(54,214,255,.35),transparent 60%),linear-gradient(135deg,#0b2350,#071430)}
+.cta-band h2{margin-bottom:10px}
+.cta-band p{color:#a9bdd6;margin:0 auto 28px;max-width:620px}
+.cta-band .btns2{justify-content:center}
+.disc{font-size:13px;color:#6f86a3;margin-top:14px}
+
+@media(max-width:1060px){
+  .lp-grid{grid-template-columns:1fr;gap:36px;padding:48px 0}
+  .lp-hero h1{font-size:42px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats div:nth-child(2){border-right:0}
+  .stats div:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.07)}
+  .bento{grid-template-columns:1fr 1fr}
+  .bx,.bx.wide{grid-column:span 1}
+  .bx:last-child{grid-column:span 2}
+  .safe{grid-template-columns:1fr 1fr}
+  .lp-sec h2{font-size:30px}
+}
+@media(max-width:760px){.tl{grid-template-columns:1fr;gap:22px}.tl::before{display:none}}
+@media(max-width:640px){.bento,.safe{grid-template-columns:1fr}.bx:last-child{grid-column:span 1}.term pre{min-height:340px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){
+  .hero::before,.hero::after,.lp-hero .aur,.grad,.arch .flow-line,.pill i,.caret{animation:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+<script>(function(){try{var k="evonet-lang";document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang]");if(a)localStorage.setItem(k,a.getAttribute("data-lang"))});}catch(e){}})();</script>
+<link rel="alternate" hreflang="zh-CN" href="https://wzq1021.github.io/Evonet-AI-Toolkit/install.html" />
+<link rel="alternate" hreflang="en" href="https://wzq1021.github.io/Evonet-AI-Toolkit/en/install.html" />
+<link rel="alternate" hreflang="x-default" href="https://wzq1021.github.io/Evonet-AI-Toolkit/install.html" />
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+<header class="top"><div class="in">
+  <a href="index.html" aria-label="Evonet AI Toolkit"><svg role="img" aria-label="Evonet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 685 151" fill="none"><g clip-path="url(#clip0_253_582)"><path d="M664.923 150.148C657.615 150.148 651.184 148.989 645.63 146.67C640.076 144.352 635.764 140.513 632.695 135.152C629.772 129.791 628.31 122.546 628.31 113.418V62.779H609.675V42.3495H628.31L631.16 14.0959H654.619V42.3495H684.435V62.779H654.619V113.418C654.619 119.359 655.788 123.416 658.126 125.589C660.465 127.762 664.557 128.849 670.403 128.849H683.558V150.148H664.923Z" fill="white"></path><path d="M552.426 150.106C541.464 150.106 531.745 147.788 523.268 143.152C514.937 138.37 508.36 131.85 503.537 123.591C498.86 115.188 496.521 105.408 496.521 94.2512C496.521 82.9498 498.86 73.0248 503.537 64.4763C508.214 55.9278 514.718 49.2628 523.049 44.4814C531.526 39.5552 541.391 37.092 552.645 37.092C563.315 37.092 572.669 39.4827 580.708 44.2641C588.892 48.9006 595.177 55.1309 599.562 62.9549C604.093 70.779 606.358 79.6173 606.358 89.4698C606.358 90.9187 606.358 92.5125 606.358 94.2512C606.358 95.9899 606.212 97.8735 605.92 99.9019H515.595V83.1671H579.831C579.392 75.1982 576.615 68.9679 571.5 64.4763C566.384 59.8398 560.026 57.5216 552.426 57.5216C547.018 57.5216 541.976 58.7531 537.299 61.2163C532.768 63.5345 529.114 67.1568 526.337 72.083C523.706 76.8644 522.391 83.0222 522.391 90.5565V96.8592C522.391 103.524 523.706 109.247 526.337 114.029C528.968 118.81 532.549 122.505 537.08 125.113C541.757 127.576 546.799 128.808 552.207 128.808C558.199 128.808 563.242 127.504 567.334 124.895C571.427 122.143 574.496 118.448 576.542 113.811H603.289C601.243 120.766 597.808 126.996 592.985 132.502C588.308 137.863 582.535 142.137 575.665 145.325C568.796 148.513 561.049 150.106 552.426 150.106Z" fill="white"></path><path d="M378.631 150.148V42.3492H401.212L403.404 59.7361H404.281C407.935 53.5058 412.758 48.652 418.751 45.1746C424.889 41.5523 432.417 39.7412 441.332 39.7412C450.102 39.7412 457.629 41.6248 463.913 45.3919C470.198 49.0142 475.021 54.52 478.383 61.9094C481.744 69.1539 483.425 78.1371 483.425 88.859V150.148H457.336V91.467C457.336 81.9043 455.29 74.5873 451.198 69.5161C447.251 64.3001 441.113 61.6921 432.782 61.6921C427.374 61.6921 422.551 62.9961 418.312 65.6041C414.22 68.2121 410.932 71.9793 408.447 76.9055C406.108 81.6869 404.939 87.555 404.939 94.5097V150.148H378.631Z" fill="white"></path><path d="M308.769 150.106C298.391 150.106 289.037 147.716 280.706 142.934C272.375 138.153 265.725 131.56 260.756 123.157C255.933 114.608 253.521 104.756 253.521 93.5992C253.521 82.4427 255.933 72.5901 260.756 64.0416C265.725 55.4931 272.375 48.9006 280.706 44.2641C289.183 39.4827 298.611 37.092 308.988 37.092C319.511 37.092 328.938 39.4827 337.269 44.2641C345.6 48.9006 352.177 55.4931 357 64.0416C361.97 72.5901 364.454 82.4427 364.454 93.5992C364.454 104.756 361.97 114.608 357 123.157C352.177 131.56 345.527 138.153 337.05 142.934C328.719 147.716 319.292 150.106 308.769 150.106ZM308.769 128.59C314.03 128.59 318.78 127.286 323.019 124.678C327.403 122.07 330.911 118.231 333.542 113.159C336.319 107.943 337.708 101.423 337.708 93.5992C337.708 85.7751 336.392 79.2551 333.761 74.039C331.131 68.823 327.623 64.9834 323.238 62.5203C318.853 59.9122 314.176 58.6082 309.207 58.6082C304.091 58.6082 299.341 59.9122 294.957 62.5203C290.572 64.9834 286.991 68.823 284.214 74.039C281.583 79.2551 280.268 85.7751 280.268 93.5992C280.268 101.423 281.583 107.943 284.214 113.159C286.991 118.231 290.499 122.07 294.737 124.678C299.122 127.286 303.799 128.59 308.769 128.59Z" fill="white"></path><path d="M174.622 150.148L138.448 42.3494H166.072L193.476 132.109H194.573L221.977 42.3494H249.162L212.988 150.148H174.622Z" fill="white"></path><path d="M53.1006 123.697H124.969V150.188H26.5508V88.376H53.1006V123.697ZM26.5508 88.376H0V61.8848H26.5508V88.376ZM124.786 88.376H53.1006V61.8848H124.786V88.376ZM124.787 26.126H53.1006V61.8848H26.5508V0.0722656H46.2031V0H124.787V26.126Z" fill="white"></path></g><defs><clipPath id="clip0_253_582"><rect width="685" height="151" fill="white"></rect></clipPath></defs></svg></a>
+  <div class="r"><a href="index.html">Overview</a><a href="install.html" class="cur">Install</a><a href="skill.html">Integration Skill</a><a href="mcp.html">Developer MCP</a><a href="https://developer.evonetonline.com" target="_blank" rel="noopener">Developer Center</a><a href="https://github.com/Wzq1021/Evonet-AI-Toolkit" target="_blank" rel="noopener">GitHub</a><a class="lang" href="../install.html" hreflang="zh-CN" lang="zh-CN" data-lang="zh-CN" title="切换到中文" aria-label="Language: 中文">中文</a><a class="cta" href="install.html">Get started</a></div>
+</div></header>
+
+<div class="hero" id="top"><div class="in">
+  <h1>Install and configure</h1>
+  <p>Set up the Skills and the MCP in four steps: clone the repository, install the Skills, build and configure the MCP, and run the first connection check. You can install just one of the two.</p>
+  <div class="meta"><span>Node.js 18+</span><span>Git</span><span>Kiro · Claude Code · Codex · Cursor</span></div>
+</div></div>
+
+<div class="layout">
+<aside class="toc" aria-label="On this page">
+  <h4>On this page</h4>
+  <ul id="tocl">
+    <li><a href="#prereq">Prerequisites</a></li>
+    <li><a href="#s1">1. Clone the repository</a></li>
+    <li><a href="#skill">2. Install the Skills</a></li>
+    <li><a href="#mcp">3. Build and configure the MCP</a></li>
+    <li><a href="#check">4. Connection check</a></li>
+    <li><a href="#update">Updating</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+</aside>
+
+<main id="main">
+  <div class="crumb"><a href="index.html">Evonet AI Toolkit</a> / Install and configure</div>
+
+  <div class="note warn"><b class="t">About keys</b>
+    <ul>
+      <li>Put the sandbox <code>KeyID</code> / <code>SignKey</code> only in the <code>env</code> block of the MCP configuration. <b>Do not paste them into the chat, write them into code or commit them to a repository.</b></li>
+      <li>Use sandbox keys only. <b>Never give production keys to the AI.</b></li>
+      <li>The configuration examples on this page use placeholders such as <code>&lt;your KeyID&gt;</code>. Replace them with your own values.</li>
+    </ul>
+  </div>
+
+  <h2 id="prereq">Prerequisites</h2>
+  <ol class="plain">
+    <li><b>Sandbox account</b>: contact your Evonet account manager (<a href="mailto:contact@evonetglobal.com">contact@evonetglobal.com</a>) for a sandbox <code>KeyID</code>, <code>SignKey</code> and Merchant Portal access. Not needed yet if you only install the Skills and do not call sandbox APIs.</li>
+    <li><b>Environment</b>: Git; the MCP also needs Node.js 18 or later.</li>
+    <li><b>AI coding tool</b>: Kiro, Claude Code, Codex, Cursor or another tool that supports <code>SKILL.md</code>.</li>
+  </ol>
+
+  <div class="note"><b class="t">Choose your AI tool</b>
+    <label>AI tool: <select id="agent" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px"></select></label>
+    The directories and configuration paths below update to match.
+  </div>
+
+  <h2 id="s1">1. Clone the repository</h2>
+  <div class="code"><div class="cap">Run in any directory</div><pre id="c-clone">git clone https://github.com/Wzq1021/Evonet-AI-Toolkit.git evonet-ai</pre><button class="cb" type="button" data-copy="c-clone">Copy</button></div>
+
+  <h2 id="skill">2. Install the Skills</h2>
+  <p>The repository contains three independent Skills. Copy the ones you need:</p>
+  <div class="tw"><table>
+    <thead><tr><th>Skill</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>evonet-integration-assistant</code></td><td>Integration: clarify → plan → code → review / troubleshoot</td></tr>
+      <tr><td><code>evonet-docs</code></td><td>Look up the official docs</td></tr>
+      <tr><td><code>evonet-reconciliation</code></td><td>Reconciliation</td></tr>
+    </tbody>
+  </table></div>
+  <div id="skill-panel"></div>
+  <div class="note"><b class="t">Copy the whole folder</b>Copy each Skill folder together with its <code>references/</code>, <code>shared-models/</code> and <code>scripts/</code>. Copying only <code>SKILL.md</code> strips the Skill of all its official facts.</div>
+  <div class="note warn"><b class="t">Not verified</b>We have not actually run one-command installers such as <code>npx skills add</code>. Use the copy method above for now; this page will be updated once the team has tried it.</div>
+
+  <h2 id="mcp">3. Build and configure the MCP</h2>
+  <ol class="plain">
+    <li>Build:
+      <div class="code"><div class="cap">Run from the repository root</div><pre id="c-build">cd evonet-ai/mcp/evonet-developer-mcp-server
+npm ci
+npm run build</pre><button class="cb" type="button" data-copy="c-build">Copy</button></div>
+      The output is <code>dist/index.js</code>.</li>
+    <li>Add the configuration below to <span id="cfgpath"></span>, replacing the path with the <b>absolute path</b> of <code>dist/index.js</code> on your machine:
+      <div class="code"><div class="cap">MCP configuration (sandbox only)</div><pre id="mcpcfg">{
+  "mcpServers": {
+    "evonet-developer": {
+      "command": "node",
+      "args": ["/absolute/path/to/evonet-ai/mcp/evonet-developer-mcp-server/dist/index.js"],
+      "env": {
+        "EVONET_KEY_ID": "&lt;your KeyID&gt;",
+        "EVONET_SIGN_KEY": "&lt;your SignKey&gt;",
+        "EVONET_ENV": "UAT"
+      }
+    }
+  }
+}</pre><button class="cb" type="button" data-copy="mcpcfg">Copy</button></div></li>
+    <li>Save, then restart the MCP (or the tool). <b>Environment variables are read only at startup</b>, so restart after changing credentials.</li>
+  </ol>
+  <div class="note"><b class="t">Keep keys out of repositories</b>Prefer the <b>user-level</b> configuration directory. If the file lives in a project, add it to <code>.gitignore</code>.</div>
+  <p>Optional: enable only the tool groups you need. For read-only testing, for example, use <code>"args": [".../dist/index.js", "--tools=reference,interactions,docs"]</code> and add <code>"EVONET_READ_ONLY": "true"</code> to <code>env</code>. All variables are listed on the <a href="mcp.html#env">MCP page</a>.</p>
+
+  <h2 id="check">4. Connection check</h2>
+  <ol class="plain">
+    <li>Tell the AI: <q>Check the Evonet sandbox connection</q> (calls <code>check_connection</code>).</li>
+    <li>A <code>C0005</code> (order not found) response means you are <b>connected and authenticated</b>.</li>
+    <li>Then try: <q>Create a 100 HKD Drop-in order and give me the sessionID</q>.</li>
+  </ol>
+  <p>Local self-tests that ship with the repository (they do not contact Evonet; they confirm the build works):</p>
+  <div class="code"><div class="cap">Self-test</div><pre id="c-test">cd evonet-ai/mcp/evonet-developer-mcp-server && npm test
+cd ../../examples/node-dropin && node test.js</pre><button class="cb" type="button" data-copy="c-test">Copy</button></div>
+
+  <h2 id="update">Updating</h2>
+  <p>Run <code>git pull</code> in the repository, copy the Skill folders again and rerun <code>npm ci && npm run build</code>. Or symlink the Skill folders from the repository so updates apply automatically.</p>
+
+  <h2 id="faq">FAQ</h2>
+  <details><summary>The Evonet tools do not show up</summary><div class="a">
+    <p>Check that <code>args</code> holds the absolute path of <code>dist/index.js</code>, that you ran <code>npm run build</code> and that Node is version 18 or later. Restart the MCP after changing the configuration.</p>
+  </div></details>
+  <details><summary>It says credentials are not configured</summary><div class="a">
+    <p><code>EVONET_KEY_ID</code> / <code>EVONET_SIGN_KEY</code> are missing from <code>env</code>, or the MCP was not restarted after the change. The MCP deliberately offers no way to set keys from the chat.</p>
+  </div></details>
+  <details><summary>The connection check does not return C0005</summary><div class="a">
+    <p>Ask the AI to look up the returned code with <code>explain_result_code</code>, and check that <code>EVONET_ENV</code>, <code>EVONET_BASE_URL</code> and the keys belong to the same environment (sandbox keys do not work against the production address).</p>
+  </div></details>
+  <details><summary>I want the AI to operate in production</summary><div class="a">
+    <p>By default the MCP refuses to create or change transactions in production, and we do not recommend enabling it. If you really need to, set <code>EVONET_ALLOW_PROD_WRITES=true</code> explicitly, and finish all verification in the sandbox first.</p>
+  </div></details>
+  <details><summary>Can I install only the Skills, without the MCP?</summary><div class="a">
+    <p>Yes. The Skills handle method selection, planning and code generation on their own. Without the MCP they fall back to curl commands and manual verification steps, and say clearly what has not been verified.</p>
+  </div></details>
+</main>
+</div>
+
+<footer><div class="in">
+  <div>© 2026 Evonet AI Toolkit · Source of facts: <a href="https://developer.evonetonline.com" target="_blank" rel="noopener">Evonet Developer Center</a> (88 pages, captured 2026-12-16)</div>
+  <div><a href="https://evonetglobal.com" target="_blank" rel="noopener">evonetglobal.com</a> · <a href="https://hub.evonetonline.com" target="_blank" rel="noopener">Merchant Portal</a> · <a href="mailto:contact@evonetglobal.com">contact@evonetglobal.com</a></div>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1500)}
+function copy(text){
+  function fb(){var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Copy failed; select the text manually')}document.body.removeChild(a)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){toast('Copied')},fb)}else fb()
+}
+document.addEventListener('click',function(e){var b=e.target.closest('.cb');if(b){copy(document.getElementById(b.dataset.copy).textContent)}});
+/* 滚动渐显：落地页用 .rv 显式标注；文档页自动给正文块加上 */
+if(!document.body.classList.contains('landing')){
+  [].forEach.call(document.querySelectorAll('main > h2, main > .tw, main > .note, main > .cards, main > .code, main > .steps, main > details, main > .flow'),function(el){el.classList.add('rv')});
+}
+var rvs=[].slice.call(document.querySelectorAll('.rv'));
+if('IntersectionObserver' in window&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+  rvs.forEach(function(el){ro.observe(el)});
+}else rvs.forEach(function(el){el.classList.add('in')});
+if('IntersectionObserver' in window){
+  var links=[].slice.call(document.querySelectorAll('#tocl a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&map[e.target.id]){links.forEach(function(l){l.classList.remove('on')});map[e.target.id].classList.add('on')}})},{rootMargin:'-20% 0px -70% 0px'});
+  Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)so.observe(el)});
+}
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var T={
+ kiro:{n:'Kiro',skills:'.kiro/skills/',mcp:'<code>.kiro/settings/mcp.json</code> (project level) or <code>~/.kiro/settings/mcp.json</code> (user level)'},
+ claude:{n:'Claude Code',skills:'.claude/skills/',mcp:'<code>.mcp.json</code> in the project root, or add it with the <code>claude mcp add</code> command (check the current Claude Code docs)'},
+ codex:{n:'Codex',skills:'.codex/skills/',mcp:'the Codex MCP configuration file (format and path per the current Codex docs; adapt the JSON above to its format)'},
+ cursor:{n:'Cursor',skills:null,mcp:'<code>.cursor/mcp.json</code> (project level) or <code>~/.cursor/mcp.json</code> (user level)'},
+ wb:{n:'WorkBuddy',skills:'~/.workbuddy/skills/',mcp:'the WorkBuddy MCP configuration (path and format per its docs)'}
+};
+var cur='kiro';
+var sel=$('#agent');
+sel.innerHTML=Object.keys(T).map(function(k){return '<option value="'+k+'">'+T[k].n+'</option>'}).join('');
+sel.addEventListener('change',function(){cur=sel.value;draw()});
+function code(cap,id,text){return '<div class="code"><div class="cap">'+cap+'</div><pre id="'+id+'"></pre><button class="cb" type="button" data-copy="'+id+'">Copy</button></div>'}
+function draw(){
+  var t=T[cur],p=$('#skill-panel'),names='evonet-ai/skills/evonet-integration-assistant evonet-ai/skills/evonet-docs evonet-ai/skills/evonet-reconciliation';
+  if(t.skills){
+    p.innerHTML='<p>Run in your <b>project folder</b> (to make the Skills available to every project, use the skills folder of the same name in your home directory instead):</p>'+code('Copy the Skills','c-skill');
+    $('#c-skill').textContent='mkdir -p '+t.skills+'\ncp -r '+names+' '+t.skills;
+  }else{
+    p.innerHTML='<div class="note warn"><b class="t">Check the folder</b>Cursor\'s Skill / rules folder changes between versions, so we do not guess the path here. Put the three folders under <code>evonet-ai/skills/</code>, whole, into the skills folder your Cursor version supports.</div>';
+  }
+  $('#cfgpath').innerHTML=t.mcp;
+}
+draw();
+})();
+</script>
+</body>
+</html>

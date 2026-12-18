@@ -7,3 +7,4 @@ dist/
 .DS_Store
 _test.html
 evonet_debug.log
+__pycache__/
