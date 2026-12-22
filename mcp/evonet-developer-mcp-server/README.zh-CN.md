@@ -4,6 +4,8 @@
 
 把 AI 编码助手连接到 Evonet 沙箱支付 API 的 MCP 服务：在 IDE 里直接创建 Drop-in / LinkPay 订单、发起支付、查询、请款、退款、取消、申请钱包订阅 Token，并查询测试卡、支付方式与错误码，无需手工拼 curl。
 
+> **语言说明：** 工具描述和返回内容均为英文，AI 助手会按你使用的语言回复。
+
 ## 状态说明
 
 基于 Evonet **公开 REST API**（`KeyID` + `Key-based` 认证）实现，所有端点与字段取自官方文档 https://developer.evonetonline.com 。

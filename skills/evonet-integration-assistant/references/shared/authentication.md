@@ -1,45 +1,45 @@
-# 认证与请求规范
+# Authentication and Request Conventions
 
-> 来源：官方 Direct API / Drop-in / LinkPay 集成步骤与 API Explorer。**所有接口**使用 KeyID + Key-based 认证，**无需额外签名或加解密**。
+> Source: official Direct API / Drop-in / LinkPay integration steps and API Explorer. **All endpoints** use KeyID + Key-based authentication, with **no extra signing or encryption/decryption**.
 
-## 环境
+## Environments
 
-| 环境 | Base URL | 说明 |
+| Environment | Base URL | Notes |
 |---|---|---|
-| 沙箱（UAT） | `https://sandbox.evonetonline.com` | 客户经理提供测试账号与 Test Merchant Services Portal |
-| 生产 | `https://api.evonetonline.com` | 来自官方 Migration Guide；**以商户门户导出的生产密钥文件里的 endpoint 为准** |
+| Sandbox (UAT) | `https://sandbox.evonetonline.com` | The account manager provides the test account and the Test Merchant Services Portal |
+| Production | `https://api.evonetonline.com` | From the official Migration Guide; **use the endpoint in the production key file exported from the merchant portal as the source of truth** |
 
-生产密钥在 Evonet 商户门户（hub.evonetonline.com）导出：Getting Started → Exporting Your Production API Credentials。密钥文件不要通过明文邮件或公开仓库传递。
+Production keys are exported from the Evonet merchant portal (hub.evonetonline.com): Getting Started → Exporting Your Production API Credentials. Do not pass the key file through plaintext email or public repositories.
 
-## 请求头
+## Request headers
 
-| Header | 必填 | 值 |
+| Header | Required | Value |
 |---|---|---|
-| `Authorization` | 是 | SignKey（沙箱与生产各一把） |
-| `KeyID` | 是 | KeyID，≤36 字符 |
-| `DateTime` | 是 | ISO 8601，带时区，如 `2026-12-16T19:06:00+08:00` |
-| `SignType` | 是 | 固定 `Key-based` |
-| `Content-Type` | 是 | `application/json` |
-| `Idempotency-Key` | 写操作强烈建议 | ≤64 字符，建议 UUID |
-| `MsgID` | 否 | ≤32 字符，Evonet 不校验，原样回显，用于链路追踪 |
+| `Authorization` | Yes | SignKey (one each for sandbox and production) |
+| `KeyID` | Yes | KeyID, ≤36 characters |
+| `DateTime` | Yes | ISO 8601 with time zone, e.g. `2026-12-16T19:06:00+08:00` |
+| `SignType` | Yes | Fixed `Key-based` |
+| `Content-Type` | Yes | `application/json` |
+| `Idempotency-Key` | Strongly recommended for write operations | ≤64 characters, UUID recommended |
+| `MsgID` | No | ≤32 characters, not validated by Evonet, echoed back as is, used for tracing |
 
-## 幂等（Idempotency-Key）
+## Idempotency (Idempotency-Key)
 
-- 作用域是 Store ID，key 至少保留 24 小时。
-- 超时后**用同一个 key 和同一份请求体**重试，Evonet 返回首次结果，不会重复扣款。
-- 换了 key 或换了请求体就是一笔新请求。
-- `merchantTransID`（≤32，同 Store 唯一）重复会返回 `C0010`/`C0009`，它和 Idempotency-Key 是两个独立机制：前者标识业务交易，后者保证重试安全。
+- The scope is the Store ID, and the key is kept for at least 24 hours.
+- After a timeout, retry **with the same key and the same request body**, and Evonet returns the first result without charging again.
+- A different key or a different request body is a new request.
+- A duplicate `merchantTransID` (≤32, unique within a Store) returns `C0010`/`C0009`. It is an independent mechanism from Idempotency-Key: the former identifies the business transaction, the latter makes retries safe.
 
-## 通用响应规则
+## General response rules
 
-- HTTP 层成功不代表业务成功：看 `result.code`。`S0000` 才是接口调用成功。
-- 非 `S0000` 时 `result.category` 给出 M/N/E/S/H/R 分类，见 `result-codes.md`。
-- 字段长度按 **UTF-8 字节数**计算（中日韩字符 3~4 字节），超长报 `Field xxx invalid format`。
-- 金额 `transAmount.value` 是**字符串、主单位**（`"12.34"`、JPY `"100"`）。
+- HTTP-level success does not mean business success: check `result.code`. Only `S0000` means the API call succeeded.
+- When the code is not `S0000`, `result.category` gives the M/N/E/S/H/R category, see `result-codes.md`.
+- Field length is counted in **UTF-8 bytes** (Chinese/Japanese/Korean characters take 3~4 bytes), and exceeding it reports `Field xxx invalid format`.
+- The amount `transAmount.value` is a **string in major units** (`"12.34"`, JPY `"100"`).
 
-## 凭据安全（红线）
+## Credential security (red lines)
 
-- SignKey / KeyID 只在服务端从环境变量或密钥管理服务读取，**绝不**写进前端、仓库、日志或对话。
-- 示例代码一律用占位符 `<KEY_ID>` / `<SIGN_KEY>`；
-- 日志里对 `Authorization` 脱敏；不打印完整 SignKey。
-- 沙箱与生产的密钥、base URL、Drop-in SDK 的 `environment` 必须分开配置。
+- SignKey / KeyID are read only on the server side from environment variables or a secret management service, and are **never** written into the frontend, repositories, logs, or conversations.
+- Sample code always uses the placeholders `<KEY_ID>` / `<SIGN_KEY>`;
+- Mask `Authorization` in logs; never print the full SignKey.
+- Sandbox and production keys, base URL, and the Drop-in SDK `environment` must be configured separately.

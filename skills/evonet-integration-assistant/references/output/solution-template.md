@@ -1,26 +1,28 @@
-# EVONET_INTEGRATION_PLAN.md 模板
+# EVONET_INTEGRATION_PLAN.md template
 
-Phase 2 用这个模板生成 `EVONET_INTEGRATION_PLAN.md`。**每个章节都要填**；未知项不要留空，写进「待确认项」。带 `<!-- 条件 -->` 注释的段落只在命中条件时保留，其余删除；生成后删除所有 HTML 注释。
+_Write the generated document in the user's language (English or Chinese)._
+
+Phase 2 uses this template to generate `EVONET_INTEGRATION_PLAN.md`. **Fill in every section**; do not leave unknown items blank, write them into "Items to confirm". Sections with a `<!-- condition -->` comment are kept only when the condition is met and are otherwise deleted; delete all HTML comments after generation.
 
 ````markdown
-# Evonet 集成方案：{项目名}
+# Evonet integration plan: {project name}
 
-## 1. 业务理解
+## 1. Business understanding
 
-- 商户 / 业务概述：
-- 目标市场与币种：
-- 支付使用场景：（一次性 / 绑卡 / 订阅 / 按需代扣 / 一键支付）
-- 终端：（web / H5 / App）
-- 技术栈：
-- 已有系统（订单、用户、支付）：
+- Merchant / business overview:
+- Target markets and currencies:
+- Payment usage scenarios: (one-time / saved card / subscription / on-demand charges (Unscheduled) / one-click payment (COF))
+- Client: (web / H5 / App)
+- Tech stack:
+- Existing systems (orders, users, payments):
 
-## 2. 推荐的集成方案
+## 2. Recommended integration plan
 
-- 集成方案：**Drop-in / LinkPay / Direct API / POST /paymentMethod（钱包订阅）**
-- 分支文件：`references/variants/…`
-- 环境：沙箱 UAT（生产放量前由客户经理确认）
+- Integration plan: **Drop-in / LinkPay / Direct API / POST /paymentMethod (wallet subscription)**
+- Branch file: `references/variants/…`
+- Environment: sandbox UAT (confirmed by the account manager before ramping up in production)
 
-### 归一化 scenario_profile
+### Normalized scenario_profile
 
 ```yaml
 scenario_profile:
@@ -40,107 +42,107 @@ scenario_profile:
   notes: []
 ```
 
-## 3. 为什么是这个方案
+## 3. Why this plan
 
-- 选型理由：
-- 被否决的备选及原因：（如 Direct API：需要 SAQ-D；LinkPay：外观定制度不足）
-- 关键约束：
-- PCI-DSS 影响：
+- Reasons for the choice:
+- Rejected alternatives and reasons: (e.g. Direct API: requires SAQ-D; LinkPay: insufficient appearance customization)
+- Key constraints:
+- PCI-DSS impact:
 
-## 4. 集成流程
+## 4. Integration flow
 
 ```mermaid
 sequenceDiagram
-  participant B as 浏览器
-  participant M as 商户后端
+  participant B as Browser
+  participant M as Merchant backend
   participant E as Evonet
-  B->>M: 下单
+  B->>M: Place order
   M->>E: POST /interaction
   E-->>M: sessionID / linkUrl
   M-->>B: sessionID / linkUrl
-  B->>E: 支付（Drop-in / LinkPay）
-  E-->>M: Webhook（SUCCESS 应答）
-  M->>E: GET /interaction/{id}（复核）
+  B->>E: Pay (Drop-in / LinkPay)
+  E-->>M: Webhook (SUCCESS response)
+  M->>E: GET /interaction/{id} (verify)
 ```
 
-（按所选方案调整图）
+(Adjust the diagram to the selected plan)
 
-## 5. 凭据与配置清单
+## 5. Credentials and configuration checklist
 
-| 项 | 来源 | 存放 | 备注 |
+| Item | Source | Storage | Notes |
 |---|---|---|---|
-| KeyID / SignKey（沙箱） | 客户经理 / Test Merchant Services Portal | 环境变量 / 密钥管理，不入库 | |
-| KeyID / SignKey / endpoint（生产） | 商户门户导出 | 同上，与沙箱分离 | 上线前 |
-| Webhook URL | 商户提供，公网 HTTPS | 配置 | 本地开发需隧道 |
-| Return URL | 商户提供 | 配置 | |
-| Drop-in `environment` | UAT / HKG_prod / BKK_prod / TYO_prod | 配置 | <!-- 仅 Drop-in --> |
-| Apple Pay 域名验证文件 | Evonet 提供 | `/.well-known/` | <!-- 仅 Apple Pay --> |
+| KeyID / SignKey (sandbox) | Account manager / Test Merchant Services Portal | Environment variables / secret management, not committed to the repository | |
+| KeyID / SignKey / endpoint (production) | Exported from the merchant portal | Same as above, separate from the sandbox | Before go-live |
+| Webhook URL | Provided by the merchant, public HTTPS | Configuration | A tunnel is needed for local development |
+| Return URL | Provided by the merchant | Configuration | |
+| Drop-in `environment` | UAT / HKG_prod / BKK_prod / TYO_prod | Configuration | <!-- Drop-in only --> |
+| Apple Pay domain verification file | Provided by Evonet | `/.well-known/` | <!-- Apple Pay only --> |
 
-## 6. 接口清单与调用顺序
+## 6. API list and call order
 
-| 步骤 | 接口 | 说明 |
+| Step | API | Description |
 |---|---|---|
 
-<!-- 按方案保留：POST /interaction、GET /interaction/{id}、POST /payment、GET /payment/{id}、capture / refund / cancel、POST /paymentMethod -->
+<!-- Keep per plan: POST /interaction, GET /interaction/{id}, POST /payment, GET /payment/{id}, capture / refund / cancel, POST /paymentMethod -->
 
-### 回调
+### Callbacks
 
-- 交易级 Webhook：`eventCode`（Verify / Identify / Payment / Capture / Refund / Cancel）
-- 订单级 Webhook：`eventCode`（Drop-in / LinkPay）
+- Transaction-level Webhook: `eventCode` (Verify / Identify / Payment / Capture / Refund / Cancel)
+- Order-level Webhook: `eventCode` (Drop-in / LinkPay)
 
-## 7. 状态机与 Webhook 策略
+## 7. State machine and Webhook strategy
 
-- 成功判定：
-- 处理中状态与兜底查询：
-- Webhook：纯文本 `SUCCESS`、幂等键（`eventCode + ID + status`）、来源 IP 白名单、查询复核金额与币种
-- Capture / Refund / Cancel 规则：
-- 官方未提供 Webhook 签名，已采取的替代措施：
+- Success criteria:
+- In-progress states and fallback queries:
+- Webhook: plain-text `SUCCESS`, idempotency key (`eventCode + ID + status`), source IP allowlist, amount and currency verified by query
+- Capture / Refund / Cancel rules:
+- The official docs provide no Webhook signature; alternative measures taken:
 
-<!-- 订阅 -->
-## 8. 订阅设计
+<!-- Subscription -->
+## 8. Subscription design
 
-- Token 存储与 `userInfo.reference` 绑定：
-- 扣款调度（Evonet 不替你调度）：
-- 失败重试策略：
-- T&C、续费通知、取消订阅流程：
+- Token storage and binding to `userInfo.reference`:
+- Charge scheduling (Evonet does not schedule for you):
+- Failure retry policy:
+- T&C, renewal notices, subscription cancellation flow:
 
-<!-- 争议 -->
-## 9. 争议 / 拒付
+<!-- Dispute -->
+## 9. Disputes / chargebacks
 
-- 公开文档无争议 API，门户处理；证据保存清单：
-- 待向客户经理索取：争议对接文档
+- The public docs have no dispute API; disputes are handled in the portal; evidence retention checklist:
+- To request from the account manager: dispute integration documentation
 
-## 10. 需要生成的交付物
+## 10. Deliverables to generate
 
-- [ ] 配置文件与 `.env.example`
-- [ ] 后端：建单 / 查询 / 请款 / 退款 / 取消 / Webhook
-- [ ] 前端：Drop-in 或 LinkPay 页面
-- [ ] 连通性与关键路径测试
+- [ ] Configuration files and `.env.example`
+- [ ] Backend: create order / query / capture / refund / cancel / Webhook
+- [ ] Frontend: Drop-in or LinkPay page
+- [ ] Connectivity and critical-path tests
 - [ ] `SETUP_GUIDE.md`
 
-## 11. 测试计划
+## 11. Test plan
 
-（引用 `shared/test-cards.md` 验收清单，列出本项目具体用例与测试卡）
+(Reference the acceptance checklist in `shared/test-cards.md` and list this project's specific test cases and test cards)
 
-## 12. 风险与待确认项
+## 12. Risks and items to confirm
 
-- [ ] 币种 / 支付方式是否已在商户配置中开通（`B0006` / `B0007` / `B0046`）
-- [ ] 生产 endpoint 与密钥（客户经理 / 商户门户）
-- [ ] Webhook 公网地址
-- [ ] Apple Pay / Google Pay 开通与域名验证
-- [ ] 订阅 T&C 与取消流程
-- [ ] 官方文档与实测不一致处（如必填字段）
-- [ ] Go-live Checklist（客户经理）
+- [ ] Whether the currencies / payment methods are enabled in the merchant configuration (`B0006` / `B0007` / `B0046`)
+- [ ] Production endpoint and keys (account manager / merchant portal)
+- [ ] Webhook public address
+- [ ] Apple Pay / Google Pay enablement and domain verification
+- [ ] Subscription T&C and cancellation flow
+- [ ] Places where the official docs and actual testing disagree (e.g. required fields)
+- [ ] Go-live Checklist (account manager)
 
-## 13. 下一步
+## 13. Next steps
 
-- 修改本文档后告诉我「已更新方案，按最新文件继续」
-- 确认后告诉我「确认方案」，我再开始生成代码
-- 或：评审现有集成
+- After editing this document, tell me "plan updated, continue with the latest file"
+- After confirming, tell me "confirm plan", and I will start generating code
+- Or: review an existing integration
 ````
 
-## 填写规则
+## Filling rules
 
-- **只写依据明确的内容**；官方没写的写成「官方文档未覆盖」并列入待确认。
-- 不写任何真实密钥；占位符用 `<KEY_ID>` / `<SIGN_KEY>`。
-- 不要声称「已验证」任何没有真实跑过的事项。
+- **Write only what has a clear basis**; anything the official docs do not state should be written as "not covered by the official docs" and listed under Items to confirm.
+- Never write any real keys; use `<KEY_ID>` / `<SIGN_KEY>` as placeholders.
+- Do not claim anything as "Verified" that has not actually been run.

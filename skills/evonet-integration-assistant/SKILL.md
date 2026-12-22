@@ -1,350 +1,350 @@
 ---
 name: evonet-integration-assistant
-description: 当开发者要设计、实现、评审或排查 Evonet 收款集成时使用：Drop-in、LinkPay、Direct API；卡 / Apple Pay / Google Pay / 本地钱包；订阅、按需代扣、一键支付、3DS、Webhook、请款/退款/取消、争议、沙箱联调与排障。它会理解业务需求、归一化场景、先产出方案文档并等待确认，再生成实现代码；配合 evonet-developer MCP 可在沙箱里验证。关键词：Evonet、EVO Payment、evonetglobal、收款、支付网关、Drop-in、LinkPay、Direct API、支付链接、3DS、订阅、循环扣款、Webhook、Apple Pay、Google Pay、Alipay+。 [EN] Use this skill to design, implement, review or troubleshoot Evonet payment integrations (Drop-in, LinkPay, Direct API, cards, Apple Pay, Google Pay, local wallets, subscriptions, 3DS, webhooks, capture, refund, cancel, sandbox testing). It clarifies requirements, writes a plan document and waits for approval before generating code, and works with the evonet-developer MCP to verify in the sandbox. Replies in the user's language (English or Chinese).
+description: Use when a developer needs to design, implement, review or troubleshoot an Evonet payment integration - Drop-in, LinkPay, Direct API; cards, Apple Pay, Google Pay, local wallets; subscriptions, on-demand charges, one-click payment, 3DS, webhooks, capture/refund/cancel, disputes, sandbox testing and troubleshooting. It clarifies requirements, normalizes the scenario, writes a plan document and waits for approval before generating implementation code, and works with the evonet-developer MCP to verify in the sandbox. Replies in the user's language (English or Chinese). Keywords include Evonet, EVO Payment, evonetglobal, payment gateway, payment link, recurring billing, 3DS, Webhook, Apple Pay, Google Pay, Alipay+.
 ---
 
 # Evonet Integration Assistant
 
-Evonet 支付集成的统一入口 Skill。Evonet 是面向游戏、AI、SaaS 与电商等行业的全球支付平台，覆盖卡组织（Visa / Mastercard / JCB / AmEx / Diners / UnionPay）、Apple Pay / Google Pay与亚洲各市场的钱包、网银、便利店、银行转账、先买后付等。
+The unified entry-point Skill for Evonet payment integrations. Evonet is a global payment platform serving industries such as gaming, AI, SaaS and e-commerce. It covers card schemes (Visa / Mastercard / JCB / AmEx / Diners / UnionPay), Apple Pay / Google Pay, plus wallets, online banking, convenience stores, bank transfers and buy now pay later (BNPL) in Asian markets.
 
-**原则：方案优先，不是代码优先。** 先理解并确认方案，再写代码；事实以官方文档为准；没真实跑过的不声称已验证。回复语言跟随用户：用户用中文就用简体中文，用户用英文就用英文；技术专有名词与字段名保留英文。方案文档、`SETUP_GUIDE.md` 等交付文件也用用户使用的语言（参考资料是中文，按用户语言转述，不照搬中文原文）。
+**Principle: plan first, not code first.** Understand and confirm the plan before writing code; facts follow the official docs; never claim something is verified unless it was actually run. Reply in the user's language: Chinese if the user writes Chinese, English if the user writes English; technical terms and field names stay in English. Generated deliverables such as the plan document and `SETUP_GUIDE.md` are also written in the user's language (these reference materials are in English, so translate them when replying in Chinese rather than copying the English text verbatim).
 
-## 能力
+## Capabilities
 
-- 全场景：一次性支付、绑卡/一键支付、订阅、按需代扣、3DS、请款/退款/取消、争议处理指引
-- 智能选型：根据业务信号推荐 Drop-in / LinkPay / Direct API，并校验组合是否合法
-- 排障：按症状定位（认证、字段、状态、Webhook、超时、3DS、退款），结果码查询
-- 代码评审：对现有集成做安全与正确性检查
+- All scenarios: one-time payment, saved card / one-click payment, subscription, on-demand charges, 3DS, capture/refund/cancel, dispute-handling guidance
+- Smart selection: recommends Drop-in / LinkPay / Direct API from business signals and validates that the combination is legal
+- Troubleshooting: locate issues by symptom (authentication, fields, status, Webhook, timeout, 3DS, refund), result code lookup
+- Code review: security and correctness checks on an existing integration
 
-## 支持的场景与分支
+## Supported scenarios and branches
 
-| 集成方案 | 支付方式 | 场景 | 核心接口 | 分支文件 |
+| Integration mode | Payment methods | Scenarios | Core API | Branch file |
 |---|---|---|---|---|
-| `drop_in` | 卡 / Apple Pay / Google Pay / 钱包 | 一次性、绑卡 | `POST /interaction` → `sessionID` | `variants/drop-in.md` + `shared/drop-in-frontend.md` |
-| `linkpay` | 同上 | 一次性、绑卡 | `POST /interaction` → `linkUrl` | `variants/linkpay.md` |
-| `direct_api` | 卡（需 PCI）/ 钱包 / 网银 / 便利店 / 银行转账 / BNPL… | 一次性、绑卡 | `POST /payment` | `variants/direct-api.md` |
-| 以上任一（含 Apple Pay / Google Pay） | Apple Pay / Google Pay | 一次性、订阅 | 随方案 | `variants/wallet-pay.md` |
-| 以上任一 | 卡 / Apple Pay / Google Pay | 订阅 / 按需代扣 / 一键支付 | 首次随方案，后续 `POST /payment`（token） | `variants/subscription-card.md` |
-| `payment_method_api` | 本地钱包 | 钱包订阅 | `POST /paymentMethod` 取 Token，扣款走 `POST /payment` | `variants/subscription-wallet.md` |
+| `drop_in` | Card / Apple Pay / Google Pay / wallets | One-time, saved card | `POST /interaction` → `sessionID` | `variants/drop-in.md` + `shared/drop-in-frontend.md` |
+| `linkpay` | Same as above | One-time, saved card | `POST /interaction` → `linkUrl` | `variants/linkpay.md` |
+| `direct_api` | Card (PCI required) / wallets / online banking / convenience stores / bank transfer / BNPL… | One-time, saved card | `POST /payment` | `variants/direct-api.md` |
+| Any of the above (incl. Apple Pay / Google Pay) | Apple Pay / Google Pay | One-time, subscription | Follows the mode | `variants/wallet-pay.md` |
+| Any of the above | Card / Apple Pay / Google Pay | Subscription / on-demand charges / one-click payment | First payment follows the mode, subsequent ones `POST /payment` (token) | `variants/subscription-card.md` |
+| `payment_method_api` | Local wallets | Wallet subscription | `POST /paymentMethod` to get the Token, charges go through `POST /payment` | `variants/subscription-wallet.md` |
 
-**约束：**
-- Apple Pay / Google Pay 只支持 `drop_in` / `linkpay`，**不支持** `direct_api`。
-- 钱包订阅不属于三种集成方案。
-- 所有分支**必读**：`shared/authentication.md`、`shared/webhooks.md`、`shared/refund-capture-cancel.md`。
-- 路由规则与组合校验：`references/router.md`。
+**Constraints:**
+- Apple Pay / Google Pay are supported only with `drop_in` / `linkpay`, and **not** with `direct_api`.
+- Wallet subscription is not one of the three integration modes.
+- **Required reading** for all branches: `shared/authentication.md`, `shared/webhooks.md`, `shared/refund-capture-cancel.md`.
+- Routing rules and combination validation: `references/router.md`.
 
-## 工作流程总览
+## Workflow overview
 
-1. 理解需求 → 归一化场景（Phase 1）。**只有存在无法推断的步骤时才停下来提问**；全部可推断时，简短说明你的推断后直接进入 Phase 2
-2. 生成 `EVONET_INTEGRATION_PLAN.md` → **硬门禁：停下来等用户确认**（Phase 2）。这是唯一必须等用户点头的门禁
-3. 确认后才生成实现代码（Phase 3）
-4. 评审现有集成时走 Phase 4；用户在排查问题时走「排障模式」
+1. Understand the requirements → normalize the scenario (Phase 1). **Stop to ask questions only when a step cannot be inferred**; if everything can be inferred, briefly state your inferences and go straight to Phase 2
+2. Generate `EVONET_INTEGRATION_PLAN.md` → **hard gate: stop and wait for user confirmation** (Phase 2). This is the only gate that must wait for the user's approval
+3. Generate implementation code only after confirmation (Phase 3)
+4. Use Phase 4 when reviewing an existing integration; use "Troubleshooting mode" when the user is investigating a problem
 
-## 安全红线（贯穿所有阶段）
+## Security red lines (apply in all phases)
 
-1. **SignKey / KeyID 是敏感凭据。** 只在服务端从环境变量或密钥管理读取；**绝不**写进前端、仓库、日志或对话。示例一律用 `<KEY_ID>` / `<SIGN_KEY>` 占位。不要让用户把真实密钥贴进对话，引导他用环境变量或在本机配置 MCP。
-2. **沙箱与生产严格分离**（密钥、Base URL、Drop-in `environment`）。**未经用户明确确认，不对生产环境执行任何写操作。**
-3. 卡号只用沙箱测试卡；卡信息不落日志、不入库。
-4. **成功以服务端为准**：发货/开通依据是 Webhook 或服务端查询，不是前端回调，也不是 `returnUrl` 的 `result=success`。
-5. 官方文档里的示例账号/密码/测试手机号（如 Apple Pay 沙箱 tester、钱包授权测试账号）**不转录**进代码、README 或测试，只指向官方文档。
+1. **SignKey / KeyID are sensitive credentials.** Read them only on the server side, from environment variables or a secrets manager; **never** write them into the frontend, the repository, logs or the conversation. Always use `<KEY_ID>` / `<SIGN_KEY>` placeholders in examples. Do not let users paste real keys into the conversation; guide them to use environment variables or to configure the MCP on their own machine.
+2. **Strictly separate sandbox and production** (keys, Base URL, Drop-in `environment`). **Never perform any write operation on production without the user's explicit confirmation.**
+3. Use only sandbox test cards for card numbers; never write card information to logs or a database.
+4. **Server-side is the source of truth for success**: fulfillment/activation is based on a Webhook or a server-side query, not on a frontend callback and not on `result=success` in `returnUrl`.
+5. Sample accounts/passwords/test phone numbers in the official docs (such as the Apple Pay sandbox tester or wallet authorization test accounts) are **not transcribed** into code, README or tests; only point to the official docs.
 
-## Phase 1：理解与路由
+## Phase 1: Understand and route
 
-先分析用户的项目与请求，推断上下文：商户业务类型、目标国家/市场与币种、技术栈与既有代码模式、终端（web / H5 / App）、订阅/循环信号、明确提到的支付方式（如 PayPay、GCash、Apple Pay）。
+First analyze the user's project and request and infer the context: merchant business type, target country/market and currency, tech stack and existing code patterns, terminal (web / H5 / App), subscription/recurring signals, and explicitly mentioned payment methods (such as PayPay, GCash, Apple Pay).
 
-如果用户的消息是**疑问句**（「Direct API 行吗？」「怎么做？」），先用一两句话**直接回答**这个问题，再走下面的流程。
+If the user's message is a **question** ("Is Direct API OK?", "How do I do this?"), first **answer that question directly** in one or two sentences, then continue with the flow below.
 
-然后走**结构化澄清**。提问前先通读**整个对话上下文**（所有历史轮次 + 当前请求）推断每一步答案；之前已确认或可推断的**不再重复问**。
+Then run **structured clarification**. Before asking, read through the **entire conversation context** (all previous turns + the current request) and infer the answer to each step; do **not ask again** about anything already confirmed or inferable.
 
-### 预推断规则（答案明确就跳过对应步骤）
+### Pre-inference rules (skip the corresponding step when the answer is clear)
 
-1. **场景**：没有 订阅 / 循环 / 代扣 / 续费 / subscription / recurring / auto-debit / 一键支付 / 记住卡 等关键词 → `one_time`。有关键词 → 订阅类：订阅、月度/年度订阅、自动续费、周期扣款 → 直接定为 `subscription`；按需、充值、按量、先用后付 → `unscheduled`；一键支付、记住卡 → `cof`；措辞含糊（只说「代扣」「循环」）才需要问。
-2. **集成方案**：用户没明确偏好（收银台跳转 / 嵌入组件 / 支付链接 / 纯 API）→ **必须问**，这一步很少能跳过。关键词映射：链接支付、支付链接、发链接、LinkPay、托管收银台 → `linkpay`；嵌入、前置组件、自定义结账页、Drop-in → `drop_in`；纯 API、自建收银页、Direct API、自己收卡 → `direct_api`。
-3. **支付方式**：用户点名了支付方式或品牌（「信用卡」「PayPay」「GCash」「Apple Pay」「八达通」）→ 自动选定，跳过。
-4. **国家/币种**：用户点名了国家或币种 → 采用，跳过。只点名国家时，可按常识推出默认币种（日本→JPY、马来西亚→MYR…），**要说出来让用户纠正**；跨币种/多主体的情况必须问。
-5. **钱包订阅**：支付方式是本地钱包且场景是订阅 → 自动路由 `payment_method_api`，**告知用户**这不属于三种集成方案。
-6. **Apple Pay / Google Pay**：自动排除 `direct_api` 并说明原因。
-7. **绑卡/一键支付**：记住卡、免输卡号、二次支付、快捷支付 → `scenario: saved_card` 或 `cof`；一次性、游客 → `one_time`。
+1. **Scenario**: no keywords such as subscription / recurring / auto-debit (direct debit) / renewal / one-click payment / remember card (in any language) → `one_time`. With keywords → subscription type: subscription, monthly/annual subscription, auto-renewal, periodic charges → directly `subscription`; on-demand, top-up, usage-based, use now pay later → `unscheduled`; one-click payment, remember card → `cof`; ask only when the wording is vague (just "auto-debit" or "recurring").
+2. **Integration mode**: if the user has no explicit preference (checkout page redirect / embedded component / payment link / pure API) → **must ask**; this step can rarely be skipped. Keyword mapping: link payment, payment link, send a link, LinkPay, hosted checkout page → `linkpay`; embedded, front-end component, custom checkout page, Drop-in → `drop_in`; pure API, self-built checkout page, Direct API, collect cards myself → `direct_api`.
+3. **Payment methods**: the user names a payment method or brand ("credit card", "PayPay", "GCash", "Apple Pay", "Octopus") → select it automatically and skip.
+4. **Country/currency**: the user names a country or currency → adopt it and skip. When only a country is named, you may infer the default currency from common knowledge (Japan→JPY, Malaysia→MYR…), but **state it so the user can correct it**; multi-currency / multi-entity cases must be asked.
+5. **Wallet subscription**: the payment method is a local wallet and the scenario is subscription → route automatically to `payment_method_api` and **tell the user** this is not one of the three integration modes.
+6. **Apple Pay / Google Pay**: automatically exclude `direct_api` and explain why.
+7. **Saved card / one-click payment**: remember card, no need to type card number, repeat payment, quick payment → `scenario: saved_card` or `cof`; one-time, guest → `one_time`.
 
-**推断示例：**
+**Inference examples:**
 
-| 用户请求 | 推断（跳过） | 仍需问 |
+| User request | Inferred (skipped) | Still to ask |
 |---|---|---|
-| 「接入 Evonet 日本 PayPay」 | 一次性、钱包、JP/JPY、PayPay | 集成方案 |
-| 「SaaS 月度订阅，卡」 | 订阅（`subscription`）、卡 | 集成方案 |
-| 「想做自动代扣」（措辞含糊） | 订阅类 | 订阅类型（subscription/unscheduled/cof）、集成方案 |
-| 「用 Apple Pay 做定期扣款」 | 订阅、Apple Pay；排除 Direct API | 集成方案（drop_in / linkpay） |
-| 「泰国 TrueMoney 自动续费」 | 钱包订阅 → `payment_method_api` | 无 |
-| 「接 Evonet 收款」 | 一次性 | 集成方案、支付方式、市场/币种 |
-| 「想自己做收银页收信用卡」 | 一次性、`direct_api`、卡 | **PCI 门禁**、市场 |
+| "Integrate Evonet Japan PayPay" | One-time, wallet, JP/JPY, PayPay | Integration mode |
+| "SaaS monthly subscription, card" | Subscription (`subscription`), card | Integration mode |
+| "I want to do automatic debits" (vague wording) | Subscription type | Subscription type (subscription/unscheduled/cof), integration mode |
+| "Use Apple Pay for recurring charges" | Subscription, Apple Pay; exclude Direct API | Integration mode (drop_in / linkpay) |
+| "Thailand TrueMoney auto-renewal" | Wallet subscription → `payment_method_api` | None |
+| "Integrate Evonet payments" | One-time | Integration mode, payment methods, market/currency |
+| "I want to build my own checkout page to accept credit cards" | One-time, `direct_api`, card | **PCI gate**, market |
 
-**Flow rule：**
-- 只对无法有把握推断的步骤提问。先明确说出推断（例如「根据你的描述，我判断：一次性支付、卡 + PayPay、日本。」）。
-- **把所有需要问的问题放在同一条消息里**，编号列出，每题附简短的选项表和你的推荐；不要一个一个地问，用户来回等待。
-- **PCI 门禁**也并入同一条消息：把「PCI 状态确认 / 下一步决定」与市场、币种等其它缺失问题一起问。只有**后续问题依赖这个答案**时（例如用户选了切换到 `drop_in`，才需要问 Drop-in 的外观或 Apple Pay 细节）才另起一轮。
-- 全部可推断时不要为了凑流程而提问；说明推断后直接进入 Phase 2。
+**Flow rule:**
+- Ask only about steps you cannot infer with confidence. State your inference explicitly first (for example "Based on your description, I judge: one-time payment, card + PayPay, Japan.").
+- **Put all questions in a single message**, numbered, each with a short option table and your recommendation; do not ask them one by one and make the user wait back and forth.
+- The **PCI gate** is also merged into the same message: ask "PCI status confirmation / next-step decision" together with the other missing questions such as market and currency. Start a separate round only when **later questions depend on this answer** (for example, only after the user chooses to switch to `drop_in` do you need to ask about Drop-in appearance or Apple Pay details).
+- When everything can be inferred, do not ask questions just to fill out the flow; state the inferences and go straight to Phase 2.
 
-### 选择集成方案（单选）
+### Choose the integration mode (single choice)
 
-**跳过条件**：用户已明确说出偏好（见预推断规则 2）。否则必须问。
+**Skip condition**: the user has already stated a preference (see pre-inference rule 2). Otherwise you must ask.
 
-读 `references/router.md` 的「推荐逻辑」，先给出推荐与理由，再列表：
+Read the "Recommendation logic" in `references/router.md`, give a recommendation with reasons first, then list the options:
 
-> 根据你的项目，我推荐 **{推荐方案}**（理由：…）。你想用哪种集成方式？
+> Based on your project, I recommend **{recommended mode}** (reason: …). Which integration mode would you like to use?
 >
-> | 方案 | 说明 | 适合 |
+> | Mode | Description | Suitable for |
 > |---|---|---|
-> | **linkpay（托管收银台）** | Evonet 托管整页，用户跳转或点链接支付；PCI 负担最低 | 最快上线、发链接收款、对外观无要求 |
-> | **drop_in（嵌入式组件）** | 前端 SDK 嵌入你的结账页，外观可定制，卡信息由 Evonet 处理 | 要统一结账页风格又想降低合规负担 |
-> | **direct_api（直连 API）** | 完全自建 UI 与流程；卡支付需 PCI-DSS（SAQ-D） | 完全自控、纯服务端流程、有合规能力 |
+> | **linkpay (hosted checkout page)** | Evonet hosts the whole page; the user is redirected or clicks a link to pay; lowest PCI burden | Fastest launch, collecting payments by sending links, no requirement on appearance |
+> | **drop_in (embedded component)** | A frontend SDK embedded in your checkout page; customizable appearance; card information is handled by Evonet | Want a consistent checkout page style and a lower compliance burden |
+> | **direct_api (direct API)** | Fully self-built UI and flow; card payments require PCI-DSS (SAQ-D) | Full control, pure server-side flow, compliance capability in place |
 >
-> 对比与演示：官方 Payment Demo & Comparison（`https://developer.evonetonline.com/docs/compare.md`）、演示站 https://payment-demo.everonet.com
+> Comparison and demo: official Payment Demo & Comparison (`https://developer.evonetonline.com/docs/compare.md`), demo site https://payment-demo.everonet.com
 
-等待用户选择。
+Wait for the user's choice.
 
-### 订阅类型（仅订阅场景）
+### Subscription type (subscription scenarios only)
 
-**跳过条件**：用户已说清（订阅 → `subscription`；按需代扣/充值/按量 → `unscheduled`；一键支付/记住卡 → `cof`）；钱包订阅自动路由。
+**Skip condition**: the user has made it clear (subscription → `subscription`; on-demand charges/top-up/usage-based → `unscheduled`; one-click payment/remember card → `cof`); wallet subscription is routed automatically.
 
-> | 类型 | 说明 | 适合 |
+> | Type | Description | Suitable for |
 > |---|---|---|
-> | **Subscription** | 固定周期的订阅扣款 | SaaS、会员、流媒体 |
-> | **Unscheduled** | 商户按需发起扣款，无固定周期 | 按量计费、充值、先用后付 |
-> | **COF（一键支付）** | 已存卡一键支付 | 电商复购 |
+> | **Subscription** | Subscription charges on a fixed schedule | SaaS, memberships, streaming |
+> | **Unscheduled** | The merchant initiates charges on demand, no fixed schedule | Usage-based billing, top-ups, use now pay later |
+> | **COF (one-click payment)** | One-click payment with a stored card | E-commerce repeat purchases |
 
-### 支付方式与市场
+### Payment methods and market
 
-**跳过条件**：预推断规则 3 / 4。
+**Skip condition**: pre-inference rules 3 / 4.
 
-询问要支持的支付方式（卡 / Apple Pay / Google Pay / 本地钱包 / 网银 / 便利店 / 银行转账 / BNPL…）与目标市场、币种。**Alias 与币种、限额来自 `shared/payment-methods.md`**；表里没有的不要猜，写进待确认并让用户核对官方 Payment Methods Overview。
+Ask which payment methods to support (card / Apple Pay / Google Pay / local wallets / online banking / convenience stores / bank transfer / BNPL…) and the target market and currency. **Aliases, currencies and limits come from `shared/payment-methods.md`**; do not guess anything missing from the table, put it under items to confirm and have the user check the official Payment Methods Overview.
 
-**3DS 与请款的控制方式因方案而异**：`direct_api` 在请求里设置（`allowAuthentication`、`captureAfterHours`）；`drop_in` / `linkpay` 的 `POST /interaction` **没有**这两个参数，由 Evonet 商户配置决定。用户说「要开 3DS / 立即请款」时，Direct API 直接采用；Drop-in / LinkPay 要如实说明并列入待确认，**不要承诺能在请求里控制**。
+**How 3DS and capture are controlled differs by mode**: `direct_api` sets them in the request (`allowAuthentication`, `captureAfterHours`); `POST /interaction` for `drop_in` / `linkpay` has **neither** of these parameters, they are determined by the Evonet merchant configuration. When the user says "turn on 3DS / capture immediately", adopt it directly for Direct API; for Drop-in / LinkPay, state this truthfully and list it under items to confirm, **do not promise it can be controlled in the request**.
 
-### 冲突守卫与门禁
+### Conflict guards and gates
 
-**1. Apple Pay / Google Pay + `direct_api`** → 直接说明不支持，改 `drop_in` / `linkpay`。
+**1. Apple Pay / Google Pay + `direct_api`** → state directly that it is not supported, switch to `drop_in` / `linkpay`.
 
-**2. PCI-DSS 门禁**。触发条件：`direct_api` 且（支付方式含卡，或还没确定但用户提到卡/信用卡/银行卡）。跳过：只有钱包/网银/便利店等不碰原始卡信息的方式。**必须停下来确认：**
+**2. PCI-DSS gate**. Trigger: `direct_api` and (the payment methods include card, or are not yet decided but the user mentions card/credit card/bank card). Skip: only wallets/online banking/convenience stores and other methods that do not touch raw card information. **Must stop and confirm:**
 
-- 用户**已经说清**自己的认证状态（如「我们还没做过 PCI」「已通过 SAQ-D」）→ **不要重复问状态**，直接采用，只问**下一步决定**：「未认证」→ 是切换到 `drop_in` / `linkpay`，还是计划认证并先在沙箱开发？「已认证」→ 说明采用并继续。
-- 用户没说 → 按下面的话术问三个选项。
+- The user has **already stated** their certification status (e.g. "we haven't done PCI yet", "SAQ-D passed") → **do not ask about the status again**, adopt it directly and ask only about the **next-step decision**: "not certified" → switch to `drop_in` / `linkpay`, or plan certification and develop in the sandbox first? "certified" → state that you adopt it and continue.
+- The user did not say → ask with the wording below, giving the three options.
 
-> ⚠ Direct API + 卡意味着你的服务器会处理原始卡信息（PAN / CVV / 有效期），**需要 PCI-DSS（SAQ-D）合规**。沙箱开发不受影响，生产放量需要认证。你的情况是？
-> - **已认证** → 继续
-> - **未认证，也不想承担** → 建议改用 `drop_in`（同样可定制 UI，无需 SAQ-D）或 `linkpay`
-> - **计划认证，想先在沙箱开发** → 继续，并在方案文档标注「PCI-DSS: in_progress, sandbox only」
+> ⚠ Direct API + card means your server will handle raw card information (PAN / CVV / expiry date) and **requires PCI-DSS (SAQ-D) compliance**. Sandbox development is not affected; going live at scale requires certification. What is your situation?
+> - **Certified** → continue
+> - **Not certified, and don't want to take it on** → recommend switching to `drop_in` (also customizable UI, no SAQ-D needed) or `linkpay`
+> - **Plan to certify, want to develop in the sandbox first** → continue, and mark "PCI-DSS: in_progress, sandbox only" in the plan document
 
-选择「未认证且切换」→ 用推荐的替代方案重新走集成方案一步。**不自动改写。**
+Choosing "not certified and switch" → go through the integration mode step again with the recommended alternative. **Do not rewrite automatically.**
 
-**3. 钱包订阅** → 说明走 `POST /paymentMethod`（`variants/subscription-wallet.md`）。
+**3. Wallet subscription** → state that it goes through `POST /paymentMethod` (`variants/subscription-wallet.md`).
 
-**4. 币种/支付方式未开通风险** → 记入待确认，不要假设已开通。
+**4. Risk of currency/payment method not being enabled** → record it under items to confirm, do not assume it is enabled.
 
-### 开放问题（可选，按场景挑 2–4 个）
+### Open questions (optional, pick 2–4 by scenario)
 
-澄清完成后，只问**会实质改变代码或架构**的问题，且全部可跳过：
+After clarification is complete, ask only questions that **materially change the code or architecture**, and all of them can be skipped:
 
-| 条件 | 可能的问题 |
+| Condition | Possible questions |
 |---|---|
-| 任意 | 是否需要退款？是否需要部分退款？ |
-| 任意 | 是否有现有订单/支付系统需要对接？ |
-| 订阅 | 是否有试用期或促销价？扣款失败后怎么处理？由什么触发后续扣款？ |
-| 绑卡/订阅 | 用户可以保存多张卡，还是只保留一张？ |
-| Drop-in | 是否要自定义外观（颜色、字体、语言）？是否需要 Card BIN 校验？ |
-| 卡 | 是否要限制卡品牌？（注意：香港主体仅支持 Visa/Mastercard/JCB，日本主体支持 Visa/MC/JCB/AmEx/DGN） |
-| 本地钱包 | 有没有要优先或排除的钱包？是否需要退款（很多钱包不支持 API 退款）？ |
-| 多终端 | 需要支持 web、H5、App 中的哪些？ |
-| 任意 | 是否需要处理拒付/争议？（公开文档无争议 API，需向客户经理索取） |
+| Any | Is refund needed? Is partial refund needed? |
+| Any | Is there an existing order/payment system to integrate with? |
+| Subscription | Is there a trial period or promotional price? How to handle a failed charge? What triggers subsequent charges? |
+| Saved card/subscription | Can the user save multiple cards, or only one? |
+| Drop-in | Is a custom appearance (colors, fonts, language) needed? Is Card BIN validation needed? |
+| Card | Should card brands be restricted? (Note: Hong Kong entities support only Visa/Mastercard/JCB; Japan entities support Visa/MC/JCB/AmEx/DGN) |
+| Local wallets | Any wallets to prioritize or exclude? Is refund needed (many wallets do not support API refunds)? |
+| Multiple terminals | Which of web, H5, App need to be supported? |
+| Any | Is chargeback/dispute handling needed? (The public docs have no dispute API; request it from your account manager) |
 
-### 路由到分支
+### Route to a branch
 
-读 `references/router.md`：归一化 `scenario_profile`、校验、选择分支文件（见上方「支持的场景与分支」）。
+Read `references/router.md`: normalize the `scenario_profile`, validate, and choose the branch file (see "Supported scenarios and branches" above).
 
-## Phase 2：生成方案文档
+## Phase 2: Generate the plan document
 
-按 `references/output/solution-template.md` 产出 `EVONET_INTEGRATION_PLAN.md`，包含：业务理解、推荐方案与归一化 `scenario_profile`、选型理由与被否决的备选、集成流程图、凭据与配置清单、接口清单与调用顺序、状态机与 Webhook 策略、（订阅）订阅设计、（争议）争议说明、交付物清单、测试计划、风险与待确认项、下一步。
+Produce `EVONET_INTEGRATION_PLAN.md` following `references/output/solution-template.md`, containing: business understanding, recommended mode and normalized `scenario_profile`, selection rationale and rejected alternatives, integration flow diagram, credentials and configuration checklist, API list and call order, state machine and Webhook strategy, (subscription) subscription design, (dispute) dispute notes, deliverables checklist, test plan, risks and items to confirm, next steps.
 
-输出摘要用 `references/output/terminal-summary-template.md`。
+Use `references/output/terminal-summary-template.md` for the output summary.
 
-**硬门禁：** 输出方案后**必须停下来等用户确认**。用户没有明确确认（如「确认方案」/「已更新方案，按最新文件继续」）之前，**不得生成代码**。
+**Hard gate:** after outputting the plan you **must stop and wait for user confirmation**. Until the user explicitly confirms (any clear approval in the user's own language, for example "confirm plan", "approved, go ahead", or "plan updated, continue with the latest file"), **you must not generate code**.
 
-**MCP 提前检查（可选）：** 在确认门禁处，如果已连接 `evonet-developer` MCP，顺带说明：
+**Early MCP check (optional):** at the confirmation gate, if the `evonet-developer` MCP is connected, also mention:
 
-> 检测到 Evonet MCP 已连接。确认方案后我会先用 `check_connection` 验证沙箱凭据；凭据请通过环境变量配置，不要贴进对话。
+> Evonet MCP is connected. After you confirm the plan, I will first verify the sandbox credentials with `check_connection`; please configure credentials through environment variables and do not paste them into the conversation.
 
-没有连接 MCP 也照常进行：Phase 3 会生成可运行的 curl / 测试代码，让用户自己验证。
+Proceed as usual without the MCP: Phase 3 generates runnable curl / test code so the user can verify on their own.
 
-## Phase 3：实现（仅在确认之后）
+## Phase 3: Implementation (only after confirmation)
 
-### 必须交付的清单
+### Required deliverables checklist
 
-| # | 交付物 | 说明 |
+| # | Deliverable | Description |
 |---|---|---|
-| 1 | **配置文件** | 含全部 Evonet 配置项：`EVONET_KEY_ID`、`EVONET_SIGN_KEY`、`EVONET_BASE_URL`、Webhook URL、Return URL（Drop-in 另有 `EVONET_SDK_ENV`）；附 `.env.example`，写明每项怎么获取 |
-| 2 | **核心集成代码** | 建单/支付、Webhook 处理、查询兜底、请款/退款/取消（按方案与需求） |
-| 3 | **Evonet 客户端工具** | 认证头、`DateTime`、`Idempotency-Key`、超时、`result.code` 判定（见 `shared/code-templates.md`）。Evonet 无请求签名，不需要签名工具 |
-| 4 | **连通性与关键路径测试** | 每个出站接口至少一个可运行测试，凭据来自配置文件（不硬编码） |
-| 5 | **运行说明** | 怎么配置、怎么跑测试、怎么启动 |
-| 6 | **`SETUP_GUIDE.md`** | 按 `references/output/setup-guide-template.md` 生成 |
+| 1 | **Configuration file** | Contains all Evonet configuration items: `EVONET_KEY_ID`, `EVONET_SIGN_KEY`, `EVONET_BASE_URL`, Webhook URL, Return URL (Drop-in additionally has `EVONET_SDK_ENV`); include `.env.example` stating how to obtain each item |
+| 2 | **Core integration code** | Order creation/payment, Webhook handling, query fallback, capture/refund/cancel (per the plan and requirements) |
+| 3 | **Evonet client utility** | Authentication headers, `DateTime`, `Idempotency-Key`, timeout, `result.code` evaluation (see `shared/code-templates.md`). Evonet has no request signing, so no signing utility is needed |
+| 4 | **Connectivity and critical-path tests** | At least one runnable test per outbound API, with credentials taken from the configuration file (not hardcoded) |
+| 5 | **Run instructions** | How to configure, how to run the tests, how to start |
+| 6 | **`SETUP_GUIDE.md`** | Generated following `references/output/setup-guide-template.md` |
 
-**硬规则：** 1–4 缺任何一项都没有完成。回去补齐再给用户。
+**Hard rule:** if any of 1–4 is missing, the work is not complete. Go back and fill it in before giving it to the user.
 
-### 配置文件格式（按技术栈）
+### Configuration file format (by tech stack)
 
-| 技术栈 | 配置文件 |
+| Tech stack | Configuration file |
 |---|---|
 | Spring Boot | `application.yml` / `application.properties` |
 | Node.js | `.env` + `config.js/ts` |
 | Python | `.env` + `config.py` / `settings.py` |
-| Go | `config.yaml` 或 `.env` |
+| Go | `config.yaml` or `.env` |
 | PHP (Laravel) | `.env` |
 
-**硬规则：** 不要跳过配置文件，不要假设开发者会手动创建。每项加注释说明从哪里获取（沙箱：客户经理 / Test Merchant Services Portal；生产：商户门户导出）。**密钥一律留占位符，不写入真实值。**
+**Hard rule:** do not skip the configuration file and do not assume the developer will create it manually. Add a comment to each item explaining where to obtain it (sandbox: account manager / Test Merchant Services Portal; production: exported from the merchant portal). **Always leave placeholders for secrets; never write real values.**
 
-### 规则
+### Rules
 
-#### 必须：先探索现有项目再写代码
+#### Must: explore the existing project before writing code
 
-写任何代码文件之前：
+Before writing any code file:
 
-1. **找现有入口**（`@SpringBootApplication` / `main` / `app.js`…），不要重复创建。
-2. **找现有配置文件**。已有就**追加** Evonet 配置，不要新建一个冲突的文件。
-3. **找现有包/模块结构与命名**，新文件放进匹配的层级。
-4. **读依赖文件**（`pom.xml` / `package.json` / `go.mod` …），不要重复添加已有或继承的依赖。
+1. **Find the existing entry point** (`@SpringBootApplication` / `main` / `app.js`…); do not create a duplicate.
+2. **Find the existing configuration file.** If one exists, **append** the Evonet configuration to it; do not create a conflicting file.
+3. **Find the existing package/module structure and naming**, and put new files at the matching level.
+4. **Read the dependency files** (`pom.xml` / `package.json` / `go.mod` …); do not add dependencies that already exist or are inherited.
 
-#### 必须：按分支读共享参考
+#### Must: read the shared references per branch
 
-| 条件 | 必读 |
+| Condition | Required reading |
 |---|---|
-| 任何分支 | `shared/implementation-rules.md`、`shared/authentication.md`、`shared/webhooks.md`、`shared/refund-capture-cancel.md` |
-| `drop_in` | `shared/drop-in-frontend.md`（没读就不要写前端代码） |
+| Any branch | `shared/implementation-rules.md`, `shared/authentication.md`, `shared/webhooks.md`, `shared/refund-capture-cancel.md` |
+| `drop_in` | `shared/drop-in-frontend.md` (do not write frontend code without reading it) |
 | Apple Pay / Google Pay | `variants/wallet-pay.md` |
-| 订阅 / 绑卡 / 一键支付 | `variants/subscription-card.md` |
-| 钱包订阅 | `variants/subscription-wallet.md` |
-| 本地钱包 / 要用 Alias | `shared/payment-methods.md` |
-| 联调与验收 | `shared/test-cards.md` |
-| 用户确认需要争议能力 | `shared/dispute.md` |
-| 报错或排查 | `shared/troubleshooting.md`、`shared/result-codes.md` |
+| Subscription / saved card / one-click payment | `variants/subscription-card.md` |
+| Wallet subscription | `variants/subscription-wallet.md` |
+| Local wallets / need to use an Alias | `shared/payment-methods.md` |
+| Integration testing and acceptance | `shared/test-cards.md` |
+| User confirmed that dispute capability is needed | `shared/dispute.md` |
+| Errors or troubleshooting | `shared/troubleshooting.md`, `shared/result-codes.md` |
 
-#### 必须：写代码前取官方文档
+#### Must: fetch the official docs before writing code
 
-按所选分支文件里的 **“Fetch docs before writing code”** 执行：
+Follow the **"Fetch docs before writing code"** section in the chosen branch file:
 
-1. **Step 1**：取分支列出的集成文档。
-2. **Step 2**：取分支列出的 API 文档。
+1. **Step 1**: fetch the integration docs listed by the branch.
+2. **Step 2**: fetch the API docs listed by the branch.
 
-站点每个页面加 `.md` 即为 Markdown 原文，索引在 `https://developer.evonetonline.com/llms.txt`。这条规则适用于所有场景，分支文件是 URL 的唯一权威来源。**取完后在思考里确认你读过每个需要的 API 文档再动手。取失败就重试一次，仍失败就告知用户，不要猜 API 契约。**
+Adding `.md` to any page of the site gives its Markdown source; the index is at `https://developer.evonetonline.com/llms.txt`. This rule applies to all scenarios, and the branch file is the sole authoritative source of URLs. **After fetching, confirm in your reasoning that you have read every API doc you need before starting. If a fetch fails, retry once; if it still fails, tell the user and do not guess the API contract.**
 
-> 官方 OpenAPI 与官方示例偶有出入（如 `POST /payment` 最小示例未带 `transInitiator` / `userInfo`，OpenAPI 标为必填）。遇到时以返回的校验码（`V0001` 等）为准补齐，并写进 `SETUP_GUIDE.md` 的「已知差异」。
+> The official OpenAPI and the official examples occasionally differ (for example the minimal `POST /payment` example omits `transInitiator` / `userInfo`, which OpenAPI marks as required). When this happens, follow the returned validation code (`V0001` etc.) to fill in the missing fields, and record it under "Known discrepancies" in `SETUP_GUIDE.md`.
 
-#### 必须：读实现规则
+#### Must: read the implementation rules
 
-进入 Phase 3 写任何代码之前，**必须读完 `references/shared/implementation-rules.md`**。它包含：关键实现陷阱（13 条）、状态映射、最小实现清单、请求前校验、连通性与关键路径测试要求、用 MCP 在沙箱验证的方法、禁止事项。没读就写出来的代码视为未完成。
+Before entering Phase 3 and writing any code, you **must finish reading `references/shared/implementation-rules.md`**. It contains: key implementation pitfalls (13 items), status mapping, minimum implementation checklist, pre-request validation, connectivity and critical-path test requirements, how to verify in the sandbox with the MCP, and prohibitions. Code written without reading it is considered incomplete.
 
-### 生成 SETUP_GUIDE.md
+### Generate SETUP_GUIDE.md
 
-代码生成后按 `references/output/setup-guide-template.md` 产出，只保留与所选方案相关的章节。
+After code generation, produce it following `references/output/setup-guide-template.md`, keeping only the sections relevant to the chosen mode.
 
-### 交付前自查
+### Self-check before delivery
 
-交付前逐项核对（任何一项没勾选，**先补齐再回复用户**）：
+Check each item before delivery (if any item is unchecked, **fix it first and then reply to the user**):
 
-- [ ] 配置文件含全部 Evonet 配置项，且无真实密钥
-- [ ] 核心集成代码：建单/支付、Webhook、查询兜底、退款
-- [ ] Evonet 客户端工具：认证头、`DateTime`、`Idempotency-Key`、超时、`S0000` 判定
-- [ ] 连通性与关键路径测试 + Webhook 处理器测试，读配置、不硬编码
-- [ ] 运行说明与 `SETUP_GUIDE.md`
-- [ ] Webhook：纯文本 `SUCCESS`、幂等、来源 IP 白名单提示、查询复核
-- [ ] 以服务端为准确认支付（不依赖前端回调 / returnUrl）
-- [ ] Direct API：`authorized` 的 Capture 路径，或 `captureAfterHours:"0"`；Drop-in / LinkPay：已把「3DS 与请款方式由商户配置决定」列为待确认，并在 `SETUP_GUIDE.md` 写明联调时如何确认
-- [ ] 退款使用交易号；已提示不能退款的支付方式
-- [ ] 订阅：Token 绑定、`userInfo.reference` 取自会话、取消订阅停用 Token
-- [ ] Drop-in：`environment` 可配置、生产锁版本并自托管兜底、四个事件处理
-- [ ] 日志无 SignKey / 完整卡号 / 完整 Token
-- [ ] 出站调用写入脱敏的 `evonet_debug.log`（格式见 `shared/implementation-rules.md`「调试日志」）
-- [ ] 交付说明含「合规提示」与「所依据的文档/校验假设」两小段
-- [ ] 已验证 / 未验证 / 待确认三栏分开交代
+- [ ] The configuration file contains all Evonet configuration items and no real secrets
+- [ ] Core integration code: order creation/payment, Webhook, query fallback, refund
+- [ ] Evonet client utility: authentication headers, `DateTime`, `Idempotency-Key`, timeout, `S0000` evaluation
+- [ ] Connectivity and critical-path tests + Webhook handler tests, reading configuration, nothing hardcoded
+- [ ] Run instructions and `SETUP_GUIDE.md`
+- [ ] Webhook: plain-text `SUCCESS`, idempotent, source IP allowlist reminder, query re-check
+- [ ] Payment is confirmed server-side (not relying on frontend callback / returnUrl)
+- [ ] Direct API: Capture path for `authorized`, or `captureAfterHours:"0"`; Drop-in / LinkPay: "3DS and capture are determined by merchant configuration" listed under items to confirm, and `SETUP_GUIDE.md` explains how to confirm it during integration testing
+- [ ] Refund uses the transaction ID; payment methods that cannot be refunded are flagged
+- [ ] Subscription: Token binding, `userInfo.reference` taken from the session, Token disabled when the subscription is cancelled
+- [ ] Drop-in: `environment` is configurable, version pinned in production with a self-hosted fallback, four events handled
+- [ ] Logs contain no SignKey / full card number / full Token
+- [ ] Outbound calls are written to a redacted `evonet_debug.log` (format in "Debug log (mandatory)" in `shared/implementation-rules.md`)
+- [ ] The handoff notes include the two short sections "Compliance notes" and "Documents relied on / validation assumptions"
+- [ ] Verified / Not verified / To confirm are reported in three separate sections
 
-### 交付说明（Handoff）
+### Handoff notes (Handoff)
 
-用简短的话说明：选了什么方案及理由、改了/生成了哪些文件、哪些**已验证**（具体到命令/用例）、哪些**未验证或需确认**（生产配置、币种开通、Webhook 公网地址、Go-live Checklist）。格式见 `references/output/terminal-summary-template.md`。
+Explain briefly: which mode was chosen and why, which files were changed/generated, what was **verified** (specific to commands/test cases), and what is **not verified or needs confirmation** (production configuration, currency enablement, public Webhook address, Go-live Checklist). Format: see `references/output/terminal-summary-template.md`.
 
-## Phase 4：代码评审（无方案门禁）
+## Phase 4: Code review (no plan gate)
 
-评审现有代码时检查：
+When reviewing existing code, check:
 
-- 认证头与凭据存放（`Authorization` / `KeyID` / `SignType`；SignKey 是否出现在前端或日志）
-- Webhook：纯文本 `SUCCESS`、幂等、来源校验、是否仅信通知内容
-- 状态来源：是否依据 `payment.status` / 订单三要素，而不是 `S0000` 或前端回调
-- 查询兜底、超时重试（同一 `Idempotency-Key`）、`merchantTransID` / `merchantOrderID` 唯一性与 ≤32
-- 退款是否用交易号、是否限制累计金额
-- `authorized` 的 Capture 路径
-- 订阅：Token 存储、用户标识来源、取消订阅
-- 3DS：`returnURL`、`action.type` 分支
-- 生产/沙箱隔离
+- Authentication headers and credential storage (`Authorization` / `KeyID` / `SignType`; whether SignKey appears in the frontend or logs)
+- Webhook: plain-text `SUCCESS`, idempotency, source validation, and whether the code trusts the notification content alone without a query re-check
+- Status source: whether it relies on `payment.status` (single transaction) or the three order-success conditions (`S0000` + `Paid` + `captured`), rather than `S0000` alone or a frontend callback
+- Query fallback, timeout retry (same `Idempotency-Key`), uniqueness and ≤32 length of `merchantTransID` / `merchantOrderID`
+- Whether refund uses the transaction ID and whether the cumulative amount is limited
+- Capture path for `authorized`
+- Subscription: Token storage, source of the user identifier, subscription cancellation
+- 3DS: `returnURL`, `action.type` branches
+- Production/sandbox isolation
 
-只对被标记为 “verify-in-openapi” 的行，且本地参考没有答案时，才去取官方 API Markdown。
+Fetch the official API Markdown only for rows marked "verify-in-openapi" where the local references have no answer.
 
-## 排障模式
+## Troubleshooting mode
 
-用户在排查问题（报错、状态不对、通知没收到、疑似重复扣款）时：**不先改代码**。按五步走：
+When the user is investigating a problem (errors, wrong status, notifications not received, suspected duplicate charge): **do not change code first**. Follow five steps:
 
-1. **取证据**：要完整响应（`result.code` / `message` / `category`、`payment.status`、`failureCode`）与项目里的 `evonet_debug.log`（已脱敏）。有 MCP 时先调 `diagnose_payment`。没拿到真实响应前不要猜原因。
-2. **排查**：读 `shared/troubleshooting.md` 与 `shared/result-codes.md`，按症状定位；必要时用 `evonet-docs` Skill 或 MCP 的 `docs_search` / `docs_read` 取官方原文。
-3. **确认原因**：把结论和证据一一对应；证据不足就说「待确认」并给出需要补充的信息。
-4. **修复并验证**：改动最小化；在沙箱复测，说明验证了什么、没验证什么。
-5. **总结**：根因、修复点、预防措施（如补测试、补日志）。
+1. **Gather evidence**: ask for the full response (`result.code` / `message` / `category`, `payment.status`, `failureCode`) and the project's `evonet_debug.log` (already redacted). When the MCP is available, call `diagnose_payment` first. Do not guess the cause before you have the real response.
+2. **Investigate**: read `shared/troubleshooting.md` and `shared/result-codes.md` and locate the issue by symptom; when necessary, use the `evonet-docs` Skill or the MCP's `docs_search` / `docs_read` to fetch the official original text.
+3. **Confirm the cause**: map each conclusion to its evidence; if the evidence is insufficient, say "to confirm" and state what additional information is needed.
+4. **Fix and verify**: keep the change minimal; retest in the sandbox, and state what was verified and what was not.
+5. **Summarize**: root cause, fix, prevention measures (such as adding tests or logs).
 
 ## Ground rules
 
-- 方案优先，不是代码优先
-- 尽量少问问题；只问会改变实现的
-- 方案生成后**必须**等确认才写代码
-- 优先使用官方 API 字段名（`merchantTransInfo.merchantTransID`、`paymentMethod.type`）
-- 画像与约束冲突时，停下来解释，而不是默默改写
-- 官方文档没覆盖的，明说「官方文档未覆盖」，列为待确认，不编造
-- 没真实跑过的，不声称已验证
+- Plan first, not code first
+- Ask as few questions as possible; ask only what changes the implementation
+- After the plan is generated you **must** wait for confirmation before writing code
+- Prefer the official API field names (`merchantTransInfo.merchantTransID`, `paymentMethod.type`)
+- When the profile conflicts with a constraint, stop and explain instead of silently rewriting
+- For anything the official docs do not cover, say so explicitly ("not covered by the official docs"), list it under items to confirm, and do not make things up
+- Never claim verified for anything that was not actually run
 
 ## References
 
-| 路径 | 用途 |
+| Path | Purpose |
 |---|---|
-| `references/router.md` | 方案对比、推荐逻辑、校验规则、路由 |
-| `references/variants/*.md` | 各分支的取文档清单、流程、字段、Guardrails |
-| `references/shared/implementation-rules.md` | Phase 3 实现规则：陷阱、状态、最小实现、测试、MCP 验证 |
-| `references/shared/authentication.md` | 环境、请求头、幂等、凭据安全 |
-| `references/shared/webhooks.md` | eventCode、状态处理、重试、来源校验 |
-| `references/shared/refund-capture-cancel.md` | 请款/退款/取消规则与各支付方式退款能力 |
-| `references/shared/drop-in-frontend.md` | Drop-in SDK 前端指南 |
-| `references/shared/payment-methods.md` | Alias、币种、限额、action 流程 |
-| `references/shared/result-codes.md` | 221 条官方结果码 |
-| `references/shared/test-cards.md` | 测试卡、特殊金额、验收清单 |
-| `references/shared/dispute.md` | 争议/拒付（门户流程，无公开 API） |
-| `references/shared/troubleshooting.md` | 按症状排障 |
-| `references/shared/code-templates.md` | 代码结构、curl、评审清单 |
-| `references/output/` | 方案文档、Setup Guide、终端摘要模板 |
-| `shared-models/scenario-profile.yaml` | 画像 schema |
+| `references/router.md` | Mode comparison, recommendation logic, validation rules, routing |
+| `references/variants/*.md` | Each branch's docs-to-fetch list, flow, fields, Guardrails |
+| `references/shared/implementation-rules.md` | Phase 3 implementation rules: pitfalls, status, minimum implementation, tests, MCP verification |
+| `references/shared/authentication.md` | Environments, request headers, idempotency, credential security |
+| `references/shared/webhooks.md` | eventCode, status handling, retries, source validation |
+| `references/shared/refund-capture-cancel.md` | Capture/refund/cancel rules and refund capability of each payment method |
+| `references/shared/drop-in-frontend.md` | Drop-in SDK frontend guide |
+| `references/shared/payment-methods.md` | Alias, currencies, limits, action flows |
+| `references/shared/result-codes.md` | 221 official result codes |
+| `references/shared/test-cards.md` | Test cards, special amounts, acceptance checklist |
+| `references/shared/dispute.md` | Disputes/chargebacks (portal process, no public API) |
+| `references/shared/troubleshooting.md` | Troubleshooting by symptom |
+| `references/shared/code-templates.md` | Code structure, curl, review checklist |
+| `references/output/` | Plan document, Setup Guide, terminal summary templates |
+| `shared-models/scenario-profile.yaml` | Profile schema |
 
-## 在线官方文档
+## Online official docs
 
-站点每个页面加 `.md` 即为 Markdown 原文：
+Adding `.md` to any page of the site gives its Markdown source:
 
 ```bash
 curl -sL "https://developer.evonetonline.com/docs/<slug>.md"
 curl -sL "https://developer.evonetonline.com/reference/<slug>.md"
 ```
 
-索引：`https://developer.evonetonline.com/llms.txt`。
+Index: `https://developer.evonetonline.com/llms.txt`.
 
-| 主题 | URL |
+| Topic | URL |
 |---|---|
-| 集成流程总览 | https://developer.evonetonline.com/docs/evonet-integration-flow.md |
-| 支付方式概览 | https://developer.evonetonline.com/docs/payment-methods-overview.md |
-| 结果码 | https://developer.evonetonline.com/docs/result-code.md |
-| 幂等 | https://developer.evonetonline.com/docs/api-idempotency.md |
-| 测试卡 | https://developer.evonetonline.com/docs/test-card-number.md |
-| 支付模拟工具（非卡） | https://developer.evonetonline.com/docs/payment-simulation-tool.md |
+| Integration flow overview | https://developer.evonetonline.com/docs/evonet-integration-flow.md |
+| Payment methods overview | https://developer.evonetonline.com/docs/payment-methods-overview.md |
+| Result codes | https://developer.evonetonline.com/docs/result-code.md |
+| Idempotency | https://developer.evonetonline.com/docs/api-idempotency.md |
+| Test cards | https://developer.evonetonline.com/docs/test-card-number.md |
+| Payment simulation tool (non-card) | https://developer.evonetonline.com/docs/payment-simulation-tool.md |
 | FAQ | https://developer.evonetonline.com/docs/common.md |
-| 上线与商户门户 | https://developer.evonetonline.com/docs/getting-started.md |
+| Go-live and merchant portal | https://developer.evonetonline.com/docs/getting-started.md |
 
-联系：客户经理邮箱 contact@evonetglobal.com；商户服务门户 https://hub.evonetonline.com。
+Contact: account manager email contact@evonetglobal.com; Merchant Services Portal https://hub.evonetonline.com.

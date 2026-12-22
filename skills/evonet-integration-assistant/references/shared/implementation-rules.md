@@ -1,127 +1,127 @@
-# 实现规则（Phase 3 必读）
+# Implementation rules (must read for Phase 3)
 
-> 从 SKILL.md 拆出，避免 Phase 1/2 时把实现细节全部载入上下文。**进入 Phase 3 写任何代码之前必须读完本文件。** 与 SKILL.md 的「必须交付的清单」「交付前自查」配合使用。
+> Split out of SKILL.md so that Phase 1/2 do not load all implementation details into context. **You must read this whole file before writing any code in Phase 3.** Use it together with the "Required deliverables checklist" and "Pre-delivery self-check" in SKILL.md.
 
-## 关键实现陷阱
+## Key implementation pitfalls
 
-1. **`result.code=S0000` 只表示调用成功**，不是支付成功；必须再看 `payment.status`（单笔）或三要素（订单）。HTTP 状态也不是业务状态。
-2. **不要仅凭前端回调发货**：Drop-in 的 `payment_completed`、LinkPay 的 `returnUrl?result=success` 都只是用户端信号，**服务端查询或 Webhook 才是依据**。
-3. **Webhook 必须幂等**：只发最终态；按 15/15/30/180/1800/1800/1800/1800/3600 秒重推；流程：校验来源 → 校验金额币种 → 去重 → 状态更新 → 应答。
-4. **应答格式精确**：纯文本 `SUCCESS`（不是 JSON）。业务异常时返回非 200 让其重推。
-5. **官方未提供 Webhook 签名**：叠加来源 IP 白名单 + 关键业务查询复核（`shared/webhooks.md`）。
-6. **`Idempotency-Key` ≤ 64 字符**；超时重试**复用同一个 key 与同一请求体**；`merchantTransID` / `merchantOrderID` ≤ 32 且唯一，两者是不同机制。
-7. **Direct API：`authorized` 必须有后续 Capture**（或下单 `captureAfterHours:"0"`），否则资金不结算。**Drop-in / LinkPay 的 `POST /interaction` 没有这两个参数**，请款方式由 Evonet 商户配置决定：写进待确认项，并在联调时确认订单最终是 `captured`；若停在 `authorized`，再用 Capture 接口收口并找客户经理调整配置。
-8. **退款用交易号 `merchantTransID`，不是订单号**；累计不得超过已请款金额；很多钱包不支持 API 退款（`shared/refund-capture-cancel.md`）。
-9. **按响应 `action.type` 分支**，不要按支付方式硬编码（国际卡 3DS 可能是 `redirectUser` 或 `threeDSRedirect`）。
-10. **字段长度按 UTF-8 字节计**。金额是字符串、主单位。
-11. **订阅**：`userInfo.reference` 取自服务端会话，不信任前端；Token 与用户绑定存库、不入日志；后续扣款走 `POST /payment` + token；取消订阅立即停用 Token（`variants/subscription-card.md`）。
-12. **`returnURL` / `returnUrl` 不要直接信任前端传入**：服务端按白名单校验后再转发。
-13. **前端永远不直接调用 Evonet**，也不接触 SignKey。
+1. **`result.code=S0000` only means the call succeeded**, not that the payment succeeded; you must also check `payment.status` (single transaction) or the three conditions (order). The HTTP status is not the business status either.
+2. **Do not ship goods based on frontend callbacks alone**: Drop-in `payment_completed` and LinkPay `returnUrl?result=success` are only client-side signals; **a server-side query or Webhook is the source of truth**.
+3. **Webhook handling must be idempotent**: only final states are sent; retries follow 15/15/30/180/1800/1800/1800/1800/3600 seconds; flow: verify source -> verify amount and currency -> deduplicate -> update status -> respond.
+4. **The response format is exact**: plain text `SUCCESS` (not JSON). On a business exception, return non-200 so that it is re-pushed.
+5. **The official docs do not provide a Webhook signature**: combine a source IP allowlist with a verification query for key business events (`shared/webhooks.md`).
+6. **`Idempotency-Key` is ≤ 64 characters**; on timeout, retry **with the same key and the same request body**; `merchantTransID` / `merchantOrderID` are ≤ 32 and unique, and the two are different mechanisms.
+7. **Direct API: an `authorized` payment must have a subsequent Capture** (or set `captureAfterHours:"0"` when creating the payment), otherwise the funds are not settled. **`POST /interaction` for Drop-in / LinkPay has neither of these parameters**; the capture method is determined by the Evonet merchant configuration: put it in the to-confirm items, and confirm during integration testing that the order ends up `captured`; if it stays at `authorized`, close it with the Capture API and ask the account manager to adjust the configuration.
+8. **Refunds use the transaction ID `merchantTransID`, not the order ID**; the cumulative amount must not exceed the captured amount; many wallets do not support API refunds (`shared/refund-capture-cancel.md`).
+9. **Branch on the response `action.type`**, do not hard-code by payment method (international card 3DS may be `redirectUser` or `threeDSRedirect`).
+10. **Field lengths are counted in UTF-8 bytes**. Amounts are strings, in the major unit.
+11. **Subscription**: `userInfo.reference` comes from the server-side session and the frontend is not trusted; the Token is bound to the user and stored in the database, not written to logs; subsequent charges use `POST /payment` + token; cancelling a subscription disables the Token immediately (`variants/subscription-card.md`).
+12. **Do not trust `returnURL` / `returnUrl` passed in directly by the frontend**: validate it on the server against an allowlist before forwarding.
+13. **The frontend never calls Evonet directly**, and never touches the SignKey.
 
-## 状态映射
+## Status mapping
 
-**单笔交易 `payment.status`：**
+**Single transaction `payment.status`:**
 
-| 状态 | 含义 |
+| Status | Meaning |
 |---|---|
-| `verify_pending` | 卡 3DS 认证处理中 |
-| `verified` | 仅认证交易：认证完成 |
-| `auth_pending` | 钱包等待用户支付 / 卡授权处理中 |
-| `authorized` | 卡授权成功，待请款（可 Cancel） |
-| `captured` | **支付成功** |
-| `declined` | 失败；看 `failureCode` / `failureReason` |
-| `verify_declined` / `identify_declined` | 3DS / 身份验证失败（`preferred` 场景可能继续授权） |
-| `cancel_pending` / `cancelled` | 取消处理中 / 已取消 |
-| `capture_pending` | 请款处理中（官方 OpenAPI 枚举是 `capture_pending`；部分文字说明写成 `captured_pending`，以枚举为准） |
-| `refund_pending` / `refunded_full` / `refunded_partial` | 退款处理中 / 全额 / 部分 |
+| `verify_pending` | Card 3DS authentication in progress |
+| `verified` | Authentication-only transaction: authentication completed |
+| `auth_pending` | Wallet waiting for the user to pay / card authorization in progress |
+| `authorized` | Card authorization succeeded, awaiting capture (can be Cancelled) |
+| `captured` | **Payment succeeded** |
+| `declined` | Failed; see `failureCode` / `failureReason` |
+| `verify_declined` / `identify_declined` | 3DS / identity verification failed (authorization may continue in the `preferred` scenario) |
+| `cancel_pending` / `cancelled` | Cancel in progress / cancelled |
+| `capture_pending` | Capture in progress (the official OpenAPI enum is `capture_pending`; some text descriptions write `captured_pending`; the enum prevails) |
+| `refund_pending` / `refunded_full` / `refunded_partial` | Refund in progress / full / partial |
 
-**订单（Drop-in / LinkPay）成功三要素：** `result.code=="S0000"` 且 `merchantOrderInfo.status=="Paid"` 且 `transactionInfo.status=="captured"`。订阅生成 Token 时订单状态为 `Tokenized`。
+**Order (Drop-in / LinkPay) success requires three conditions:** `result.code=="S0000"` and `merchantOrderInfo.status=="Paid"` and `transactionInfo.status=="captured"`. When a subscription generates a Token, the order status is `Tokenized`.
 
-## 最小实现（后端）
+## Minimal implementation (backend)
 
-**规则：前端不直接调用 Evonet，每次调用都经过持有 SignKey 的商户接口。**
+**Rule: the frontend does not call Evonet directly; every call goes through a merchant endpoint that holds the SignKey.**
 
-- 建单：`POST /interaction`（Drop-in / LinkPay）或 `POST /payment`（Direct API）
-- Webhook 接收接口（`webhook` 地址）
-- 查询兜底：`GET /interaction/{id}` 或 `GET /payment/{id}`
-- 退款（含部分）；有授权后请款流程的再加 Capture / Cancel
-- Drop-in 另加前端 JS；LinkPay 另加 returnUrl 落地页（服务端确认后再展示结果）
-- 订阅另加：Token 存储、后续扣款任务、取消订阅
-- 钱包订阅另加：`POST /paymentMethod` 与授权跳转
-- 争议（若用户确认）：证据保存清单与内部流程；**不要**编造争议 API
+- Create order: `POST /interaction` (Drop-in / LinkPay) or `POST /payment` (Direct API)
+- Webhook receiving endpoint (the `webhook` URL)
+- Query fallback: `GET /interaction/{id}` or `GET /payment/{id}`
+- Refund (including partial); if there is a capture-after-authorization flow, also add Capture / Cancel
+- Drop-in additionally needs frontend JS; LinkPay additionally needs a returnUrl landing page (show the result only after server-side confirmation)
+- Subscription additionally needs: Token storage, a follow-up charge job, subscription cancellation
+- Wallet subscription additionally needs: `POST /paymentMethod` and the authorization redirect
+- Dispute (if the user confirms): an evidence preservation checklist and internal process; **do not** invent a dispute API
 
-## 请求前校验（强制）
+## Pre-request validation (mandatory)
 
-每个出站 Evonet 调用前都要有校验层：必填字段非空（抛出清晰错误，而不是空指针）、类型与约束（长度、枚举、金额格式、日期格式）、快速失败。
+Every outbound Evonet call needs a validation layer first: required fields are non-empty (throw a clear error instead of a null pointer), types and constraints (length, enum, amount format, date format), fail fast.
 
-## 连通性与关键路径测试（强制，不可跳过）
+## Connectivity and critical-path tests (mandatory, cannot be skipped)
 
-每个出站接口至少一个可运行测试，结构为：
+Each outbound endpoint needs at least one runnable test, structured as:
 
-1. 读配置（与生产代码同一机制）
-2. 构造最小合法请求
-3. 发送到沙箱
-4. 断言：HTTP 返回且 `result.code` 存在（沙箱可能拒绝测试数据，但收到响应即证明连通）
-5. 打印通过/失败与 `result.code` / `result.message`
+1. Read the configuration (through the same mechanism as production code)
+2. Build the minimal valid request
+3. Send it to the sandbox
+4. Assert: an HTTP response is returned and `result.code` exists (the sandbox may reject test data, but receiving a response proves connectivity)
+5. Print pass/fail and `result.code` / `result.message`
 
-各方案必测接口：
+Endpoints that must be tested for each solution:
 
-| 方案 | 必测 |
+| Solution | Must test |
 |---|---|
-| Drop-in / LinkPay | `POST /interaction`、`GET /interaction/{id}`、`POST /payment/{id}/refund` |
-| Direct API | `POST /payment`、`GET /payment/{id}`、`POST /payment/{id}/refund`，授权/请款流程再加 capture / cancel |
-| 订阅（卡） | 上面 + Token 扣款 `POST /payment`（type=token） |
-| 钱包订阅 | `POST /paymentMethod`、`GET /paymentMethod` |
+| Drop-in / LinkPay | `POST /interaction`, `GET /interaction/{id}`, `POST /payment/{id}/refund` |
+| Direct API | `POST /payment`, `GET /payment/{id}`, `POST /payment/{id}/refund`; for an authorization/capture flow, also capture / cancel |
+| Subscription (card) | The above + Token charge `POST /payment` (type=token) |
+| Wallet subscription | `POST /paymentMethod`, `GET /paymentMethod` |
 
-另外必须有 **Webhook 处理器测试**：纯文本 `SUCCESS`、重复通知幂等、非法 JSON 返回非 200。
+In addition, there must be a **Webhook handler test**: plain text `SUCCESS`, idempotency on duplicate notifications, non-200 on invalid JSON.
 
-每个测试文件顶部写明怎么运行、通过标准、常见失败提示。**测试必须读配置，不硬编码占位凭据，改好配置即可直接运行。**
+At the top of each test file, state how to run it, the pass criteria, and common failure hints. **Tests must read the configuration and must not hard-code placeholder credentials; once the configuration is fixed they can run directly.**
 
-## 用 MCP 在沙箱验证（如已连接）
+## Verify in the sandbox with MCP (if connected)
 
-优先用工具验证，不要让用户手拼 curl：
+Prefer verifying with tools; do not make the user assemble curl by hand:
 
-| 目的 | 工具 |
+| Purpose | Tool |
 |---|---|
-| 确认凭据与连通 | `get_config` → `check_connection`（`C0005` 表示鉴权通过） |
-| Drop-in / LinkPay | `create_interaction` → `get_interaction`（`paid` 为 true 才算成功） |
-| Direct API | `create_payment` → 按 `nextStep` 处理 3DS/跳转 → `get_payment` |
-| 请款/退款/取消 | `capture_payment` / `refund_payment` / `cancel_payment` |
-| 钱包订阅 | `create_payment_method` → 用户授权 → `get_payment_method` → `create_payment`（type=token） |
-| 查资料 | `list_test_cards`、`list_payment_methods`、`explain_result_code`、`get_status_guide`、`describe_api` |
+| Confirm credentials and connectivity | `get_config` -> `check_connection` (`C0005` means authentication passed) |
+| Drop-in / LinkPay | `create_interaction` -> `get_interaction` (success only when `paid` is true) |
+| Direct API | `create_payment` -> handle 3DS/redirect per `nextStep` -> `get_payment` |
+| Capture/refund/cancel | `capture_payment` / `refund_payment` / `cancel_payment` |
+| Wallet subscription | `create_payment_method` -> user authorization -> `get_payment_method` -> `create_payment` (type=token) |
+| Look up reference material | `list_test_cards`, `list_payment_methods`, `explain_result_code`, `get_status_guide`, `describe_api` |
 
-- 需要 3DS / 跳转 / 二维码时，把 `action` 里的 URL 或二维码交给用户在浏览器完成，再用查询确认最终状态。
-- 失败时用 `explain_result_code` 给官方建议，不要凭经验猜。
-- MCP 默认拒绝在生产环境写；除非用户明确要求并已设置 `EVONET_ALLOW_PROD_WRITES=true`，不要尝试绕过。
-- MCP 不可用或没有沙箱账号时，退回生成 curl / 代码 + 手工验证步骤，并提示联系客户经理（contact@evonetglobal.com）获取测试账号。**没有真实跑过的，不要声称已验证。**
+- When 3DS / a redirect / a QR code is needed, hand the URL or QR code in `action` to the user to complete in a browser, then confirm the final status with a query.
+- On failure, use `explain_result_code` to give the official recommendation; do not guess from experience.
+- MCP refuses writes to production by default; unless the user explicitly asks and has set `EVONET_ALLOW_PROD_WRITES=true`, do not try to bypass this.
+- When MCP is unavailable or there is no sandbox account, fall back to generating curl / code + manual verification steps, and tell the user to contact the account manager (contact@evonetglobal.com) for a test account. **Do not claim verification for anything that was not actually run.**
 
-## 调试日志（强制）
+## Debug log (mandatory)
 
-生成的代码里，每次出站 Evonet 调用与每次 Webhook 接收都写入项目根目录的 `evonet_debug.log`（已加入 `.gitignore`），一行一条：
+In the generated code, every outbound Evonet call and every received Webhook is written to `evonet_debug.log` in the project root (added to `.gitignore`), one line per entry:
 
 ```
-[Evonet][{ISO时间}][{METHOD} {endpoint}] req={脱敏请求体} status={HTTP状态} res={脱敏响应体}
-[Evonet][{ISO时间}][WEBHOOK] body={脱敏通知体}
+[Evonet][{ISO_time}][{METHOD} {endpoint}] req={redacted_request_body} status={HTTP_status} res={redacted_response_body}
+[Evonet][{ISO_time}][WEBHOOK] body={redacted_notification_body}
 ```
 
-- 脱敏：卡号只留后四位，CVV / SignKey / `Authorization` 头 / 完整 Token 不写入。
-- 日志文件用于排障时提供证据；生产环境按需关闭或轮转，并保证文件不被 Web 访问。
+- Redaction: for card numbers keep only the last four digits; CVV / SignKey / the `Authorization` header / the full Token are not written.
+- The log file provides evidence for troubleshooting; in production, disable or rotate it as needed, and make sure the file is not accessible over the web.
 
-## 交付说明必带的两小段
+## Two short sections required in the delivery notes
 
-- **合规提示**：简述与所选方案相关的合规点（如 Direct API 处理卡数据需 PCI DSS 资质；Drop-in / LinkPay 卡数据不经过商户服务器），依据官方 FAQ，不自行扩展法律结论。
-- **所依据的文档与校验假设**：列出本次实际读取的官方文档页（URL）和没有官方依据、按假设处理的点（如请款方式由商户配置决定）。
+- **Compliance notes**: briefly state the compliance points relevant to the chosen solution (e.g. Direct API handling card data requires PCI DSS qualification; with Drop-in / LinkPay, card data does not pass through the merchant server), based on the official FAQ, without extending to your own legal conclusions.
+- **Documents relied on and validation assumptions**: list the official documentation pages (URLs) actually read this time and the points that have no official basis and are handled by assumption (e.g. the capture method is determined by merchant configuration).
 
-## 下一步指引（交付说明末尾）
+## Next-step guidance (end of the delivery notes)
 
-按顺序告诉用户：① 向客户经理（contact@evonetglobal.com）获取沙箱 KeyID/SignKey 并写入环境变量；② 跑连通性测试；③ 沙箱走一遍支付、Webhook、退款；④ 对照 Go-live Checklist 自查；⑤ 切生产（单独的密钥与 Base URL）。
+Tell the user, in order: ① get the sandbox KeyID/SignKey from the account manager (contact@evonetglobal.com) and put them in environment variables; ② run the connectivity tests; ③ walk through payment, Webhook, and refund in the sandbox; ④ self-check against the Go-live Checklist; ⑤ switch to production (separate keys and Base URL).
 
-## 禁止
+## Prohibited
 
-- 不要在官方文档没有依据时声称某字段必填
-- 不要仅凭前端回调或 `returnUrl` 标记支付成功
-- 不要凭记忆编造 CDN 地址、SDK 参数、字段名、Alias
-- 不要在测试里写占位凭据（`YOUR_KEY` 之类）
-- 不要在代码、文档、测试里写任何看起来像真实密钥的字符串，一律用 `<KEY_ID>` / `<SIGN_KEY>` 占位
-- 不要转录官方文档里的测试账号/密码
-- 不要对生产环境发起真实交易
+- Do not claim a field is required when the official docs give no basis
+- Do not mark a payment successful based only on a frontend callback or `returnUrl`
+- Do not invent CDN addresses, SDK parameters, field names, or Aliases from memory
+- Do not write placeholder credentials (such as `YOUR_KEY`) in tests
+- Do not write any string that looks like a real key in code, docs, or tests; always use the `<KEY_ID>` / `<SIGN_KEY>` placeholders
+- Do not transcribe test accounts/passwords from the official docs
+- Do not initiate real transactions against production

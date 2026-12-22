@@ -1,7 +1,7 @@
 {
   "name": "evonet-developer-mcp-server",
   "version": "1.2.0",
-  "description": "Evonet Developer MCP Server - call the Evonet sandbox payment API from your AI coding assistant | 在 AI 编码助手里调用 Evonet 沙箱支付 API",
+  "description": "Evonet Developer MCP Server - call the Evonet sandbox payment API from your AI coding assistant",
   "main": "dist/index.js",
   "bin": {
     "evonet-developer-mcp": "dist/index.js"

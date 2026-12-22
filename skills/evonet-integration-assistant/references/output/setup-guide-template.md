@@ -1,71 +1,73 @@
-# SETUP_GUIDE.md 模板
+# SETUP_GUIDE.md template
 
-代码生成后产出 `SETUP_GUIDE.md`。**只保留与所选方案相关的章节**，删除 HTML 注释，所有 `{…}` 用实际值填写。
+_Write the generated document in the user's language (English or Chinese)._
+
+After code generation, produce `SETUP_GUIDE.md`. **Keep only the sections relevant to the selected plan**, delete HTML comments, and fill in every `{…}` with actual values.
 
 ````markdown
-# Evonet 接入指南：{项目名}
+# Evonet integration guide: {project name}
 
-适用方案：{Drop-in / LinkPay / Direct API / 钱包订阅} · 环境：沙箱 UAT
+Applicable plan: {Drop-in / LinkPay / Direct API / wallet subscription} · Environment: sandbox UAT
 
-## 1. 前置准备
+## 1. Prerequisites
 
-1. 向 Evonet 客户经理（contact@evonetglobal.com）获取沙箱 **KeyID** 与 **SignKey**，以及 Test Merchant Services Portal 账号。
-2. 确认已开通：币种 {…}、支付方式 {…}（未开通会返回 `B0006` / `B0007` / `B0046`）。
-3. 准备 Webhook 的**公网 HTTPS** 地址（本地开发用隧道）。
+1. Get the sandbox **KeyID** and **SignKey**, and a Test Merchant Services Portal account, from your Evonet account manager (contact@evonetglobal.com).
+2. Confirm that the following are enabled: currencies {…}, payment methods {…} (if not enabled, `B0006` / `B0007` / `B0046` is returned).
+3. Prepare a **public HTTPS** address for the Webhook (use a tunnel for local development).
 
-## 2. 配置
+## 2. Configuration
 
-复制 `.env.example` 为 `.env`，填写：
+Copy `.env.example` to `.env` and fill in:
 
-| 变量 | 说明 |
+| Variable | Description |
 |---|---|
-| `EVONET_KEY_ID` | 沙箱 KeyID |
-| `EVONET_SIGN_KEY` | 沙箱 SignKey（**不要提交到仓库**） |
-| `EVONET_BASE_URL` | 沙箱 `https://sandbox.evonetonline.com` |
-| `EVONET_SDK_ENV` | <!-- 仅 Drop-in --> `UAT` |
-| `PUBLIC_BASE_URL` | 你的公网地址，用于 Webhook 与 returnUrl |
+| `EVONET_KEY_ID` | Sandbox KeyID |
+| `EVONET_SIGN_KEY` | Sandbox SignKey (**do not commit to the repository**) |
+| `EVONET_BASE_URL` | Sandbox `https://sandbox.evonetonline.com` |
+| `EVONET_SDK_ENV` | <!-- Drop-in only --> `UAT` |
+| `PUBLIC_BASE_URL` | Your public address, used for the Webhook and returnUrl |
 
-## 3. 运行
+## 3. Run
 
 ```bash
-{安装依赖命令}
-{启动命令}
+{install dependencies command}
+{start command}
 ```
 
-## 4. 验证
+## 4. Verification
 
-1. 连通性与关键路径测试：`{测试命令}`（期望：{断言}）。
-2. 用测试卡完成一笔支付：卡号见官方 Test Cards Number（https://developer.evonetonline.com/docs/test-card-number），3DS OTP `123456`。
-3. 确认三件事：
-   - 服务端查询返回 `result.code=S0000` 且（Drop-in/LinkPay）`merchantOrderInfo.status=Paid`、`transactionInfo.status=captured`
-   - Webhook 已到达，且应答是纯文本 `SUCCESS`
-   - 订单状态只在服务端确认后才变更
-4. 失败场景：特殊金额 `39.51` → `I0051` 等。
-5. 退款 / 请款 / 取消：{按所选方案列出}
+1. Connectivity and critical-path tests: `{test command}` (expected: {assertion}).
+2. Complete a payment with a test card: for card numbers see the official Test Cards Number (https://developer.evonetonline.com/docs/test-card-number); 3DS OTP `123456`.
+3. Confirm three things:
+   - The server-side query returns `result.code=S0000` and (for Drop-in/LinkPay) `merchantOrderInfo.status=Paid` and `transactionInfo.status=captured`
+   - The Webhook has arrived, and the response is plain-text `SUCCESS`
+   - The order status changes only after server-side confirmation
+4. Failure scenarios: special amount `39.51` -> `I0051`, etc.
+5. Refund / capture / cancel: {list according to the selected plan}
 
-<!-- 仅 Apple Pay / Google Pay；章节编号按保留的章节顺延，保持连续 -->
-## 5. Apple Pay / Google Pay 开通
+<!-- Apple Pay / Google Pay only; renumber the sections according to the ones kept, keeping the numbering continuous -->
+## 5. Apple Pay / Google Pay enablement
 
-- Apple Pay：提供 HTTPS 域名 → 向 Evonet 索取验证文件 → 放在 `/.well-known/apple-developer-merchantid-domain-association` → 联调必须在 HTTPS 域名上。
-- Google Pay：Drop-in 需向 Evonet 提供商户域名与结账流程；LinkPay 无需额外信息。
+- Apple Pay: provide an HTTPS domain -> ask Evonet for the verification file -> place it at `/.well-known/apple-developer-merchantid-domain-association` -> integration testing must be done on the HTTPS domain.
+- Google Pay: for Drop-in, provide Evonet with the merchant domain and checkout flow; LinkPay needs no additional information.
 
-<!-- 仅订阅 -->
-## 6. 订阅注意事项
+<!-- Subscription only -->
+## 6. Subscription notes
 
-- Token 与 `userInfo.reference` 绑定存库；取消订阅时立即停用 Token 并发确认通知。
-- 在 T&C 披露的周期内由你的系统触发扣款。
+- Bind the Token to `userInfo.reference` and store it; when a subscription is cancelled, deactivate the Token immediately and send a confirmation notice.
+- Your system triggers charges within the period disclosed in the T&C.
 
-## 7. 上线检查清单
+## 7. Go-live checklist
 
-- [ ] 沙箱用例全部通过（成功 / 失败 / 3DS / Webhook 丢失兜底 / 超时重试）
-- [ ] 生产 KeyID / SignKey / endpoint 来自商户门户或客户经理，**与沙箱分离**
-- [ ] Drop-in `environment` 改为生产区域（`HKG_prod` / `BKK_prod` / `TYO_prod`）
-- [ ] Webhook 来源 IP 白名单已配置；应答纯文本 `SUCCESS`
-- [ ] 日志中没有 SignKey、完整卡号、完整 Token
-- [ ] 完成客户经理的 Go-live Checklist
-- [ ] 退款/拒付流程与责任人已明确
+- [ ] All sandbox test cases pass (success / failure / 3DS / fallback for a lost Webhook / timeout retry)
+- [ ] Production KeyID / SignKey / endpoint come from the merchant portal or the account manager, **separate from the sandbox**
+- [ ] Drop-in `environment` changed to the production region (`HKG_prod` / `BKK_prod` / `TYO_prod`)
+- [ ] Webhook source IP allowlist configured; response is plain-text `SUCCESS`
+- [ ] Logs contain no SignKey, full card numbers or full Tokens
+- [ ] The account manager's Go-live Checklist is completed
+- [ ] Refund/chargeback process and owners are defined
 
-## 8. 常见问题
+## 8. FAQ
 
-见 Skill 的 `shared/troubleshooting.md`；对外分发时把要点贴进本文件，不要只写内部路径。
+See the Skill's `shared/troubleshooting.md`; when distributing externally, paste the key points into this file instead of only giving the internal path.
 ````

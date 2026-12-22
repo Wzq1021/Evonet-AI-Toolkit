@@ -10,6 +10,8 @@
 | `evonet-docs` | 查官方文档：搜索 `llms.txt`、读 `.md` 原文（附零依赖脚本 `scripts/evonet-docs.js`） |
 | `evonet-reconciliation` | 对账：对账文件、对账键、多账少账、到账核算（附 `scripts/reconcile.js`） |
 
+> **语言说明：** Skill 的参考资料为英文，AI 会按你使用的语言（中文或英文）回复，生成的方案文档和安装指南也会使用你的语言。
+
 没有 onboarding（开户/入驻）Skill：Evonet 公开文档里没有对应的开户 API 或流程说明，开户请联系客户经理（contact@evonetglobal.com）。
 
 ---

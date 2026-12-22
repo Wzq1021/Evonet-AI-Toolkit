@@ -1,11 +1,11 @@
-# 支付方式、Alias、币种与限额
+# Payment Methods, Aliases, Currencies and Limits
 
-> 来源：官方 Payment Methods Overview。`Alias` 即请求里 `paymentMethod.e-wallet.paymentBrand`（等）的取值。限额以商户实际开通配置为准，`/` 表示文档未限制。
+> Source: official Payment Methods Overview. `Alias` is the value of `paymentMethod.e-wallet.paymentBrand` (etc.) in the request. Limits are subject to the merchant's actual enabled configuration, and `/` means the docs set no limit.
 
 
 ## Global
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | VISA | Visa | Most currencies | / | / |
 | Mastercard | Mastercard | Most currencies | / | / |
@@ -16,27 +16,27 @@
 
 ## China
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | Alipay | Alipay | CNY,HKD(For HK Entity),JPY(For JP Entity) | 0.01 CNY | / |
 | WeChat Pay | WeChat_Pay | CNY,HKD(For HK Entity),JPY(For JP Entity) | 0.01 CNY | / |
 
 ## Hong Kong SAR
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | Octopus | Octopus | HKD | 0.1 HKD | 3,000.0 |
 | AlipayHK | AlipayHK | CNY,HKD(For HK Entity),JPY(For JP Entity) | 0.01 CNY | 50,000.00 |
 
 ## Taiwan
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | JKOPay | Jkopay | TWD | 1 | 50,000 |
 
 ## Japan
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | Family Mart | Family_Mart_JPN | JPY | 1 | 300,000 |
 | Lawson | Lawson_JPN | JPY | 1 | 300,000 |
@@ -56,7 +56,7 @@
 
 ## South Korea
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | South Korea Local Cards | Cards_KOR | KRW | 100 | about 5 million KRW |
 | Kakao Pay | Kakao_Pay | KRW | 100 | about 2 million KRW |
@@ -69,13 +69,13 @@
 
 ## Singapore
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | GrabPay SGP | GrabPay_SGP | SGD | 0.01 | / |
 
 ## Thailand
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | PromptPay | PromptPay | THB | 20.00 | 150,000.00 |
 | TrueMoney Wallet | TrueMoney_Wallet | THB | 20.00 | 100,000.00 |
@@ -86,7 +86,7 @@
 
 ## Malaysia
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | Mcash | MCash | MYR | 1.00 | / |
 | Touch 'n Go | TNG | MYR | 1.00 | / |
@@ -100,7 +100,7 @@
 
 ## Indonesia
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | BNI VA | BNI_VA | IDR | 10000 | / |
 | BRI VA | BRI_VA | IDR | 10000 | / |
@@ -116,47 +116,47 @@
 
 ## Philippines
 
-| 名称 | Alias（paymentBrand） | 币种 | 最小金额 | 最大金额 |
+| Name | Alias (paymentBrand) | Currency | Min amount | Max amount |
 |---|---|---|---|---|
 | GCash | GCash | PHP | 1 | / |
 | BPI | BPI | PHP | 1 | / |
 
 
-# paymentMethod.type 与 action.type 处理流程
+# paymentMethod.type and action.type Handling Flow
 
-> 来源：官方 paymentMethod & action Flow。收到 `action` 后按 `action.type` 处理，**不要硬编码某支付方式一定走某个 action**（日本主体的 3DS 可能返回 `redirectUser` 或 `threeDSRedirect`，二者都表示跳转到给定 URL）。
+> Source: official paymentMethod & action Flow. After receiving an `action`, handle it by `action.type`, and **do not hardcode that a given payment method always uses a given action** (for the Japan entity, 3DS may return `redirectUser` or `threeDSRedirect`, and both mean redirecting to the given URL).
 
-| 地区 | 支付方式 | paymentBrand | paymentMethod.type | action.type | 处理 |
+| Region | Payment method | paymentBrand | paymentMethod.type | action.type | Handling |
 |---|---|---|---|---|---|
-| Cards - Global | Visa/Mastercard/JCB/American Express/DinersClub/Discover | Visa/Mastercard/JCB/American_Express/Diners | card | redirectUser | Usually, a redirect flow is required for 3DS handling. Under such a case, the redirect URL will be provided in redirectData.url 通常是非直连卡组的国际卡 3DS 交易情况，需要通过 redirectData.url 跳转后完成支付 |
-| Cards - Global | Visa/Mastercard/JCB/American Express/DinersClub/Discover | Visa/Mastercard/JCB/American_Express/Diners | card | threeDSRedirect | This usually occurs during the 3DS process of international card transactions, requiring a redirect to threeDSData.url to complete subsequent operations. 通常出现在国际卡交易 3DS 过程中，需要跳转至 threeDSData.url 来完成后续操作 |
-| China | WeChat Pay | WeChat_Pay | e-wallet | redirectUser | 通过 redirectData.url 跳转后完成支付 |
-| China | WeChat Pay | WeChat_Pay | e-wallet | presentQRCode | 通过 qrData.qrCode 返回的字符串，转换成二维码后，扫码完成支付 |
-| China | WeChat Pay | WeChat_Pay | e-wallet | invokeWallet | 通过 walletData.paymentString 返回的字符串作为入参，调用 WeChat Pay 官方 SDK 完成支付流程 |
-| Hong Kong | Alipay | Alipay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Hong Kong | AlipayHK | AlipayHK | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url.通过 redirectData.url 跳转后完成支付 通过 redirectData.url 跳转后完成支付同上 redirectUser 简要处理流程 |
-| Hong Kong | Octopus | Octopus | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Japan | PayPay/LINE Pay/merPay | Paypay/LINE_Pay/Merpay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Japan | Daily Yamazaki/Family Mart/Lawson/Ministop/Seicomart/Seven Eleven | Daily_Yamazaki/Family_Mart_JPN/Lawson_JPN/Ministop_JPN/Seicomart/Seven_Eleven_JPN | cash | presentEcontext | 将 econtext 中的 confirmationCode、expiryDate、instructionURL、paymentCode 展示给顾客，便于完成支付 |
-| Japan | Bank Transfer Japan | Bank_Transfer_JPN | bankTransfer | presentEcontext | 将 econtext 中的 accountBranchCode、accountBranchName、accountName、accountNumber、accountType、bankID、bankName、instructionURL 展示给顾客，便于完成支付 |
-| Japan | PayEasy | PayEasy | bankTransfer | presentEcontext | 将 econtext 中的 bankID、confirmationCode、customerID、expiryDate、instructionURL 展示给顾客 |
-| Japan | au KDDI/SoftBank/NTT Docomo | au/SoftBank/NTT_Docomo | carrierBilling | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Japan | Paidy | Paidy | buyNowPayLater | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Korea 韩国 | Korean Local Credit Card/Bank Transfer Korea | Cards_KOR/Bank_Account_KOR | onlineBanking | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Korea 韩国 | PAYCO/Naver Pay/Kakao Pay/Toss Pay | PAYCO/Naver_Pay/Kakao_Pay/Toss_Pay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Thailand 泰国 | TrueMoney Wallet/Rabbit Line Pay | TrueMoney_Wallet/Rabbit_LINE_Pay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Thailand 泰国 | PromptPay | PromptPay | e-wallet | presentQRCode | 将 qrData.qrDownloadURL 的内容提取并展示 QRCode 给顾客查看 |
-| Thailand 泰国 | Krungsri Online | Krungsri_Online | onlineBanking | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Thailand 泰国 | Krungsri Online | Krungsri_Online | onlineBanking | invokeWallet | 通过 walletData.paymentString 返回的字符串打开 APP schema url |
-| Thailand 泰国 | K PLUS/ SCB Easy Net | K_PLUS/SCB_Easy_Net | onlineBanking | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Thailand 泰国 | Pay with Points - Citi Rewards Points | Citi_Points | points | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Singapore 新加坡 | GrabPay | GrabPay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Malaysia 马来西亚 | Mcash/Touch n Go/ShopeePay MY/Boost/GrabPay_MYS/DuitNow/Maybank | MCash/TNG/ShopeePay_MYS/Boost/GrabPay_MYS/DuitNow/Maybank | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Malaysia 马来西亚 | FPX | FPX_Maybank2u/FPX_AffinBank/... | onlineBanking | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Malaysia 马来西亚 | Seven_Eleven_MYS | Seven_Eleven_MYS | cash | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Indonesia 印尼 | BNI VA/Mandiri ATM/... | BNI_VA/... | bankTransfer | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Indonesia 印尼 | OVO/DANA/ShopeePay Indonesia | OVO/DANA/ShopeePay_IDN | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Indonesia 印尼 | Nobu Bank QRIS | Nobu_QRIS | e-wallet | presentQRCode | 通过 qrData.qrCode 返回的字符串，转换成二维码后完成支付 |
-| Indonesia 印尼 | Akulaku IDN | Akulaku_IDN | buyNowPayLater | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Philippines 菲律宾 | GCash/BPI | GCash/BPI | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
-| Philippines 菲律宾 | Akulaku PHL | Akulaku_PHL | buyNowPayLater | redirectUser | Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付 |
+| Cards - Global | Visa/Mastercard/JCB/American Express/DinersClub/Discover | Visa/Mastercard/JCB/American_Express/Diners | card | redirectUser | Usually, a redirect flow is required for 3DS handling. Under such a case, the redirect URL will be provided in redirectData.url. This usually applies to 3DS transactions of international cards on card schemes that are not directly connected to Evonet, and payment is completed after redirecting via redirectData.url |
+| Cards - Global | Visa/Mastercard/JCB/American Express/DinersClub/Discover | Visa/Mastercard/JCB/American_Express/Diners | card | threeDSRedirect | This usually occurs during the 3DS process of international card transactions, requiring a redirect to threeDSData.url to complete subsequent operations |
+| China | WeChat Pay | WeChat_Pay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url |
+| China | WeChat Pay | WeChat_Pay | e-wallet | presentQRCode | Convert the string returned in qrData.qrCode into a QR code, and scan the code to complete payment |
+| China | WeChat Pay | WeChat_Pay | e-wallet | invokeWallet | Use the string returned in walletData.paymentString as the input parameter to call the official WeChat Pay SDK to complete the payment flow |
+| Hong Kong | Alipay | Alipay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Hong Kong | AlipayHK | AlipayHK | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. Same as the brief redirectUser handling flow above |
+| Hong Kong | Octopus | Octopus | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Japan | PayPay/LINE Pay/merPay | Paypay/LINE_Pay/Merpay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Japan | Daily Yamazaki/Family Mart/Lawson/Ministop/Seicomart/Seven Eleven | Daily_Yamazaki/Family_Mart_JPN/Lawson_JPN/Ministop_JPN/Seicomart/Seven_Eleven_JPN | cash | presentEcontext | Show the confirmationCode, expiryDate, instructionURL and paymentCode in econtext to the customer so they can complete payment |
+| Japan | Bank Transfer Japan | Bank_Transfer_JPN | bankTransfer | presentEcontext | Show the accountBranchCode, accountBranchName, accountName, accountNumber, accountType, bankID, bankName and instructionURL in econtext to the customer so they can complete payment |
+| Japan | PayEasy | PayEasy | bankTransfer | presentEcontext | Show the bankID, confirmationCode, customerID, expiryDate and instructionURL in econtext to the customer |
+| Japan | au KDDI/SoftBank/NTT Docomo | au/SoftBank/NTT_Docomo | carrierBilling | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Japan | Paidy | Paidy | buyNowPayLater | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Korea | Korean Local Credit Card/Bank Transfer Korea | Cards_KOR/Bank_Account_KOR | onlineBanking | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Korea | PAYCO/Naver Pay/Kakao Pay/Toss Pay | PAYCO/Naver_Pay/Kakao_Pay/Toss_Pay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Thailand | TrueMoney Wallet/Rabbit Line Pay | TrueMoney_Wallet/Rabbit_LINE_Pay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Thailand | PromptPay | PromptPay | e-wallet | presentQRCode | Extract the content of qrData.qrDownloadURL and show the QRCode to the customer |
+| Thailand | Krungsri Online | Krungsri_Online | onlineBanking | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Thailand | Krungsri Online | Krungsri_Online | onlineBanking | invokeWallet | Use the string returned in walletData.paymentString to open the APP schema url |
+| Thailand | K PLUS/ SCB Easy Net | K_PLUS/SCB_Easy_Net | onlineBanking | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Thailand | Pay with Points - Citi Rewards Points | Citi_Points | points | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Singapore | GrabPay | GrabPay | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Malaysia | Mcash/Touch n Go/ShopeePay MY/Boost/GrabPay_MYS/DuitNow/Maybank | MCash/TNG/ShopeePay_MYS/Boost/GrabPay_MYS/DuitNow/Maybank | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Malaysia | FPX | FPX_Maybank2u/FPX_AffinBank/... | onlineBanking | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Malaysia | Seven_Eleven_MYS | Seven_Eleven_MYS | cash | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Indonesia | BNI VA/Mandiri ATM/... | BNI_VA/... | bankTransfer | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Indonesia | OVO/DANA/ShopeePay Indonesia | OVO/DANA/ShopeePay_IDN | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Indonesia | Nobu Bank QRIS | Nobu_QRIS | e-wallet | presentQRCode | Convert the string returned in qrData.qrCode into a QR code to complete payment |
+| Indonesia | Akulaku IDN | Akulaku_IDN | buyNowPayLater | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Philippines | GCash/BPI | GCash/BPI | e-wallet | redirectUser | Payment is completed after redirecting via redirectData.url. |
+| Philippines | Akulaku PHL | Akulaku_PHL | buyNowPayLater | redirectUser | Payment is completed after redirecting via redirectData.url. |

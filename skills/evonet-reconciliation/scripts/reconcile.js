@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// 比对商户流水与 Evonet Settlement Detail。零依赖，Node 18+。
-// 列名默认取自官方公开示例文件的表头，可用参数覆盖。
+// Compare merchant transaction records with the Evonet Settlement Detail. Zero dependencies, Node 18+.
+// Default column names come from the header of the official public sample file and can be overridden with options.
 
 const fs = require('fs');
 
-const HELP = `用法：
-  node reconcile.js --merchant <商户CSV> --settlement <SettlementDetail.csv> [选项]
+const HELP = `Usage:
+  node reconcile.js --merchant <merchant CSV> --settlement <SettlementDetail.csv> [options]
 
-商户CSV列：merchantTransID（必需）、amount、currency、type（可选）
-选项（Evonet 文件列名，默认值来自官方示例文件）：
+Merchant CSV columns: merchantTransID (required), amount, currency, type (optional)
+Options (Evonet file column names; defaults come from the official sample file):
   --col-id        Merchant Txn ID
   --col-type      Txn Type
   --col-status    Txn Status
@@ -17,7 +17,7 @@ const HELP = `用法：
   --col-net       Net Merchant Sttl Amt
   --col-sttl-curr Merchant Sttl Curr
   --m-id merchantTransID   --m-amount amount   --m-currency currency   --m-type type
-退出码：0 全部一致；1 有差异；2 参数/文件错误`;
+Exit codes: 0 all consistent; 1 differences found; 2 argument/file error`;
 
 function parseCsv(text) {
   text = text.replace(/^\uFEFF/, '');
@@ -53,7 +53,7 @@ function args() {
   return o;
 }
 
-// 用整数“分”比较，避免浮点误差（按最多 6 位小数处理）
+// Compare as integer minor units to avoid floating-point errors (up to 6 decimal places are handled)
 function toUnits(s) {
   if (s === undefined || s === '') return null;
   const m = String(s).trim().match(/^(-?)(\d+)(?:\.(\d+))?$/);
@@ -81,9 +81,9 @@ function main() {
 
   let merchant, settle;
   try { merchant = parseCsv(fs.readFileSync(o.merchant, 'utf8')); settle = parseCsv(fs.readFileSync(o.settlement, 'utf8')); }
-  catch (e) { console.error(`读取文件失败：${e.message}`); process.exit(2); }
-  if (merchant.length && !(M.id in merchant[0])) { console.error(`商户 CSV 缺少列 ${M.id}；现有列：${Object.keys(merchant[0]).join(', ')}`); process.exit(2); }
-  if (settle.length && !(C.id in settle[0])) { console.error(`Settlement 文件缺少列 ${C.id}；现有列：${Object.keys(settle[0]).join(', ')}`); process.exit(2); }
+  catch (e) { console.error(`Failed to read file: ${e.message}`); process.exit(2); }
+  if (merchant.length && !(M.id in merchant[0])) { console.error(`Merchant CSV is missing column ${M.id}; existing columns: ${Object.keys(merchant[0]).join(', ')}`); process.exit(2); }
+  if (settle.length && !(C.id in settle[0])) { console.error(`Settlement file is missing column ${C.id}; existing columns: ${Object.keys(settle[0]).join(', ')}`); process.exit(2); }
 
   const sMap = new Map(); const dupS = [];
   for (const r of settle) { const k = r[C.id]; if (!k) continue; if (sMap.has(k)) dupS.push(k); sMap.set(k, r); }
@@ -96,14 +96,14 @@ function main() {
     const s = sMap.get(k);
     if (!s) { extra.push(k); continue; }
     const issues = [];
-    if (m[M.type] && s[C.type] && m[M.type].toLowerCase() !== s[C.type].toLowerCase()) issues.push(`类型 ${m[M.type]} ≠ ${s[C.type]}`);
-    if (m[M.currency] && s[C.curr] && m[M.currency].toUpperCase() !== s[C.curr].toUpperCase()) issues.push(`币种 ${m[M.currency]} ≠ ${s[C.curr]}`);
+    if (m[M.type] && s[C.type] && m[M.type].toLowerCase() !== s[C.type].toLowerCase()) issues.push(`type ${m[M.type]} ≠ ${s[C.type]}`);
+    if (m[M.currency] && s[C.curr] && m[M.currency].toUpperCase() !== s[C.curr].toUpperCase()) issues.push(`currency ${m[M.currency]} ≠ ${s[C.curr]}`);
     const ma = toUnits(m[M.amount]), sa = toUnits(s[C.amt]);
     if (ma !== null && sa !== null) {
-      if (Number.isNaN(Number(ma)) || Number.isNaN(Number(sa))) issues.push('金额无法解析');
-      else if (abs(ma) !== abs(sa)) issues.push(`金额 ${m[M.amount]} ≠ ${s[C.amt]}`);
+      if (Number.isNaN(Number(ma)) || Number.isNaN(Number(sa))) issues.push('amount cannot be parsed');
+      else if (abs(ma) !== abs(sa)) issues.push(`amount ${m[M.amount]} ≠ ${s[C.amt]}`);
     }
-    if (issues.length) mismatch.push(`${k}: ${issues.join('；')}`); else matched++;
+    if (issues.length) mismatch.push(`${k}: ${issues.join('; ')}`); else matched++;
   }
   for (const k of sMap) if (!mMap.has(k[0])) missing.push(k[0]);
 
@@ -113,19 +113,19 @@ function main() {
     const u = toUnits(r[C.net]);
     if (u === null) continue;
     if (Number.isNaN(Number(u))) { badNet++; continue; }
-    const cur = r[C.sc] || '(未知币种)';
+    const cur = r[C.sc] || '(unknown currency)';
     sums[cur] = (sums[cur] || 0n) + u;
   }
 
-  const list = (t, a) => console.log(`${t}（${a.length}）${a.length ? '\n  ' + a.slice(0, 50).join('\n  ') + (a.length > 50 ? `\n  …另有 ${a.length - 50} 条` : '') : ''}`);
-  console.log(`商户流水 ${mMap.size} 笔，Settlement ${sMap.size} 笔，完全匹配 ${matched} 笔`);
-  list('多账：商户有、Evonet Settlement 无（可能是未结算/跨日/失败，先进待匹配池，不要直接判错）', extra);
-  list('少账：Evonet 有、商户无', missing);
-  list('金额/币种/类型不一致', mismatch);
-  if (dupM.length) list('商户 CSV 里重复的 merchantTransID', [...new Set(dupM)]);
-  if (dupS.length) list('Settlement 里重复的 Merchant Txn ID', [...new Set(dupS)]);
-  if (badNet) console.log(`注意：${badNet} 行的 ${C.net} 无法解析，未计入汇总`);
-  console.log('\nSettlement 净结算额汇总（∑ Net Merchant Sttl Amt，按结算币种；未含 Miscellaneous 与 Transfer Fee）：');
+  const list = (t, a) => console.log(`${t} (${a.length})${a.length ? '\n  ' + a.slice(0, 50).join('\n  ') + (a.length > 50 ? `\n  ... and ${a.length - 50} more` : '') : ''}`);
+  console.log(`Merchant records: ${mMap.size}, Settlement records: ${sMap.size}, exact matches: ${matched}`);
+  list('Extra records: in merchant data but not in Evonet Settlement (may be unsettled / cross-day / failed; put them in the pending-match pool first, do not judge them as errors directly)', extra);
+  list('Missing records: in Evonet but not in merchant data', missing);
+  list('Amount/currency/type mismatches', mismatch);
+  if (dupM.length) list('Duplicate merchantTransID in merchant CSV', [...new Set(dupM)]);
+  if (dupS.length) list('Duplicate Merchant Txn ID in Settlement', [...new Set(dupS)]);
+  if (badNet) console.log(`Note: ${badNet} row(s) have an unparseable ${C.net} and are not included in the totals`);
+  console.log('\nSettlement net settlement totals (sum of Net Merchant Sttl Amt, by settlement currency; Miscellaneous and Transfer Fee not included):');
   for (const [c, u] of Object.entries(sums)) console.log(`  ${c}: ${fmt(u)}`);
   process.exit(extra.length || missing.length || mismatch.length || dupM.length || dupS.length ? 1 : 0);
 }

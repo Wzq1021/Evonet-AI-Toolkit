@@ -1,32 +1,32 @@
-# 终端摘要模板
+# Terminal Summary Template
 
-## Phase 2 结束时（等待确认）
-
-```
-已生成集成方案：EVONET_INTEGRATION_PLAN.md
-
-摘要：
-- 集成方案：
-- 分支：
-- 目标市场 / 币种：
-- 支付方式：
-- 关键接口：
-- 待确认项（n 项）：
-
-下一步：
-- 可以直接编辑 EVONET_INTEGRATION_PLAN.md
-- 回复「确认方案」后我开始生成代码
-- 如果你修改过方案文件，回复「已更新方案，按最新文件继续」
-```
-
-## Phase 3 结束时（交付说明）
+## At the end of Phase 2 (waiting for confirmation)
 
 ```
-已完成：
-- 生成/修改的文件：
-- 已验证（具体到命令/用例）：
-- 未验证 / 需要你确认：
-- 下一步（如：配置沙箱密钥、公网 Webhook、联系客户经理开通 …）：
+Integration plan generated: EVONET_INTEGRATION_PLAN.md
+
+Summary:
+- Integration mode:
+- Branch:
+- Target market / currency:
+- Payment methods:
+- Key APIs:
+- Items to confirm (n items):
+
+Next steps:
+- You can edit EVONET_INTEGRATION_PLAN.md directly
+- Reply "confirm plan" and I will start generating code
+- If you have modified the plan file, reply "plan updated, continue with the latest file"
 ```
 
-规则：**已验证**只写真实跑过的；没跑过的一律放进「未验证」。
+## At the end of Phase 3 (handoff notes)
+
+```
+Done:
+- Files generated/modified:
+- Verified (specific to commands/test cases):
+- Not verified / needs your confirmation:
+- Next steps (e.g., configure sandbox keys, public Webhook, contact your account manager to enable ...):
+```
+
+Rule: **Verified** lists only what was actually run; anything not run goes under "Not verified".

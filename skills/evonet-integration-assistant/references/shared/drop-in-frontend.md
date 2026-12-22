@@ -1,88 +1,88 @@
-# Drop-in 前端（SDK 集成）
+# Drop-in frontend (SDK integration)
 
-> 来源：官方 Drop-in Integration Step、SDK Parameter Reference、SDK Event Reference、Card BIN Verification。生成前端代码前必须先取原文核对：
-> `https://developer.evonetonline.com/docs/drop-in-integration.md`、`…/docs/sdk.md`、`…/docs/sdk-event-reference.md`、`…/docs/card-bin-verification.md`。
-> **不要凭记忆编造 CDN 地址、SDK 参数名或事件名。**
+> Sources: the official Drop-in Integration Step, SDK Parameter Reference, SDK Event Reference, and Card BIN Verification. Before generating frontend code you must fetch the original text and check against it:
+> `https://developer.evonetonline.com/docs/drop-in-integration.md`, `…/docs/sdk.md`, `…/docs/sdk-event-reference.md`, `…/docs/card-bin-verification.md`.
+> **Do not invent CDN addresses, SDK parameter names, or event names from memory.**
 
-## 加载 SDK
+## Load the SDK
 
 ```html
 <div id="dropInApp"></div>
 <script src="https://cdn.jsdelivr.net/npm/cil-dropin-components@latest/dist/index.min.js"></script>
 ```
 
-- 官方建议把 `index.min.js` 自托管一份，CDN 加载失败时兜底。
-- 生产**锁定版本号**，不要用 `@latest`。
+- The official recommendation is to self-host a copy of `index.min.js` as a fallback when the CDN fails to load.
+- In production, **pin the version number**; do not use `@latest`.
 
-## 初始化
+## Initialization
 
-`sessionID` 来自后端 `POST /interaction` 的响应（16 位）。
+`sessionID` comes from the response of the backend `POST /interaction` (16 characters).
 
 ```js
 const sdk = new DropInSDK({
-  id: '#dropInApp',            // 容器选择器
-  type: 'payment',             // 固定值
+  id: '#dropInApp',            // container selector
+  type: 'payment',             // fixed value
   sessionID: '<from backend>',
   locale: 'en-US',             // en-US / zh-CN / zh-TW / ja-JP / ko-KR …
   mode: 'embedded',            // embedded | fullPage | bottomUp
-  environment: 'UAT',          // 沙箱 UAT；生产 HKG_prod / BKK_prod / TYO_prod（按开户区域）
+  environment: 'UAT',          // sandbox UAT; production HKG_prod / BKK_prod / TYO_prod (by account region)
   appearance: { colorBackground: '#fff' },
   payment_completed: onCompleted,
   payment_failed: onFailed,
-  payment_not_preformed: onNotPerformed,   // 官方事件名就是这个拼写
+  payment_not_preformed: onNotPerformed,   // this is the official event name's spelling
   payment_cancelled: onCancelled
 });
 ```
 
-必填：`id`、`type`、`sessionID`、`environment`、`mode`。可选参数分组（完整字段见官方 SDK 文档）：
+Required: `id`, `type`, `sessionID`, `environment`, `mode`. Optional parameter groups (see the official SDK docs for the full fields):
 
-| 分组 | 字段 |
+| Group | Fields |
 |---|---|
-| 语言 | `locale` |
-| 流程 UI | `uiOption.card.showCardHolderName`、`uiOption.card.CVVForSavedCard`、`uiOption.card.showScanCardButton`、`uiOption.card.autoInvokeCardScanner`、`uiOption.TnC.showTnC / mode(checkbox｜click2accept) / url`、`uiOption.showSaveImage` |
-| Card BIN 校验 | `verifyOption.isVerifyPaymentBrand`、`verifyOption.maxWaitTime`（默认 10 秒） |
-| 外观 | `appearance.colorAction / colorBackground / colorBoxStroke / colorDisabled / colorError / colorFormBackground / colorFormBorder / colorInverse / colorBoxFillingOutline / colorPlaceholder / colorPrimary / colorSecondary`、各类 `*/font`、`borderRadius`、`logoPosition`；`columns`（两栏布局，默认 false） |
+| Language | `locale` |
+| Flow UI | `uiOption.card.showCardHolderName`, `uiOption.card.CVVForSavedCard`, `uiOption.card.showScanCardButton`, `uiOption.card.autoInvokeCardScanner`, `uiOption.TnC.showTnC / mode (checkbox or click2accept) / url`, `uiOption.showSaveImage` |
+| Card BIN verification | `verifyOption.isVerifyPaymentBrand`, `verifyOption.maxWaitTime` (default 10 seconds) |
+| Appearance | `appearance.colorAction / colorBackground / colorBoxStroke / colorDisabled / colorError / colorFormBackground / colorFormBorder / colorInverse / colorBoxFillingOutline / colorPlaceholder / colorPrimary / colorSecondary`, the various `*/font`, `borderRadius`, `logoPosition`; `columns` (two-column layout, default false) |
 
-## 主流程事件
+## Main flow events
 
-| 事件 | 返回 | 前端处理 |
+| Event | Returns | Frontend handling |
 |---|---|---|
-| `payment_completed` | `{type, sessionID, merchantTransID, econtext?}` | 保存 `merchantTransID`；界面提示；**立刻让服务端查询确认**（便利店/银行转账等会带 `econtext`，需展示付款信息） |
-| `payment_failed` | `{type, sessionID, merchantTransID?, code?, message?}` | 保存并展示 `message` |
-| `payment_not_preformed` | `{type, sessionID, code?, message?}` | 支付调用**之前**出错，提示重试 |
-| `payment_cancelled` | `{type, sessionID}` | 用户主动取消。**不要当失败**，交易结果以后端查询为准 |
+| `payment_completed` | `{type, sessionID, merchantTransID, econtext?}` | Save `merchantTransID`; show a message in the UI; **immediately have the server query to confirm** (convenience store / bank transfer etc. come with `econtext`, and the payment information must be shown) |
+| `payment_failed` | `{type, sessionID, merchantTransID?, code?, message?}` | Save and show `message` |
+| `payment_not_preformed` | `{type, sessionID, code?, message?}` | An error occurred **before** the payment call; prompt to retry |
+| `payment_cancelled` | `{type, sessionID}` | The user cancelled. **Do not treat it as a failure**; the transaction result is determined by the backend query |
 
-`payment_not_preformed` 的标准码：`V0000`（格式）、`V0001`（缺失/为空）、`V0002`（值非法）、`B2001`（Session ID 不存在）、`B2002`（订单已支付）、`B2003`（订单已关闭）、`B2004`（支付错误）、`B2005`（无可用支付方式）、`B2006`（支付失败兜底）。
+Standard codes for `payment_not_preformed`: `V0000` (format), `V0001` (missing/empty), `V0002` (invalid value), `B2001` (Session ID does not exist), `B2002` (order already paid), `B2003` (order closed), `B2004` (payment error), `B2005` (no available payment method), `B2006` (payment failed fallback).
 
-## 前端 → 服务端确认
+## Frontend → server confirmation
 
 ```js
 async function confirmOnServer(merchantOrderID) {
   const r = await fetch('/api/orders/' + encodeURIComponent(merchantOrderID));
-  const j = await r.json();            // 服务端调用 GET /interaction/{id} 并按三要素判定
+  const j = await r.json();            // the server calls GET /interaction/{id} and decides by the three conditions
   return j.paid;
 }
 ```
 
-## 可选：Card BIN 校验
+## Optional: Card BIN verification
 
-开启 `verifyOption.isVerifyPaymentBrand: true` 后：
+After enabling `verifyOption.isVerifyPaymentBrand: true`:
 
-1. Pay 按钮默认置灰；用户输入卡号并离开输入框，通过 Luhn 校验且卡品牌在 Evonet 支持范围内时，SDK 触发 `payment_method_selected`。
-2. 事件字段：`type`、`verificationID`（16 位 UUID）、`first6No`、`last4No`、`paymentBrand`，部分场景含 `paymentMethod`（`card` / `applepay` / `googlepay` / `token`）。
-3. 商户校验后回调：`callbackVerification({ isValid: true|false, msg, id: verificationID })`；`isValid:true` Pay 才会激活，`false` 显示 `msg`（缺省为 “This card number is not supported.”）。
-4. 超过 `maxWaitTime`（默认 10 秒）未响应或响应格式不对，按钮保持禁用并显示错误。用户改卡号后重新触发。
-5. **不需要业务校验就不要开**，避免多余耗时和超时风险。
+1. The Pay button is greyed out by default; when the user enters a card number and leaves the input, and it passes the Luhn check and the card brand is within the range Evonet supports, the SDK triggers `payment_method_selected`.
+2. Event fields: `type`, `verificationID` (16-character UUID), `first6No`, `last4No`, `paymentBrand`, and in some scenarios `paymentMethod` (`card` / `applepay` / `googlepay` / `token`).
+3. After the merchant validates, call back: `callbackVerification({ isValid: true|false, msg, id: verificationID })`; the Pay button is activated only with `isValid:true`; with `false`, `msg` is shown (default “This card number is not supported.”).
+4. If there is no response within `maxWaitTime` (default 10 seconds) or the response format is wrong, the button stays disabled and an error is shown. It is triggered again after the user changes the card number.
+5. **Do not enable it if no business validation is needed**, to avoid extra latency and timeout risk.
 
-> 官方文档在这一节有不一致：事件名既写 `payment_method_select` 又写 `payment_method_selected`；回调既写 `dropInInstance.value.callbackVerification(...)` 又写 `sdk.callbackVerification(...)`。生成代码时以官方示例 `payment_method_selected` + 你持有的 SDK 实例为准，并在 `SETUP_GUIDE.md` 里注明让用户在沙箱实测。
+> The official docs are inconsistent in this section: the event name is written both as `payment_method_select` and `payment_method_selected`; the callback is written both as `dropInInstance.value.callbackVerification(...)` and `sdk.callbackVerification(...)`. When generating code, follow the official example `payment_method_selected` + the SDK instance you hold, and note in `SETUP_GUIDE.md` that the user should test it in the sandbox.
 
-## 前端测试页（建议生成）
+## Frontend test page (recommended to generate)
 
-给联调用一个最小页面（`checkout-test.html`），含：金额/币种输入、「创建订单」按钮、Drop-in 容器、结果日志面板（打印四个事件的完整 payload）、「向服务端确认」按钮。禁止在页面里出现任何 SignKey / KeyID。
+For integration testing, a minimal page (`checkout-test.html`) containing: amount/currency inputs, a "Create order" button, the Drop-in container, a result log panel (prints the full payload of the four events), and a "Confirm with server" button. No SignKey / KeyID may appear in the page.
 
 ## Guardrails
 
-- 前端**永远不直接调用 Evonet**，所有调用经商户后端（SignKey 只在服务端）。
-- 不要信任前端传来的金额、币种、用户标识：服务端用自己的订单数据建单。
-- `sessionID` 一次性、有有效期，订单过期要重新建单。
-- Apple Pay 测试必须 HTTPS 域名（见 `variants/wallet-pay.md`）。
+- The frontend **never calls Evonet directly**; all calls go through the merchant backend (the SignKey stays on the server only).
+- Do not trust the amount, currency, or user identifier sent from the frontend: the server creates the order from its own order data.
+- `sessionID` is single-use and has a validity period; when the order expires, create a new order.
+- Apple Pay testing requires an HTTPS domain (see `variants/wallet-pay.md`).

@@ -1,28 +1,28 @@
-# Webhook 与状态处理
+# Webhook and status handling
 
-> 来源：官方 Direct API / Drop-in / LinkPay 集成步骤、Payment Notification 与 interaction Notification（API Explorer）、FAQ（Webhook & Notifications）。
+> Sources: the official Direct API / Drop-in / LinkPay integration steps, Payment Notification and interaction Notification (API Explorer), FAQ (Webhook & Notifications).
 
-## 基本规则
+## Basic rules
 
-1. 商户在请求里通过 `webhook` 字段给出通知地址（每个请求可不同）。
-2. Evonet 以 `POST` 发送 JSON，**只发送最终状态**，不发中间状态。
-3. 处理成功后必须返回**纯文本** `SUCCESS`（HTTP 200）。否则按 **15 / 15 / 30 / 180 / 1800 / 1800 / 1800 / 1800 / 3600 秒**重推，直到收到 `SUCCESS` 或达到最大次数。
-4. 同一事件可能重复到达 → 处理必须**幂等**。
-5. 通知迟到或丢失 → 用 `GET /payment/{merchantTransID}` 或 `GET /interaction/{merchantOrderID}` 兜底。查询返回的不一定是最终状态，需检查 `status`；最终状态都会触发通知。
-6. 出站 IP（官方 FAQ，用于防火墙白名单）：正常 `8.212.28.186`，容灾 `18.140.151.69`。以官方最新文档为准。
+1. The merchant provides the notification URL in the request through the `webhook` field (it can differ per request).
+2. Evonet sends JSON with `POST` and **only sends final states**, not intermediate states.
+3. After successful processing you must return **plain text** `SUCCESS` (HTTP 200). Otherwise it is re-pushed at **15 / 15 / 30 / 180 / 1800 / 1800 / 1800 / 1800 / 3600 seconds**, until `SUCCESS` is received or the maximum number of attempts is reached.
+4. The same event may arrive more than once → handling must be **idempotent**.
+5. Notification late or lost → use `GET /payment/{merchantTransID}` or `GET /interaction/{merchantOrderID}` as a fallback. The query result is not necessarily the final state, so check `status`; every final state triggers a notification.
+6. Outbound IPs (official FAQ, for firewall allowlisting): normal `8.212.28.186`, disaster recovery `18.140.151.69`. The latest official documentation prevails.
 
-## 来源校验（重要）
+## Source verification (important)
 
-官方文档**没有**描述 Webhook 的签名头或加密机制（请求认证为 KeyID + Key-based，无额外签名）。因此：
+The official docs **do not** describe a signature header or encryption mechanism for Webhooks (request authentication is KeyID + Key-based, with no extra signature). Therefore:
 
-- 对 Webhook 来源做 **IP 白名单**（上面的出站 IP）+ **HTTPS**。
-- **不要仅凭通知内容发货/放款**。对金额较大或关键业务，收到通知后用 `GET /payment/{merchantTransID}`（或 `GET /interaction/{merchantOrderID}`）服务端复核状态、金额与币种，再改订单状态。
-- 校验通知里的金额、币种与本地订单一致。
-- 不要把 SignKey 暴露给 Webhook 端点之外的任何位置。
+- Apply an **IP allowlist** to the Webhook source (the outbound IPs above) + **HTTPS**.
+- **Do not ship goods / release funds based on the notification content alone**. For large amounts or key business, after receiving the notification, re-check the status, amount, and currency on the server with `GET /payment/{merchantTransID}` (or `GET /interaction/{merchantOrderID}`), and only then change the order status.
+- Verify that the amount and currency in the notification match the local order.
+- Do not expose the SignKey anywhere other than the Webhook endpoint.
 
-## Payment 通知（Direct API，也用于 Drop-in/LinkPay 的交易级事件）
+## Payment notification (Direct API; also used for transaction-level events of Drop-in/LinkPay)
 
-`eventCode` 取值：`Verify`、`Identify`、`Payment`、`Capture`、`Refund`、`Cancel`。先看 `eventCode`，再看对应对象的 `status`。
+`eventCode` values: `Verify`, `Identify`, `Payment`, `Capture`, `Refund`, `Cancel`. Look at `eventCode` first, then the `status` of the corresponding object.
 
 ```json
 {
@@ -37,55 +37,55 @@
 }
 ```
 
-### 卡（paymentMethod.type = card）
+### Card (paymentMethod.type = card)
 
-| payment.status | 含义与处理 |
+| payment.status | Meaning and handling |
 |---|---|
-| `captured` | 交易成功 |
-| `verified` | 3DS 完成，等待 `captured` |
-| `authorized` | 授权完成，等待 `captured`；Direct API 请求没传 `captureAfterHours:"0"` 时必须自己调用 Capture（Drop-in / LinkPay 由商户配置决定，见 `variants/drop-in.md`） |
-| `identified` | 身份验证完成，按业务继续 |
-| `declined` | 失败，展示 `failureCode`/`failureReason` |
-| `verify_declined` | 3DS 失败；（Direct API）若请求为 `allowAuthentication=true` 且 `authentication.preference="preferred"`，之后可能收到 `authorized`（等 `captured`）或 `declined`；其它情况视为最终失败。Drop-in / LinkPay 没有这两个请求字段，按最终失败处理并查询确认 |
-| `identify_declined` | 身份验证失败，最终失败 |
+| `captured` | Transaction succeeded |
+| `verified` | 3DS completed, waiting for `captured` |
+| `authorized` | Authorization completed, waiting for `captured`; if the Direct API request did not pass `captureAfterHours:"0"` you must call Capture yourself (for Drop-in / LinkPay it is determined by the merchant configuration, see `variants/drop-in.md`) |
+| `identified` | Identity verification completed, continue per the business flow |
+| `declined` | Failed, show `failureCode`/`failureReason` |
+| `verify_declined` | 3DS failed; (Direct API) if the request had `allowAuthentication=true` and `authentication.preference="preferred"`, you may later receive `authorized` (then wait for `captured`) or `declined`; in other cases treat it as a final failure. Drop-in / LinkPay do not have these two request fields; treat it as a final failure and confirm with a query |
+| `identify_declined` | Identity verification failed, final failure |
 
-### 非卡
+### Non-card
 
-`captured` = 成功；`declined` = 失败（看 `failureCode`/`failureReason`）。
+`captured` = success; `declined` = failure (see `failureCode`/`failureReason`).
 
-### 其它事件
+### Other events
 
-| 事件 | 字段 | 成功 | 失败 |
+| Event | Field | Success | Failure |
 |---|---|---|---|
 | Capture | `capture.status` | `capture_successed` | `capture_declined` |
 | Refund | `refund.status` | `refund_successed` | `refund_declined` |
 | Cancel | `cancel.status` | `cancel_successed` | `cancel_declined` |
 
-## interaction 通知（Drop-in / LinkPay 订单）
+## interaction notification (Drop-in / LinkPay orders)
 
-`eventCode` 为 `LinkPay` 或 `Drop-in`。主要字段：`result`、`merchantOrderInfo.merchantOrderID`、`merchantOrderInfo.status`（`Paid` / `Tokenized`）、`transactionInfo`（含 `merchantTransInfo.merchantTransID`，退款要用）、`paymentMethod`（订阅时含 `token`）。
+`eventCode` is `LinkPay` or `Drop-in`. Main fields: `result`, `merchantOrderInfo.merchantOrderID`, `merchantOrderInfo.status` (`Paid` / `Tokenized`), `transactionInfo` (contains `merchantTransInfo.merchantTransID`, which is needed for refunds), `paymentMethod` (contains `token` for subscriptions).
 
-- `Paid`：订单已支付。
-- `Tokenized`：订阅/绑卡 Token 已生成。
+- `Paid`: the order has been paid.
+- `Tokenized`: the subscription/card-binding Token has been generated.
 
-## 处理伪代码
+## Handling pseudocode
 
 ```text
 on POST /webhook:
-    校验来源 IP（可选但推荐）
-    解析 JSON
+    verify source IP (optional but recommended)
+    parse JSON
     key = eventCode + (evoTransID | merchantTransID | merchantOrderID) + status
-    if key 已处理: return "SUCCESS"
-    （关键业务）GET 查询复核 状态/金额/币种
-    在事务里：更新订单状态、记录 key
-    return "SUCCESS"        # 纯文本，不要 JSON
-异常: 记录日志并返回非 200，让 Evonet 重推；不要返回 SUCCESS 后丢事件
+    if key already handled: return "SUCCESS"
+    (key business) GET query to re-check status/amount/currency
+    in a transaction: update order status, record key
+    return "SUCCESS"        # plain text, not JSON
+on exception: log it and return non-200 so Evonet re-pushes; do not return SUCCESS and then drop the event
 ```
 
-## 常见错误
+## Common mistakes
 
-- 返回 JSON（如 `{"ok":true}`）而不是纯文本 `SUCCESS` → Evonet 持续重推。
-- 只信前端回调或 `returnUrl` 跳转就发货。
-- 对 `authorized` 没有后续 Capture，资金不结算。
-- 把 `verify_declined` 一律当失败而忽略 `preferred` 场景。
-- 用 `merchantOrderID` 去退款（应使用交易级 `merchantTransID`）。
+- Returning JSON (such as `{"ok":true}`) instead of plain text `SUCCESS` → Evonet keeps re-pushing.
+- Shipping goods based only on the frontend callback or the `returnUrl` redirect.
+- No subsequent Capture for `authorized`, so the funds are not settled.
+- Treating every `verify_declined` as a failure and ignoring the `preferred` scenario.
+- Using `merchantOrderID` to refund (the transaction-level `merchantTransID` should be used).

@@ -1,58 +1,58 @@
-# 沙箱测试
+# Sandbox Testing
 
-> 来源：官方 Test Cards Number、Payment Simulation Tool、Subscription Integration Guide。仅限沙箱（UAT）。
+> Source: official Test Cards Number, Payment Simulation Tool, Subscription Integration Guide. Sandbox (UAT) only.
 
-## 通用
+## General
 
-- 3DS：请求设置 `allowAuthentication: true`；**OTP `123456`**；CVV 任意三位数字。
-- 沙箱账号、密钥由 Evonet 客户经理提供（contact@evonetglobal.com）。
+- 3DS: set `allowAuthentication: true` in the request; **OTP `123456`**; CVV any three digits.
+- Sandbox accounts and keys are provided by the Evonet account manager (contact@evonetglobal.com).
 
-## 测试卡（有效期格式 MMYY，如 12/31 → `1231`）
+## Test cards (expiry format MMYY, e.g. 12/31 → `1231`)
 
-| 卡组 | 成功（无 3DS） | 3DS 无感成功 | 3DS 挑战成功 |
+| Card scheme | Success (no 3DS) | 3DS frictionless success | 3DS challenge success |
 |---|---|---|---|
-| Visa | 4895330111111119 / 4012001037141112（1227）/ 4835830052621912 | 4682361588139983 | 4682365000853915 |
+| Visa | 4895330111111119 / 4012001037141112 (1227) / 4835830052621912 | 4682361588139983 | 4682365000853915 |
 | Mastercard | 5204740000001002 / 5204730000001003 / 5413330002001445 | 5400420600108117 | 5400420600108125 |
-| UnionPay | 6250946000000016 | 6250947000000014（1233） | 6250940500000006（1233） |
+| UnionPay | 6250946000000016 | 6250947000000014 (1233) | 6250940500000006 (1233) |
 | JCB | 3567150051398107 | 3566703331361203 | 3566703331361211 |
 | American Express | 340528001680007 | 374245001741007 | 374245001741015 |
 | Diners | 6011240800002301 | 6011208811516122 | 6011208811516130 |
 
-触发失败：
+Triggering failures:
 
-- **3DS 无感失败**：用无感卡并输入**错误有效期**。
-- **3DS 挑战失败**：用挑战卡，**OTP 连续输错 3 次**。
-- **无 3DS 失败**：用无 3DS 卡 + 特殊金额。
+- **3DS frictionless failure**: use a frictionless card and enter a **wrong expiry date**.
+- **3DS challenge failure**: use a challenge card and **enter the wrong OTP 3 times in a row**.
+- **Failure without 3DS**: use a no-3DS card + a special amount.
 
-## 特殊金额（Visa、Mastercard，任意币种）
+## Special amounts (Visa, Mastercard, any currency)
 
-| 金额 | 错误码 | 场景 |
+| Amount | Error code | Scenario |
 |---|---|---|
 | 39.04 | I0004 | Pick up card |
-| 39.51 | I0051 | 余额不足 |
-| 39.61 | I0061 | 超出金额限制 |
-| 39.05 | I0005 | 交易失败 |
-| 39.96 | P0096 | 系统故障 |
-| 39.54 | I0054 | 卡过期/有效期缺失 |
+| 39.51 | I0051 | Insufficient balance |
+| 39.61 | I0061 | Exceeds amount limit |
+| 39.05 | I0005 | Transaction failed |
+| 39.96 | P0096 | System failure |
+| 39.54 | I0054 | Card expired / expiry date missing |
 
-JCB / American Express / Diners 的特殊金额**仅 JPY**生效（如 12100 → I0005、56200 → I0014 等，完整列表见官方文档）。
+Special amounts for JCB / American Express / Diners take effect **for JPY only** (e.g. 12100 → I0005, 56200 → I0014, etc.; see the official docs for the full list).
 
-日本主体的 3DS 重定向 `action.type` 可能是 `redirectUser` 或 `threeDSRedirect`，含义相同。
+The 3DS redirect `action.type` for the Japan entity may be `redirectUser` or `threeDSRedirect`, with the same meaning.
 
-## 非卡支付
+## Non-card payments
 
-用官方 **Payment Simulation Tool** 在沙箱模拟支付完成/失败；钱包订阅授权在沙箱用官方文档给出的测试账号。
+Use the official **Payment Simulation Tool** to simulate payment completion/failure in the sandbox; for wallet subscription authorization, use the test accounts given in the official docs in the sandbox.
 
-## 验收清单
+## Acceptance checklist
 
-- [ ] 成功支付：卡（无 3DS）、卡（3DS 无感）、卡（3DS 挑战）、至少一种钱包
-- [ ] 失败支付：特殊金额失败、3DS 失败；界面展示 `failureReason`
-- [ ] Webhook：收到后返回纯文本 `SUCCESS`；重复通知幂等；模拟丢通知，用 `GET` 兜底
-- [ ] 超时重试：同 `Idempotency-Key` + 同请求体不产生重复交易
-- [ ] 请款：`authorized` → `capture`（若不用 `captureAfterHours:"0"`）
-- [ ] 退款：全额与部分；超额退款被拒（`B0013`）
-- [ ] 取消：`authorized` 交易取消
-- [ ] （订阅）首次拿到 token 并存库；MIT 扣款成功；取消订阅后 token 失效
-- [ ] 日志无完整 SignKey / 卡号
-- [ ] 沙箱与生产配置分离（key、base URL、SDK `environment`）
-- [ ] 上线前与客户经理完成官方 Go-live Checklist
+- [ ] Successful payments: card (no 3DS), card (3DS frictionless), card (3DS challenge), at least one wallet
+- [ ] Failed payments: failure by special amount, 3DS failure; the UI shows `failureReason`
+- [ ] Webhook: return the plain text `SUCCESS` after receiving; duplicate notifications are idempotent; simulate a lost notification and use `GET` as a fallback
+- [ ] Timeout retry: same `Idempotency-Key` + same request body creates no duplicate transaction
+- [ ] Capture: `authorized` → `capture` (if not using `captureAfterHours:"0"`)
+- [ ] Refund: full and partial; over-refund is rejected (`B0013`)
+- [ ] Cancel: cancel an `authorized` transaction
+- [ ] (Subscription) the first time, obtain the token and store it; MIT charge succeeds; the token is invalidated after the subscription is canceled
+- [ ] Logs contain no full SignKey / card numbers
+- [ ] Sandbox and production configs are separated (key, base URL, SDK `environment`)
+- [ ] Complete the official Go-live Checklist with the account manager before going live

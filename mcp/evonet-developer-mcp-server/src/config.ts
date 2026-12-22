@@ -4,14 +4,14 @@ export interface EvonetConfig {
   keyId: string;
   signKey: string;
   environment: Environment;
-  /** 覆盖默认 API 根地址。UAT 默认沙箱；PROD 默认官方生产地址。 */
+  /** Overrides the default API base URL. UAT defaults to the sandbox; PROD defaults to the official production URL. */
   baseUrl?: string;
   webhook?: string;
   returnUrl?: string;
 }
 
 export const SANDBOX_BASE_URL = 'https://sandbox.evonetonline.com';
-/** 官方 Migration Guide 中给出的生产地址；以客户经理下发的为准 */
+/** Production URL given in the official Migration Guide; the one provided by your account manager takes precedence */
 export const PROD_BASE_URL = 'https://api.evonetonline.com';
 
 export function resolveBaseUrl(config: EvonetConfig): string {
@@ -19,7 +19,7 @@ export function resolveBaseUrl(config: EvonetConfig): string {
   return url.replace(/\/+$/, '');
 }
 
-/** 凭据只从环境变量读取：不接受对话传入，也不写入磁盘。 */
+/** Credentials are read from environment variables only: they are never accepted from the conversation and never written to disk. */
 export function loadConfig(): EvonetConfig | null {
   const keyId = process.env.EVONET_KEY_ID;
   const signKey = process.env.EVONET_SIGN_KEY;

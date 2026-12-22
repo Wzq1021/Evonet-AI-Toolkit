@@ -1,14 +1,14 @@
-// 由 Evonet 官方 Result Code 文档（https://developer.evonetonline.com/docs/result-code）整理生成，共 221 条。
+// Compiled from the official Evonet Result Code documentation (https://developer.evonetonline.com/docs/result-code), 221 entries in total.
 
 export interface ResultCodeInfo { section: string; message: string; advice: string }
 
 export const RESULT_CODE_CATEGORIES: Record<string, string> = {
-  M: "Merchant Profile Related issue（商户配置问题）",
-  N: "iNvalid integration（接入/请求不合法）",
-  E: "Error from the API status and handling（接口状态与处理错误）",
-  S: "Soft Decline（软拒绝，可重试或更换支付方式）",
-  H: "Hard Decline（硬拒绝，换卡/换支付方式）",
-  R: "Risk declined（风控拒绝）"
+  M: "Merchant Profile Related issue (merchant configuration problem)",
+  N: "iNvalid integration (invalid integration / request)",
+  E: "Error from the API status and handling (API status and handling error)",
+  S: "Soft Decline (can be retried, or another payment method can be used)",
+  H: "Hard Decline (use another card or payment method)",
+  R: "Risk declined (declined by risk control)"
 };
 
 export const RESULT_CODES: Record<string, ResultCodeInfo> = {

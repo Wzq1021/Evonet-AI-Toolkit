@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 
-/** 设置 EVONET_DEBUG_LOG=<文件路径> 后，每次出站调用追加一行脱敏日志。 */
+/** When EVONET_DEBUG_LOG=<file path> is set, one masked log line is appended for every outbound call. */
 const SENSITIVE_KEY = /^(cardnumber|cvc|cvv|securitycode|signkey|authorization|password|secret|accesstoken)$/i;
 
 export function maskCard(v: string): string {
@@ -8,7 +8,7 @@ export function maskCard(v: string): string {
   return digits.length >= 8 ? `${'*'.repeat(digits.length - 4)}${digits.slice(-4)}` : '****';
 }
 
-/** 递归脱敏：卡号留后四位；CVV/密钥/授权头整体替换；token.value 只留末 4 位 */
+/** Recursive masking: card numbers keep the last four digits; CVV/keys/authorization headers are fully replaced; token.value keeps only the last 4 characters */
 export function maskDeep(value: unknown, parentKey = ''): unknown {
   if (Array.isArray(value)) return value.map((v) => maskDeep(v, parentKey));
   if (value && typeof value === 'object') {
@@ -35,6 +35,6 @@ export function writeDebugLog(method: string, endpoint: string, status: number, 
     const line = `[Evonet][${new Date().toISOString()}][${method} ${endpoint}] status=${status} req=${JSON.stringify(maskDeep(req) ?? null)} res=${JSON.stringify(maskDeep(res) ?? null)}\n`;
     fs.appendFileSync(file, line, { mode: 0o600 });
   } catch {
-    /* 日志失败不影响调用 */
+    /* a logging failure must not affect the call */
   }
 }

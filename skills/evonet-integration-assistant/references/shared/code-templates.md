@@ -1,27 +1,27 @@
-# 代码模板
+# Code Templates
 
-> 生成集成代码时以这里为准。凭据一律用占位符并从环境变量读取。
+> When generating integration code, treat this file as the source of truth. Always use placeholders for credentials and read them from environment variables.
 
-## 推荐代码结构
+## Recommended code structure
 
-| 模块 | 内容 |
+| Module | Content |
 |---|---|
-| Evonet 客户端 | 认证头、`DateTime`、幂等键、超时、`callOk`/`isPaid` 判定 |
-| 后端接口 | 建单（`POST /interaction`）、服务端查询确认、Webhook（纯文本 `SUCCESS` + 幂等 + 查询复核）、退款 |
-| 前端页面 | Drop-in 初始化与四个回调；LinkPay 跳转 |
-| `returnUrl` 落地页 | 服务端确认后再展示结果 |
-| 测试 | 对 mock Evonet 的端到端断言，另有对沙箱的连通性测试 |
+| Evonet client | Auth headers, `DateTime`, idempotency key, timeout, `callOk`/`isPaid` checks |
+| Backend endpoints | Create order (`POST /interaction`), server-side query confirmation, Webhook (plain text `SUCCESS` + idempotency + query re-check), refund |
+| Frontend page | Drop-in initialization and the four callbacks; LinkPay redirect |
+| `returnUrl` landing page | Show the result only after server-side confirmation |
+| Tests | End-to-end assertions against a mock Evonet, plus connectivity tests against the sandbox |
 
-任意后端语言（Node.js / Java / Python / Go / PHP 等）都按同一结构实现，必须保留的要点——
+Implement every backend language (Node.js / Java / Python / Go / PHP, etc.) with the same structure. Key points that must be kept:
 
-1. 请求头：`Authorization`(SignKey)、`KeyID`、`SignType: Key-based`、`DateTime`(ISO 8601 带时区)、`Content-Type: application/json`、`Idempotency-Key`。
-2. 金额用字符串、主单位；`merchantTransID` / `merchantOrderID` ≤ 32。
-3. 用 `result.code == "S0000"` 判定调用成功，再看状态；Drop-in/LinkPay 用三要素判定已支付。
-4. Webhook 返回**纯文本** `SUCCESS`；幂等；关键业务查询复核。
-5. 退款用交易号 `merchantTransID`，不是订单号。
-6. 超时重试复用同一个 `Idempotency-Key` 和请求体。
+1. Request headers: `Authorization`(SignKey), `KeyID`, `SignType: Key-based`, `DateTime`(ISO 8601 with time zone), `Content-Type: application/json`, `Idempotency-Key`.
+2. Amounts are strings in major units; `merchantTransID` / `merchantOrderID` ≤ 32.
+3. Use `result.code == "S0000"` to determine that the call succeeded, then check the status; for Drop-in/LinkPay, determine paid by three conditions: `result.code=="S0000"`, `merchantOrderInfo.status=="Paid"` and `transactionInfo.status=="captured"`.
+4. The Webhook returns **plain text** `SUCCESS`; be idempotent; re-check key business matters by querying.
+5. Refund uses the transaction ID `merchantTransID`, not the order ID.
+6. A timeout retry reuses the same `Idempotency-Key` and request body.
 
-## curl 速查
+## curl quick reference
 
 ```bash
 export EVONET_KEY_ID='<KEY_ID>'
@@ -29,7 +29,7 @@ export EVONET_SIGN_KEY='<SIGN_KEY>'
 BASE=https://sandbox.evonetonline.com
 NOW=$(date +%Y-%m-%dT%H:%M:%S%:z)
 
-# 创建 Drop-in / LinkPay 订单（返回 sessionID 与 linkUrl）
+# Create a Drop-in / LinkPay order (returns sessionID and linkUrl)
 curl -sS "$BASE/interaction" \
   -H "Authorization: $EVONET_SIGN_KEY" -H "KeyID: $EVONET_KEY_ID" \
   -H "SignType: Key-based" -H "DateTime: $NOW" \
@@ -42,16 +42,16 @@ curl -sS "$BASE/interaction" \
     "userInfo": {"reference":"user_001","email":"buyer@example.com"}
   }'
 
-# 查询订单结果
+# Query the order result
 curl -sS "$BASE/interaction/orderdemo001" \
   -H "Authorization: $EVONET_SIGN_KEY" -H "KeyID: $EVONET_KEY_ID" \
   -H "SignType: Key-based" -H "DateTime: $NOW" -H "Content-Type: application/json"
 
-# 查询单笔交易
+# Query a single transaction
 curl -sS "$BASE/payment/<merchantTransID>" -H "Authorization: $EVONET_SIGN_KEY" -H "KeyID: $EVONET_KEY_ID" \
   -H "SignType: Key-based" -H "DateTime: $NOW" -H "Content-Type: application/json"
 
-# 请款 / 退款 / 取消（路径相同，仅动作不同）
+# Capture / refund / cancel (same path pattern, only the action differs)
 curl -sS "$BASE/payment/<merchantTransID>/refund" \
   -H "Authorization: $EVONET_SIGN_KEY" -H "KeyID: $EVONET_KEY_ID" \
   -H "SignType: Key-based" -H "DateTime: $NOW" \
@@ -59,17 +59,17 @@ curl -sS "$BASE/payment/<merchantTransID>/refund" \
   -d '{"merchantTransInfo":{"merchantTransID":"refunddemo001","merchantTransTime":"'"$NOW"'"},"transAmount":{"currency":"HKD","value":"10"}}'
 ```
 
-> macOS 自带的 `date` 不支持 `%:z`，可改用 `date +%Y-%m-%dT%H:%M:%S%z` 后手工插入冒号，或用 Node/Python 生成。
+> The `date` bundled with macOS does not support `%:z`. Use `date +%Y-%m-%dT%H:%M:%S%z` and insert the colon manually, or generate it with Node/Python.
 
-## Direct API 请求骨架
+## Direct API request skeleton
 
-字段含义见 `direct-api.md`。卡号只用沙箱测试卡（`test-cards.md`）。
+See `direct-api.md` for field meanings. Use only sandbox test cards (`test-cards.md`) for card numbers.
 
 ```json
 {
-  "merchantTransInfo": { "merchantTransID": "<≤32 唯一>", "merchantTransTime": "<ISO8601>" },
+  "merchantTransInfo": { "merchantTransID": "<≤32, unique>", "merchantTransTime": "<ISO8601>" },
   "transAmount": { "currency": "HKD", "value": "100" },
-  "paymentMethod": { "type": "card", "card": { "cardInfo": { "cardNumber": "<测试卡>", "expiryDate": "1231" } } },
+  "paymentMethod": { "type": "card", "card": { "cardInfo": { "cardNumber": "<test card>", "expiryDate": "1231" } } },
   "captureAfterHours": "0",
   "allowAuthentication": true,
   "returnURL": "https://merchant.example/pay/return",
@@ -87,14 +87,14 @@ EVONET_SDK_ENV=UAT
 PUBLIC_BASE_URL=https://your-public-host.example
 ```
 
-## 代码评审清单（交付前自查）
+## Code review checklist (self-check before delivery)
 
-- [ ] SignKey/KeyID 不在前端、仓库、日志里
-- [ ] 沙箱/生产的 key、base URL、SDK `environment` 分离
-- [ ] 每个写请求有 `Idempotency-Key`，超时重试复用
-- [ ] 以 `result.code == "S0000"` + 状态判定，不以 HTTP 状态判定
-- [ ] 发货/开通以 Webhook 或服务端查询为准，不以前端回调/`returnUrl` 为准
-- [ ] Webhook 纯文本 `SUCCESS`、幂等、失败返回非 200
-- [ ] Direct API：`authorized` 有后续 Capture（或 `captureAfterHours:"0"`）；Drop-in / LinkPay：请款方式由商户配置决定，已列待确认
-- [ ] 退款用 `merchantTransID`，校验累计退款不超过已请款金额
-- [ ] 订阅：token 与 `userInfo.reference` 绑定存库；取消订阅时停用 token
+- [ ] SignKey/KeyID are not in the frontend, repository, or logs
+- [ ] Sandbox/production key, base URL, and SDK `environment` are separated
+- [ ] Every write request has an `Idempotency-Key`, reused on timeout retry
+- [ ] Determine success by `result.code == "S0000"` + status, not by HTTP status
+- [ ] Shipping/provisioning relies on the Webhook or a server-side query, not on frontend callbacks / `returnUrl`
+- [ ] The Webhook returns plain text `SUCCESS`, is idempotent, and returns non-200 on failure
+- [ ] Direct API: `authorized` has a follow-up Capture (or `captureAfterHours:"0"`); Drop-in / LinkPay: the capture mode is determined by the merchant configuration, and is listed as a to-confirm item
+- [ ] Refund uses `merchantTransID`, and verify that cumulative refunds do not exceed the captured amount
+- [ ] Subscription: store the token bound to `userInfo.reference`; disable the token when the subscription is canceled

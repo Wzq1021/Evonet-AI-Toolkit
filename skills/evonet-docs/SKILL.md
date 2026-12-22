@@ -1,38 +1,38 @@
 ---
 name: evonet-docs
-description: 当需要查阅 Evonet 官方开发者文档（developer.evonetonline.com）时使用：按关键词搜索文档、读取某一页的 Markdown 原文、核对字段/接口/结果码/状态。适用于回答 “Evonet 某字段是什么 / 某接口怎么调 / 某错误码什么意思 / 文档里有没有 XX”。关键词：Evonet 文档、API 参考、字段、结果码、llms.txt。 [EN] Use this skill to look up the official Evonet developer docs at developer.evonetonline.com. It searches the llms.txt index, reads a page's Markdown source, and checks fields, endpoints, result codes and statuses. Replies in the user's language (English or Chinese).
+description: Use this skill to look up the official Evonet developer docs at developer.evonetonline.com. It searches the llms.txt index by keyword, reads a page's Markdown source, and checks fields, endpoints, result codes and statuses. Fits questions such as what an Evonet field means, how to call an endpoint, what an error code means, or whether the docs cover a topic. Keywords - Evonet docs, API reference, field, result code, llms.txt. Reply in the user's language (English or Chinese).
 ---
 
 # Evonet Docs
 
-按需查阅 Evonet 官方文档，回答时以文档原文为准，并附上来源 URL。
+Look up the official Evonet documentation on demand. Answers must follow the original text of the docs and include the source URL.
 
-## 数据源
+## Data Sources
 
-- 索引：`https://developer.evonetonline.com/llms.txt`（全部文档页的标题、URL、摘要）
-- 单页原文：把页面 URL 末尾加 `.md`，如 `https://developer.evonetonline.com/docs/result-code.md`、`https://developer.evonetonline.com/reference/post_payment.md`
-- 只访问 `developer.evonetonline.com`，不使用其它站点当作官方依据。
+- Index: `https://developer.evonetonline.com/llms.txt` (title, URL and summary of every doc page)
+- Single-page source: append `.md` to the page URL, e.g. `https://developer.evonetonline.com/docs/result-code.md`, `https://developer.evonetonline.com/reference/post_payment.md`
+- Only access `developer.evonetonline.com`. Do not use any other site as an official source.
 
-## 用法
+## Usage
 
-脚本（零依赖，Node 18+）：
+Script (zero dependencies, Node 18+):
 
 ```bash
-node scripts/evonet-docs.js search "refund merchantTransID"   # 在索引里按关键词找页面
+node scripts/evonet-docs.js search "refund merchantTransID"   # find pages in the index by keyword
 node scripts/evonet-docs.js read https://developer.evonetonline.com/docs/result-code.md
-node scripts/evonet-docs.js read docs/result-code              # 也可只给路径片段
+node scripts/evonet-docs.js read docs/result-code              # a path fragment is also accepted
 ```
 
-不能运行脚本时，直接用网页抓取工具读取上面的 URL。
+If the script cannot be run, read the URLs above directly with a web fetch tool.
 
-## 回答规则
+## Answering Rules
 
-1. 先 `search` 找到相关页，再 `read` 原文，**不凭记忆回答字段、枚举、必填性**。
-2. 引用时给出页面 URL；同一问题在「指南页」和「API 参考页」说法不一致时，以 API 参考（OpenAPI）为准，并指出不一致。
-3. 文档没有的内容，直接说「官方文档未覆盖」，不要推断。例如：Webhook 签名、公开的争议 API。
-4. 不转录文档里的测试账号/密码到代码或仓库。
-5. 页面很长时，只摘与问题相关的部分，不整页粘贴。
+1. Run `search` first to find the relevant page, then `read` the source text. **Do not answer from memory about fields, enumerations or whether a field is required.**
+2. Cite the page URL. If the "guide pages" and the "API reference pages" disagree on the same question, the API reference (OpenAPI) takes precedence, and point out the inconsistency.
+3. If the docs do not cover something, say "not covered by the official documentation" and do not infer. Examples: webhook signatures, a public dispute API.
+4. Do not copy test accounts/passwords from the docs into code or the repository.
+5. For long pages, extract only the parts relevant to the question. Do not paste the whole page.
 
-## 不负责
+## Out of Scope
 
-写集成代码、做方案选型 → 用 `evonet-integration-assistant`。
+Writing integration code and choosing a solution design -> use `evonet-integration-assistant`.

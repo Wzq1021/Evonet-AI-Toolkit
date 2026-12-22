@@ -17,7 +17,7 @@ Let your AI coding assistant build Evonet payment integrations: understand the r
 
 The Skill does the thinking; the MCP does the verifying. Each works on its own; they work best together.
 
-> **Language:** the Skills answer in the language you write to them (English or Chinese). Their reference material (`references/`) is written in Chinese, and the AI translates it when it replies. Tool output from the MCP is currently in Chinese.
+> **Language:** the Skills and the MCP are written in English. The AI answers in the language you write to it (English or Chinese) and writes generated documents (plan, setup guide) in that language too.
 
 ## Quick start
 

@@ -1,49 +1,49 @@
-# 争议 / 拒付（Chargeback）
+# Disputes / chargebacks (Chargeback)
 
-> 来源：官方 Dispute: Merchant Operating Instructions、Evonet Merchant Chargeback and Fraud Monitoring Guideline。仅在用户确认需要争议/拒付能力时读取。
-> 取原文：`https://developer.evonetonline.com/docs/dispute-merchant-operating-instructions.md`、`https://developer.evonetonline.com/docs/evonet-merchant-chargeback-and-fraud-monitoring-guideline.md`。
+> Sources: the official Dispute: Merchant Operating Instructions and the Evonet Merchant Chargeback and Fraud Monitoring Guideline. Read only when the user confirms that dispute/chargeback capability is needed.
+> Original text: `https://developer.evonetonline.com/docs/dispute-merchant-operating-instructions.md`, `https://developer.evonetonline.com/docs/evonet-merchant-chargeback-and-fraud-monitoring-guideline.md`.
 
-## 先说清楚：公开文档里没有争议 API
+## First, to be clear: there is no dispute API in the public docs
 
-官方公开的 API Explorer 里**没有**争议通知、案例查询或抗辩接口。公开的处理方式是在**商户门户**操作（清算管理 › 差错交易）。官方文档提到平台页面可以展示「接口调用记录——如已对接抗辩接口」，说明可能存在对接方式，但**没有公开契约**。
+The official public API Explorer has **no** dispute notification, case query, or defense (representment) API. The publicly documented way to handle disputes is in the **merchant portal** (Settlement Management › Dispute Transactions list; the official docs give this menu path in Chinese only, so the exact English label may differ). The official docs mention that the platform page can show "API call records, if the defense API has been integrated", which suggests an integration method may exist, but **there is no public contract**.
 
-因此：
+Therefore:
 
-- **不要编造**争议相关的回调字段、端点或请求体。
-- 用户要「自动接收拒付通知 / 程序化提交抗辩」时，写进方案文档的**待确认项**：向 Evonet 客户经理索取争议对接文档。
-- 在拿到文档之前，代码层面能做的是：保存足够的**证据材料**（订单、发货/物流、3DS 结果、设备与 IP、客服沟通），并提供内部流程提醒。
+- **Do not invent** dispute-related callback fields, endpoints, or request bodies.
+- When the user wants to "receive chargeback notifications automatically / submit defenses programmatically", put it in the **to-confirm items** of the solution document: ask the Evonet account manager for the dispute integration documentation.
+- Until the documentation is obtained, what the code can do is: preserve sufficient **evidence** (order, shipping/logistics, 3DS result, device and IP, customer service communication), and provide internal process reminders.
 
-## 处理流程（门户）
+## Handling flow (portal)
 
-| 你的选择 | 平台行为 | 资金结果 |
+| Your choice | Platform behavior | Funds outcome |
 |---|---|---|
-| 接受差错 | 抗辩状态直接「抗辩结束」 | 承担该笔差错扣款 |
-| 提交抗辩 | 进入「抗辩中」，收单方据材料向卡组织抗辩 | 取决于卡组织裁决 |
-| 不做任何处理 | 超过截止时间变为「案例完成」 | 等同放弃，承担扣款 |
+| Accept the dispute | Defense status goes straight to "Defense finished" | You bear the deduction for that dispute |
+| Submit a defense | Moves to "In defense"; the acquirer defends to the card scheme based on the materials | Depends on the card scheme's ruling |
+| Do nothing | Becomes "End" after the deadline | Equivalent to giving up; you bear the deduction |
 
-- **截止时间**：Visa / Mastercard / JCB / Diners / Discover / American Express 默认「通知发送当日 + 7 天，当日 00:00:00（UTC+8）」；每笔案例只计算一次，之后不会顺延；实际以 Evonet 差错团队评估为准。门户不直接显示截止时间，用差错列表的「待处理天数」判断。
-- **接受差错不可撤销**。
-- **抗辩材料**：Word / PDF / PNG / JPG，单次最多 5 个，单文件 ≤ 5 MB；按差错的 **Reason Code** 准备（持卡人否认交易 → 授权与 3DS 记录、设备与 IP；商品未收到 → 物流签收与发货记录；商品与描述不符 → 页面截图、规格、退换货政策；重复扣款 → 证明是两笔独立消费）。
-- **状态**：已通知 → 抗辩中 → 资料更新中 / 资料已更新，抗辩继续 → 抗辩结束 / 案例完成（终态）。「资料更新中」**不延长**截止时间。
-- 通知渠道：邮件只是渠道之一，也要登录门户按状态筛选核对（注意垃圾邮件与收件人配置）。
+- **Deadline**: for Visa / Mastercard / JCB / Diners / Discover / American Express the default is "notification day + 7 days, at 00:00:00 (UTC+8) of that day"; it is calculated only once per case and is not extended afterwards; the actual deadline is subject to the Evonet dispute team's assessment. The portal does not show the deadline directly; use "Pending Process Days" in the dispute list to judge.
+- **Accepting a dispute cannot be undone**.
+- **Defense materials**: Word / PDF / PNG / JPG, at most 5 per submission, each file ≤ 5 MB; prepare according to the dispute **Reason Code** (cardholder denies the transaction → authorization and 3DS records, device and IP; goods not received → delivery signature and shipping records; goods not as described → page screenshots, specifications, return and exchange policy; duplicate charge → proof that these were two separate purchases).
+- **Statuses**: Notified → In defense → Document updating / Document updated, continue defensing → Defense finished / End (final states). "Document updating" **does not extend** the deadline.
+- Notification channels: email is only one channel; also log in to the portal and filter by status to check (watch out for spam folders and recipient configuration).
 
-## 商户监控指标（参考）
+## Merchant monitoring metrics (for reference)
 
-Evonet 按 Store ID、自然月、卡组织、市场，每月评估两次（上月整月 + 本月 1–15 日）。
+Evonet evaluates twice a month by Store ID, calendar month, card scheme, and market (the whole previous month + the 1st-15th of the current month).
 
-| 等级 | 拒付+欺诈比例（参考） |
+| Level | Chargeback + fraud ratio (for reference) |
 |---|---|
 | Normal | < 0.5% |
-| Early Warning | ≈ 0.5%–1%，需提交改进计划 |
-| High Risk | > 1%，强制管控并收取超额拒付费 |
-| Critical Risk | > 2% 且 ≤ 3%（且笔数高） |
-| Termination | 显著高于 3% |
+| Early Warning | ≈ 0.5%–1%, an improvement plan must be submitted |
+| High Risk | > 1%, mandatory controls and an excess chargeback fee |
+| Critical Risk | > 2% and ≤ 3% (and a high transaction count) |
+| Termination | Significantly above 3% |
 
-具体措施、阈值以官方指南最新版为准（该指南生效日期 2026-10-23）。
+Specific measures and thresholds are subject to the latest version of the official guideline (this guideline takes effect on 2026-10-23).
 
-## 能帮助降低拒付的工程实践
+## Engineering practices that help reduce chargebacks
 
-- 开启 3DS，并保存 3DS 结果（责任转移，见官方 Liability Shift 文档）。
-- 动态账单描述符（Dynamic Billing Descriptor）让持卡人认得出扣款；订阅场景尤其重要。
-- 订阅：T&C 清晰、续费前通知、取消订阅后立即停用 Token 并保留证据（`variants/subscription-card.md`）。
-- 保存 ARN 查询入口，必要时按官方 Merchant ARN Retrieval Guide 取 ARN。
+- Enable 3DS and save the 3DS result (liability shift, see the official Liability Shift documentation).
+- A Dynamic Billing Descriptor lets cardholders recognize the charge; especially important for subscription scenarios.
+- Subscription: clear T&C, notify before renewal, disable the Token immediately after the subscription is cancelled and keep the evidence (`variants/subscription-card.md`).
+- Keep an ARN lookup entry point and, when needed, retrieve the ARN following the official Merchant ARN Retrieval Guide.

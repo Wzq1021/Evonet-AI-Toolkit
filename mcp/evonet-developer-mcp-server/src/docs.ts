@@ -1,4 +1,4 @@
-// 官方文档查询：只允许访问 developer.evonetonline.com（https）。
+// Official documentation lookup: only developer.evonetonline.com (https) may be accessed.
 const DOCS_HOST = 'developer.evonetonline.com';
 const DOCS_BASE = `https://${DOCS_HOST}`;
 const TIMEOUT_MS = 20_000;
@@ -11,19 +11,19 @@ export interface DocItem {
   summary: string;
 }
 
-/** 校验并规范化文档地址：只接受 https://developer.evonetonline.com 下的路径；自动补 .md */
+/** Validates and normalizes a documentation URL: only paths under https://developer.evonetonline.com are accepted; .md is appended automatically */
 export function normalizeDocUrl(input: string): string {
   const raw = String(input ?? '').trim();
-  if (!raw) throw new Error('请提供文档 URL 或路径');
+  if (!raw) throw new Error('Please provide a documentation URL or path');
   const full = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `${DOCS_BASE}/${raw.replace(/^\/+/, '')}`;
   let u: URL;
   try {
     u = new URL(full);
   } catch {
-    throw new Error(`无效的文档地址：${raw}`);
+    throw new Error(`Invalid documentation URL: ${raw}`);
   }
   if (u.protocol !== 'https:' || u.hostname !== DOCS_HOST || u.username || u.password || (u.port && u.port !== '443')) {
-    throw new Error(`只允许读取 https://${DOCS_HOST} 下的官方文档，已拒绝：${raw}`);
+    throw new Error(`Only official documentation under https://${DOCS_HOST} may be read; rejected: ${raw}`);
   }
   u.hash = '';
   u.search = '';
@@ -33,8 +33,8 @@ export function normalizeDocUrl(input: string): string {
 
 async function fetchText(url: string): Promise<string> {
   const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (res.status >= 300 && res.status < 400) throw new Error(`拒绝跟随重定向：${res.headers.get('location') ?? ''}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}：${url}`);
+  if (res.status >= 300 && res.status < 400) throw new Error(`Refusing to follow redirect: ${res.headers.get('location') ?? ''}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
   return res.text();
 }
 

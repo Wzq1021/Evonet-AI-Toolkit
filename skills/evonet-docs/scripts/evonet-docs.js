@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Evonet 官方文档查询：search / read。零依赖，Node 18+。
-// 仅允许访问 developer.evonetonline.com。
+// Evonet official docs lookup: search / read. Zero dependencies, Node 18+.
+// Only developer.evonetonline.com may be accessed.
 
 const BASE = 'https://developer.evonetonline.com';
 const ALLOWED_HOST = 'developer.evonetonline.com';
@@ -8,11 +8,11 @@ const ALLOWED_HOST = 'developer.evonetonline.com';
 async function get(url) {
   const u = new URL(url);
   if (u.protocol !== 'https:' || u.hostname !== ALLOWED_HOST) {
-    throw new Error(`只允许访问 https://${ALLOWED_HOST}，拒绝：${url}`);
+    throw new Error(`Only https://${ALLOWED_HOST} may be accessed, refused: ${url}`);
   }
   const res = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
-  if (res.status >= 300 && res.status < 400) throw new Error(`拒绝跟随重定向：${res.headers.get('location')}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}：${url}`);
+  if (res.status >= 300 && res.status < 400) throw new Error(`Refusing to follow redirect: ${res.headers.get('location')}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
   return res.text();
 }
 
@@ -36,7 +36,7 @@ function normalizeUrl(arg) {
 
 async function search(query) {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) throw new Error('请提供关键词');
+  if (!terms.length) throw new Error('Please provide a keyword');
   const items = parseIndex(await get(`${BASE}/llms.txt`));
   const scored = items
     .map((it) => {
@@ -47,7 +47,7 @@ async function search(query) {
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 10);
-  if (!scored.length) return '索引里没有匹配项（索引只含标题与摘要；可换关键词，或直接 read 某页再在原文里查）。';
+  if (!scored.length) return 'No matches in the index (the index only contains titles and summaries; try other keywords, or read a page directly and search its source text).';
   return scored.map(({ it }) => `- ${it.title}\n  ${it.url}${it.summary ? `\n  ${it.summary.slice(0, 160)}` : ''}`).join('\n');
 }
 
@@ -57,9 +57,9 @@ async function main() {
   if (cmd === 'search') console.log(await search(arg));
   else if (cmd === 'read' && arg) console.log(await get(normalizeUrl(arg)));
   else {
-    console.error('用法：\n  node evonet-docs.js search <关键词>\n  node evonet-docs.js read <URL 或路径片段>');
+    console.error('Usage:\n  node evonet-docs.js search <keywords>\n  node evonet-docs.js read <URL or path fragment>');
     process.exit(2);
   }
 }
 
-main().catch((e) => { console.error(`错误：${e.message}`); process.exit(1); });
+main().catch((e) => { console.error(`Error: ${e.message}`); process.exit(1); });

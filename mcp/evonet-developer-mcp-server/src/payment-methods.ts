@@ -1,4 +1,4 @@
-// 由 Evonet 官方 Payment Methods Overview 与 paymentMethod & action Flow 文档整理生成。
+// Compiled from the official Evonet Payment Methods Overview and paymentMethod & action Flow documentation.
 
 export interface PaymentMethodInfo { name: string; alias: string; currency: string; min: string; max: string }
 export interface ActionFlow { region: string; methods: string; brands: string; type: string; action: string; handling: string }
@@ -476,7 +476,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "Visa/Mastercard/JCB/American_Express/Diners",
     "type": "card",
     "action": "redirectUser",
-    "handling": "Usually, a redirect flow is required for 3DS handling. Under such a case, the redirect URL will be provided in redirectData.url 通常是非直连卡组的国际卡 3DS 交易情况，需要通过 redirectData.url 跳转后完成支付"
+    "handling": "Usually, a redirect flow is required for 3DS handling. Under such a case, the redirect URL will be provided in redirectData.url. This is usually the case for 3DS transactions of international cards that are not directly connected to the card schemes; payment is completed after redirecting via redirectData.url."
   },
   {
     "region": "Cards - Global",
@@ -484,7 +484,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "Visa/Mastercard/JCB/American_Express/Diners",
     "type": "card",
     "action": "threeDSRedirect",
-    "handling": "This usually occurs during the 3DS process of international card transactions, requiring a redirect to threeDSData.url to complete subsequent operations. 通常出现在国际卡交易 3DS 过程中，需要跳转至 threeDSData.url 来完成后续操作"
+    "handling": "This usually occurs during the 3DS process of international card transactions, requiring a redirect to threeDSData.url to complete subsequent operations."
   },
   {
     "region": "China",
@@ -492,7 +492,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "WeChat_Pay",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
     "region": "China",
@@ -500,7 +500,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "WeChat_Pay",
     "type": "e-wallet",
     "action": "presentQRCode",
-    "handling": "通过 qrData.qrCode 返回的字符串，转换成二维码后，扫码完成支付"
+    "handling": "Convert the string returned in qrData.qrCode into a QR code, and complete the payment by scanning it"
   },
   {
     "region": "China",
@@ -508,7 +508,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "WeChat_Pay",
     "type": "e-wallet",
     "action": "invokeWallet",
-    "handling": "通过 walletData.paymentString 返回的字符串作为入参，调用 WeChat Pay 官方 SDK 完成支付流程"
+    "handling": "Pass the string returned in walletData.paymentString as the input parameter to the official WeChat Pay SDK to complete the payment flow"
   },
   {
     "region": "Hong Kong",
@@ -516,7 +516,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "Alipay",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
     "region": "Hong Kong",
@@ -524,7 +524,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "AlipayHK",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url.通过 redirectData.url 跳转后完成支付 通过 redirectData.url 跳转后完成支付同上 redirectUser 简要处理流程"
+    "handling": "Payment is completed after redirecting via redirectData.url. Same as the redirectUser flow (brief handling procedure)."
   },
   {
     "region": "Hong Kong",
@@ -532,7 +532,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "Octopus",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
     "region": "Japan",
@@ -540,7 +540,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "Paypay/LINE_Pay/Merpay",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
     "region": "Japan",
@@ -548,7 +548,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "Daily_Yamazaki/Family_Mart_JPN/Lawson_JPN/Ministop_JPN/Seicomart/Seven_Eleven_JPN",
     "type": "cash",
     "action": "presentEcontext",
-    "handling": "将 econtext 中的 confirmationCode、expiryDate、instructionURL、paymentCode 展示给顾客，便于完成支付"
+    "handling": "Show the confirmationCode, expiryDate, instructionURL and paymentCode in econtext to the customer so they can complete the payment"
   },
   {
     "region": "Japan",
@@ -556,7 +556,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "Bank_Transfer_JPN",
     "type": "bankTransfer",
     "action": "presentEcontext",
-    "handling": "将 econtext 中的 accountBranchCode、accountBranchName、accountName、accountNumber、accountType、bankID、bankName、instructionURL 展示给顾客，便于完成支付"
+    "handling": "Show the accountBranchCode, accountBranchName, accountName, accountNumber, accountType, bankID, bankName and instructionURL in econtext to the customer so they can complete the payment"
   },
   {
     "region": "Japan",
@@ -564,7 +564,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "PayEasy",
     "type": "bankTransfer",
     "action": "presentEcontext",
-    "handling": "将 econtext 中的 bankID、confirmationCode、customerID、expiryDate、instructionURL 展示给顾客"
+    "handling": "Show the bankID, confirmationCode, customerID, expiryDate and instructionURL in econtext to the customer"
   },
   {
     "region": "Japan",
@@ -572,7 +572,7 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "au/SoftBank/NTT_Docomo",
     "type": "carrierBilling",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
     "region": "Japan",
@@ -580,150 +580,150 @@ export const ACTION_FLOWS: ActionFlow[] = [
     "brands": "Paidy",
     "type": "buyNowPayLater",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Korea 韩国",
+    "region": "Korea",
     "methods": "Korean Local Credit Card/Bank Transfer Korea",
     "brands": "Cards_KOR/Bank_Account_KOR",
     "type": "onlineBanking",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Korea 韩国",
+    "region": "Korea",
     "methods": "PAYCO/Naver Pay/Kakao Pay/Toss Pay",
     "brands": "PAYCO/Naver_Pay/Kakao_Pay/Toss_Pay",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Thailand 泰国",
+    "region": "Thailand",
     "methods": "TrueMoney Wallet/Rabbit Line Pay",
     "brands": "TrueMoney_Wallet/Rabbit_LINE_Pay",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Thailand 泰国",
+    "region": "Thailand",
     "methods": "PromptPay",
     "brands": "PromptPay",
     "type": "e-wallet",
     "action": "presentQRCode",
-    "handling": "将 qrData.qrDownloadURL 的内容提取并展示 QRCode 给顾客查看"
+    "handling": "Extract the content of qrData.qrDownloadURL and show the QR code to the customer"
   },
   {
-    "region": "Thailand 泰国",
+    "region": "Thailand",
     "methods": "Krungsri Online",
     "brands": "Krungsri_Online",
     "type": "onlineBanking",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Thailand 泰国",
+    "region": "Thailand",
     "methods": "Krungsri Online",
     "brands": "Krungsri_Online",
     "type": "onlineBanking",
     "action": "invokeWallet",
-    "handling": "通过 walletData.paymentString 返回的字符串打开 APP schema url"
+    "handling": "Open the app scheme URL using the string returned in walletData.paymentString"
   },
   {
-    "region": "Thailand 泰国",
+    "region": "Thailand",
     "methods": "K PLUS/ SCB Easy Net",
     "brands": "K_PLUS/SCB_Easy_Net",
     "type": "onlineBanking",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Thailand 泰国",
+    "region": "Thailand",
     "methods": "Pay with Points - Citi Rewards Points",
     "brands": "Citi_Points",
     "type": "points",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Singapore 新加坡",
+    "region": "Singapore",
     "methods": "GrabPay",
     "brands": "GrabPay",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Malaysia 马来西亚",
+    "region": "Malaysia",
     "methods": "Mcash/Touch n Go/ShopeePay MY/Boost/GrabPay_MYS/DuitNow/Maybank",
     "brands": "MCash/TNG/ShopeePay_MYS/Boost/GrabPay_MYS/DuitNow/Maybank",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Malaysia 马来西亚",
+    "region": "Malaysia",
     "methods": "FPX",
     "brands": "FPX_Maybank2u/FPX_AffinBank/...",
     "type": "onlineBanking",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Malaysia 马来西亚",
+    "region": "Malaysia",
     "methods": "Seven_Eleven_MYS",
     "brands": "Seven_Eleven_MYS",
     "type": "cash",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Indonesia 印尼",
+    "region": "Indonesia",
     "methods": "BNI VA/Mandiri ATM/...",
     "brands": "BNI_VA/...",
     "type": "bankTransfer",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Indonesia 印尼",
+    "region": "Indonesia",
     "methods": "OVO/DANA/ShopeePay Indonesia",
     "brands": "OVO/DANA/ShopeePay_IDN",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Indonesia 印尼",
+    "region": "Indonesia",
     "methods": "Nobu Bank QRIS",
     "brands": "Nobu_QRIS",
     "type": "e-wallet",
     "action": "presentQRCode",
-    "handling": "通过 qrData.qrCode 返回的字符串，转换成二维码后完成支付"
+    "handling": "Convert the string returned in qrData.qrCode into a QR code to complete the payment"
   },
   {
-    "region": "Indonesia 印尼",
+    "region": "Indonesia",
     "methods": "Akulaku IDN",
     "brands": "Akulaku_IDN",
     "type": "buyNowPayLater",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Philippines 菲律宾",
+    "region": "Philippines",
     "methods": "GCash/BPI",
     "brands": "GCash/BPI",
     "type": "e-wallet",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   },
   {
-    "region": "Philippines 菲律宾",
+    "region": "Philippines",
     "methods": "Akulaku PHL",
     "brands": "Akulaku_PHL",
     "type": "buyNowPayLater",
     "action": "redirectUser",
-    "handling": "Payment is completed after redirecting via redirectData.url. 通过 redirectData.url 跳转后完成支付"
+    "handling": "Payment is completed after redirecting via redirectData.url."
   }
 ];

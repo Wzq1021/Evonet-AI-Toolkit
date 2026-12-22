@@ -1,43 +1,43 @@
-# 订阅、循环扣款与一键支付（卡 / Apple Pay / Google Pay）
+# Subscription, recurring charges and one-click payment (card / Apple Pay / Google Pay)
 
-首次交易是 **CIT（用户发起）**，完成绑定并支付，Evonet 返回 Token（前缀 `pmt_`）；后续是 **MIT（商户发起）**，只需 Token。钱包订阅是另一条流程，见 `variants/subscription-wallet.md`。
+The first transaction is a **CIT (customer-initiated)**: it completes the binding and the payment, and Evonet returns a Token (prefix `pmt_`); subsequent transactions are **MIT (merchant-initiated)** and need only the Token. Wallet subscription is a separate flow, see `variants/subscription-wallet.md`.
 
 ## Choose this branch when
 
-- `scenario` 是 `subscription` / `unscheduled` / `cof`，且支付方式是卡、Apple Pay 或 Google Pay
-- 用户提到 订阅、循环扣款、自动续费、按需代扣、一键支付、记住卡、免密支付
+- `scenario` is `subscription` / `unscheduled` / `cof`, and the payment method is a card, Apple Pay or Google Pay
+- The user mentions subscription, recurring charges, auto-renewal, on-demand charges, one-click payment, remembering the card, or password-free payment
 
 ## Fetch docs before writing code
 
-取不到时重试一次，仍失败就告知用户，不要凭记忆猜 API 契约。
+If a fetch fails, retry once; if it still fails, tell the user and do not guess the API contract from memory.
 
-| 主题 | URL |
+| Topic | URL |
 |---|---|
-| 订阅集成指南（三方案 + Apple/Google + 钱包） | `https://developer.evonetonline.com/docs/subscription-integration-guide.md` |
-| 订阅与循环支付管理（合规要点） | `https://developer.evonetonline.com/docs/manging-subscriptions-recurring-payments.md` |
-| `POST /payment`（MIT 与 `isFirstCITTxn` 等字段） | `https://developer.evonetonline.com/reference/post_payment.md` |
-| `POST /interaction`（Drop-in / LinkPay 首次） | `https://developer.evonetonline.com/reference/post_interaction.md` |
-| `GET /interaction/{id}`（取 Token） | `https://developer.evonetonline.com/reference/get_interaction-merchantorderid.md` |
-| interaction 通知（`Tokenized`） | `https://developer.evonetonline.com/reference/post_interaction-webhook.md` |
-| 迁移其它 PSP 的 Token（如适用） | `https://developer.evonetonline.com/docs/token-migration-from-other-psp.md` |
+| Subscription integration guide (three plans + Apple/Google + wallet) | `https://developer.evonetonline.com/docs/subscription-integration-guide.md` |
+| Managing subscriptions and recurring payments (compliance points) | `https://developer.evonetonline.com/docs/manging-subscriptions-recurring-payments.md` |
+| `POST /payment` (MIT and fields such as `isFirstCITTxn`) | `https://developer.evonetonline.com/reference/post_payment.md` |
+| `POST /interaction` (Drop-in / LinkPay first transaction) | `https://developer.evonetonline.com/reference/post_interaction.md` |
+| `GET /interaction/{id}` (get the Token) | `https://developer.evonetonline.com/reference/get_interaction-merchantorderid.md` |
+| interaction notification (`Tokenized`) | `https://developer.evonetonline.com/reference/post_interaction-webhook.md` |
+| Migrate Tokens from another PSP (if applicable) | `https://developer.evonetonline.com/docs/token-migration-from-other-psp.md` |
 
-## 模型
+## Model
 
-`paymentMethod.recurringProcessingModel`：
+`paymentMethod.recurringProcessingModel`:
 
-| 值 | 含义 |
+| Value | Meaning |
 |---|---|
-| `Subscription` | 订阅（固定周期） |
-| `Unscheduled` | 按需代扣（Auto-debit） |
-| `COF` | 一键支付（Card on File）。**只出现在 `POST /payment` 的枚举里**；`POST /interaction`（Drop-in / LinkPay）的枚举只有 `Subscription` / `Unscheduled` |
+| `Subscription` | Subscription (fixed period) |
+| `Unscheduled` | On-demand charges (Auto-debit) |
+| `COF` | One-click payment (Card on File). **It appears only in the `POST /payment` enum**; the `POST /interaction` (Drop-in / LinkPay) enum has only `Subscription` / `Unscheduled` |
 
-## 首次（三选一）
+## First transaction (choose one of three)
 
-| 方案 | 请求 | 追加字段 |
+| Plan | Request | Additional fields |
 |---|---|---|
 | Direct API | `POST /payment` | `userInfo.reference` + `paymentMethod.recurringProcessingModel` |
-| Drop-in | `POST /interaction` | 同上；前端用 `sessionID` 初始化 |
-| LinkPay | `POST /interaction` | 同上；用户需在页面**勾选同意条款**才会生成 Token |
+| Drop-in | `POST /interaction` | Same as above; the frontend initializes with `sessionID` |
+| LinkPay | `POST /interaction` | Same as above; the user must **tick the agreement to the terms** on the page for a Token to be generated |
 
 ```json
 {
@@ -46,11 +46,11 @@
 }
 ```
 
-响应/通知里取 `paymentMethod.token.value`（`pmt_…`，与 `userInfo.reference` 绑定存库）、`paymentMethod.recurringReference`、`paymentMethod.token.status`（`enabled`）。Drop-in/LinkPay 从 Webhook 或 `GET /interaction` 取 Token；`merchantOrderInfo.status` 为 `Tokenized` 表示 Token 已生成。
+From the response/notification take `paymentMethod.token.value` (`pmt_…`, bind it to `userInfo.reference` and store it), `paymentMethod.recurringReference`, and `paymentMethod.token.status` (`enabled`). For Drop-in/LinkPay, get the Token from the Webhook or `GET /interaction`; `merchantOrderInfo.status` of `Tokenized` means the Token has been generated.
 
-订阅描述类字段（`POST /interaction` 的 `paymentMethod`）：`recurringProcessingPeriod`（day/hour/minute/month/year，用于前端提示）、`recurringProcessingCount`、`recurringPaymentStartDate`、`billingAgreement`、`trialBilling`（`label`、`amount`、`trialProcessingPeriod`、`trialProcessingCount`）。
+Subscription description fields (in `paymentMethod` of `POST /interaction`): `recurringProcessingPeriod` (day/hour/minute/month/year, used for frontend prompts), `recurringProcessingCount`, `recurringPaymentStartDate`, `billingAgreement`, `trialBilling` (`label`, `amount`, `trialProcessingPeriod`, `trialProcessingCount`).
 
-## 后续扣款（MIT，所有方案统一）
+## Subsequent charges (MIT, the same for all plans)
 
 ```json
 POST /payment
@@ -64,39 +64,39 @@ POST /payment
 }
 ```
 
-- `captureAfterHours:"0"` 立即请款；不传则必须手动 Capture。
-- MIT 一般 `allowAuthentication:false`（持卡人不在场）。
-- 每期用新的 `merchantTransID`；重试同一期用同一个 `Idempotency-Key`。
-- 结果同样以 Webhook 为准。
-- Evonet 不替你调度：在 T&C 披露的周期内由你自己的系统触发扣款。
+- `captureAfterHours:"0"` captures immediately; if omitted, a manual Capture is required.
+- MIT normally uses `allowAuthentication:false` (the cardholder is not present).
+- Use a new `merchantTransID` for each period; when retrying the same period, use the same `Idempotency-Key`.
+- The result is likewise determined by the Webhook.
+- Evonet does not schedule charges for you: your own system triggers the charge within the period disclosed in the T&C.
 
-**零额授权**：特殊场景可用 `amount=0` 的 ASI 作首次 CIT（`paymentMethod.isFirstCITTxn=true`）。ASI 及其后续支付的通过率取决于发卡行；ASI 之后的支付发生拒付，责任在商户。
+**Zero-amount authorization**: in special scenarios an ASI with `amount=0` can be used as the first CIT (`paymentMethod.isFirstCITTxn=true`). The approval rate of the ASI and its subsequent payments depends on the issuing bank; if a chargeback occurs on a payment after the ASI, the merchant is liable.
 
-## Apple Pay / Google Pay 订阅
+## Apple Pay / Google Pay subscription
 
-**只支持 Drop-in 和 LinkPay，不支持 Direct API。** 请求结构同上；后续扣款同样 `POST /payment` + token。Google Pay 循环只支持 `Subscription` 与 `Unscheduled`。开通细节见 `variants/wallet-pay.md`。
+**Only Drop-in and LinkPay are supported; Direct API is not supported.** The request structure is the same as above; subsequent charges likewise use `POST /payment` + token. Google Pay recurring supports only `Subscription` and `Unscheduled`. For enablement details see `variants/wallet-pay.md`.
 
-## 合规要点（官方 Managing Subscriptions）
+## Compliance points (official Managing Subscriptions)
 
-- **T&C 必须写清**：扣款频率、订阅时长、变额扣款的计算方式、续费前的通知。Drop-in 可用 SDK `uiOption.TnC` 嵌入；LinkPay / Direct API 需在最终下单前向用户展示。
-- 首次交易建议带 CVC 并做 3DS，以便责任转移。
-- **取消订阅**：立刻删除/停用本地 `pmt_` Token，防止误扣；向用户发送取消确认（邮件/短信）；保留取消请求与通知时间戳（拒付时作为证据）。
-- 可选：调用官方 Delete paymentMethod API 通知 Evonet 循环关系已结束。
+- **The T&C must state clearly**: the charge frequency, the subscription duration, how variable-amount charges are calculated, and the notice before renewal. Drop-in can embed it with the SDK `uiOption.TnC`; for LinkPay / Direct API it must be shown to the user before the final order is placed.
+- For the first transaction, it is recommended to include the CVC and perform 3DS, to obtain liability shift.
+- **Cancel a subscription**: immediately delete/deactivate the local `pmt_` Token to prevent erroneous charges; send the user a cancellation confirmation (email/SMS); keep the cancellation request and the notification timestamps (as evidence in case of a chargeback).
+- Optional: call the official Delete paymentMethod API to notify Evonet that the recurring relationship has ended.
 
-## 代码要点
+## Code points
 
-- Token 与 `userInfo.reference` 绑定存库（加密存储，不入日志）；**用户标识取自服务端会话**，不要信任前端传来的 `userInfo.reference` 或 Token（否则一个用户能扣另一个用户的卡）。
-- 扣款任务要幂等：同一期同一用户只扣一次（`merchantTransID` 按「用户+周期」生成并落库）。
-- 失败重试策略由商户定义（Evonet 不替你重试）；失败原因看 `payment.failureCode` / `failureReason`。
-- 提供「取消订阅」入口并停用 Token。
+- Bind the Token to `userInfo.reference` and store it (encrypted storage, never logged); **take the user identifier from the server-side session**, and do not trust a `userInfo.reference` or Token sent from the frontend (otherwise one user could charge another user's card).
+- Charge jobs must be idempotent: charge a given user only once per period (generate `merchantTransID` from "user + period" and persist it).
+- The failure retry policy is defined by the merchant (Evonet does not retry for you); for the failure reason see `payment.failureCode` / `failureReason`.
+- Provide a "cancel subscription" entry point and deactivate the Token.
 
 ## Guardrails
 
-- 不要在日志里打印 Token 全文。
-- 取消订阅后继续扣款会引发 “Subscription Not Recognized” 类拒付，风险在商户。
-- 订阅 + Direct API + 卡仍受 PCI 门禁约束（`variants/direct-api.md`）。
+- Do not print the full Token in logs.
+- Continuing to charge after a subscription is cancelled causes "Subscription Not Recognized" type chargebacks, and the risk lies with the merchant.
+- Subscription + Direct API + card is still subject to the PCI gate (`variants/direct-api.md`).
 
 ## Do not use this branch when
 
-- 钱包订阅（GCash、DANA、TrueMoney、TNG、Kakao Pay 等）→ `variants/subscription-wallet.md`
-- 只是一次性支付 → 对应的 `drop-in` / `linkpay` / `direct-api`
+- Wallet subscription (GCash, DANA, TrueMoney, TNG, Kakao Pay, etc.) -> `variants/subscription-wallet.md`
+- Only a one-time payment -> the corresponding `drop-in` / `linkpay` / `direct-api`

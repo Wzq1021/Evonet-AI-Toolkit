@@ -12,7 +12,7 @@ This directory holds three independent Skills. Copy the ones you need into your 
 
 There is no onboarding (account opening) Skill: the public Evonet docs describe no account-opening API or flow. To open an account, contact your account manager (contact@evonetglobal.com).
 
-> **Language:** the Skills reply in the language you use (English or Chinese). The reference material under `references/` is written in Chinese; the AI translates it when it answers. Generated plan documents and setup guides follow your language too.
+> **Language:** the Skills are written in English. They reply in the language you use (English or Chinese), and generated plan documents and setup guides follow your language too.
 
 ---
 

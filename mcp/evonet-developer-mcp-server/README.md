@@ -4,7 +4,7 @@
 
 An MCP server that connects your AI coding assistant to the Evonet sandbox payment API. From your IDE you can create Drop-in / LinkPay orders, make payments, query, capture, refund, cancel, request wallet-subscription tokens, and look up test cards, payment methods and result codes, with no hand-written curl.
 
-> Tool descriptions and tool output are currently in Chinese. Your AI assistant reads them and answers in your language.
+> Tool descriptions and tool output are in English. Your AI assistant answers in your language.
 
 ## Status
 

@@ -1,28 +1,28 @@
-# 结果码（Result Code）
+# Result Codes
 
-> 来源：https://developer.evonetonline.com/docs/result-code （221 条，按官方分类整理）。`result.code` 以 **S** 开头且为 `S0000` 表示接口调用成功；其余码看 `result.category`（M/N/E/S/H/R）。
+> Source: https://developer.evonetonline.com/docs/result-code (221 codes, organized by the official categories). A `result.code` that starts with **S** and equals `S0000` means the API call succeeded; for all other codes, look at `result.category` (M/N/E/S/H/R).
 
-## 分类
+## Categories
 
-| Category | 含义 | 处理原则 |
+| Category | Meaning | Handling principle |
 |---|---|---|
-| M | 商户配置问题 | 联系 Evonet 客户经理核对商户/Store/支付方式/币种配置，代码无需重试 |
-| N | 接入不合法 | 修请求（字段缺失/格式/重复 ID/状态不允许），修好再发 |
-| E | 接口状态与处理错误 | 先查询交易当前状态，再决定重试或人工处理 |
-| S | Soft Decline | 可引导用户重试、换卡或换支付方式 |
-| H | Hard Decline | 不要重试同一张卡，提示用户换支付方式 |
-| R | Risk declined | 风控拒绝，不要绕过；联系客户经理了解原因 |
+| M | Merchant configuration issue | Contact the Evonet account manager to check the merchant/Store/payment method/currency configuration; no need to retry in code |
+| N | Invalid integration | Fix the request (missing fields / format / duplicate ID / status not allowed), then resend |
+| E | API state and processing error | First query the current transaction status, then decide whether to retry or handle manually |
+| S | Soft Decline | Guide the user to retry, change card, or change payment method |
+| H | Hard Decline | Do not retry the same card; tell the user to change payment method |
+| R | Risk declined | Declined by risk control, do not bypass; contact the account manager to learn the reason |
 
 
 ## Success
 
-| Code | Message | 建议 |
+| Code | Message | Recommendation |
 |---|---|---|
 | S0000 | Success |  |
 
 ## Merchant Profile Related issue
 
-| Code | Message | 建议 |
+| Code | Message | Recommendation |
 |---|---|---|
 | C0000 | Request resource acquirer ID {XXX} not exist | Please verify that the Acquirer / Merchant / Store / Terminal ID / userReference in the request is correct and that the corresponding resource exists and is active in the Evonet portal. |
 | C0001 | Request resource merchant ID {XXX} not exist | Please verify that the Acquirer / Merchant / Store / Terminal ID / userReference in the request is correct and that the corresponding resource exists and is active in the Evonet portal. |
@@ -55,7 +55,7 @@
 
 ## Invalid integration
 
-| Code | Message | 建议 |
+| Code | Message | Recommendation |
 |---|---|---|
 | V0000 | Field {} invalid format | Please review the error message and verify whether required fields are missing, incorrectly formatted, or contain invalid values. Correct the request and retry. |
 | V0001 | Missing field {} | Please review the error message and verify whether required fields are missing, incorrectly formatted, or contain invalid values. Correct the request and retry. |
@@ -103,7 +103,7 @@
 
 ## Error from the API status and handling
 
-| Code | Message | 建议 |
+| Code | Message | Recommendation |
 |---|---|---|
 | C0004 | Request resource merchantTransID {XXX} not exist | The referenced transaction or resource cannot be found. Please verify the ID used in the request. |
 | C0006 | Request resource vault ID {XXX} not exist | The referenced transaction or resource cannot be found. Please verify the ID used in the request. |
@@ -139,7 +139,7 @@
 
 ## Soft Decline
 
-| Code | Message | 建议 |
+| Code | Message | Recommendation |
 |---|---|---|
 | E0000 | Internal resource not found or validation failed, trace ID: {}, error ID: {} | The system or PSP is temporarily unavailable. Please retry later or use another payment method. |
 | E0001 | Internal resource temporarily unavailable, trace ID: {}, error ID: {} | The system or PSP is temporarily unavailable. Please retry later or use another payment method. |
@@ -206,7 +206,7 @@
 
 ## Hard Decline
 
-| Code | Message | 建议 |
+| Code | Message | Recommendation |
 |---|---|---|
 | I0003 | Invalid merchant | The transaction was declined due to an invalid merchant configuration. Please contact the acquirer or use another payment method. |
 | I0004 | Pick up card (no fraud) | The card is invalid or restricted. Please advise the user to use another card or payment method. |
@@ -261,7 +261,7 @@
 
 ## Risk declined
 
-| Code | Message | 建议 |
+| Code | Message | Recommendation |
 |---|---|---|
 | B0033 | The transaction was rejected for security violation | The transaction was rejected by the risk control system for security reasons. Please use another payment method or contact the issuer. |
 | B0052 | Transaction declined due to risk. Please contact your payment provider for assistance | The transaction was rejected by the risk control system for security reasons. Please use another payment method or contact the issuer. |
