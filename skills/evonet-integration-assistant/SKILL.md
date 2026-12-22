@@ -321,7 +321,7 @@ Evonet 支付集成的统一入口 Skill。Evonet 是面向游戏、AI、SaaS �
 | `references/shared/test-cards.md` | 测试卡、特殊金额、验收清单 |
 | `references/shared/dispute.md` | 争议/拒付（门户流程，无公开 API） |
 | `references/shared/troubleshooting.md` | 按症状排障 |
-| `references/shared/code-templates.md` | 代码结构、curl、评审清单（参考实现：仓库 `examples/node-dropin/`） |
+| `references/shared/code-templates.md` | 代码结构、curl、评审清单 |
 | `references/output/` | 方案文档、Setup Guide、终端摘要模板 |
 | `shared-models/scenario-profile.yaml` | 画像 schema |
 

@@ -108,7 +108,7 @@ evonet-integration-assistant/
 - **强制交付物**：配置、核心代码、客户端工具、测试、运行说明、`SETUP_GUIDE.md`；交付前逐项自查。
 - **如实交代**：已验证 / 未验证 / 待确认三栏分开；官方没写的（如 Webhook 签名、争议 API）明说「未覆盖」。
 
-配套参考实现：仓库根目录 `examples/node-dropin/`；配套 MCP：`mcp/evonet-developer-mcp-server`。
+配套 MCP：`mcp/evonet-developer-mcp-server`。
 
 ## 与 MCP 组合
 

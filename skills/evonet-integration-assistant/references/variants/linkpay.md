@@ -43,7 +43,7 @@ Evonet 托管白标收银台，用户在页面上选择支付方式，商户不�
 
 ## Guardrails
 
-- returnUrl 落地页必须再向**服务端**确认订单状态后再展示结果（参考实现：`examples/node-dropin/public/return.html`）。
+- returnUrl 落地页必须再向**服务端**确认订单状态后再展示结果。
 - 订单过期后链接失效，需用新的 `merchantOrderID` 重建订单。
 - 网络超时重试：复用同一个 `Idempotency-Key` 与同一请求体，避免生成重复订单。
 - 订阅：创建链接时带 `userInfo.reference` 与 `paymentMethod.recurringProcessingModel`；**用户需在 LinkPay 页面勾选同意条款**才会生成 Token（见 `variants/subscription-card.md`）。

@@ -64,8 +64,6 @@ async function confirmOnServer(merchantOrderID) {
 }
 ```
 
-参考实现：仓库 `examples/node-dropin/public/index.html`。
-
 ## 可选：Card BIN 校验
 
 开启 `verifyOption.isVerifyPaymentBrand: true` 后：

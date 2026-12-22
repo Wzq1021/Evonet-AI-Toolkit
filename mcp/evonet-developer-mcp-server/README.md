@@ -147,3 +147,7 @@ npm test        # 可选：本地 mock 冒烟测试
 ## 版本
 
 遵循 Semver。当前 `1.2.0`（凭据改为仅环境变量，移除 `configure_evonet` / `clear_config`；1.1.0 → 1.2.0：新增 `diagnose_payment`、`docs_search`、`docs_read`、`EVONET_DEBUG_LOG`、`docs` 分组。1.0.0 → 1.1.0：相对 1.0.0：补全缺失源文件、`create_interaction` 修正为同时返回 sessionID/linkUrl、新增钱包订阅工具、官方 200+ 结果码、工具分组/只读/生产保护）。
+
+## License
+
+[MIT](../../LICENSE)
