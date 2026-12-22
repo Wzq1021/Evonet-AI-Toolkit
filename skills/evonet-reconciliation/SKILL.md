@@ -1,6 +1,6 @@
 ---
 name: evonet-reconciliation
-description: 当商户要对 Evonet 的对账文件做核对时使用：理解 Activity / Settlement / Miscellaneous 三类对账文件、用 merchantTransID / merchantOrderReference / evoTransID 把商户系统与 Evonet 记录一一对上、处理多账少账、核算到账金额。可运行脚本比对商户流水与 Settlement Detail。关键词：Evonet 对账、reconciliation、Settlement Detail、结算、到账金额、SFTP 对账文件、多账、少账。
+description: 当商户要对 Evonet 的对账文件做核对时使用：理解 Activity / Settlement / Miscellaneous 三类对账文件、用 merchantTransID / merchantOrderReference / evoTransID 把商户系统与 Evonet 记录一一对上、处理多账少账、核算到账金额。可运行脚本比对商户流水与 Settlement Detail。关键词：Evonet 对账、reconciliation、Settlement Detail、结算、到账金额、SFTP 对账文件、多账、少账。 [EN] Use this skill to reconcile Evonet reconciliation files. It explains the Activity, Settlement and Miscellaneous files, matches merchant records to Evonet records by merchantTransID, merchantOrderReference and evoTransID, handles extra and missing records and calculates the amount credited. A script compares merchant records with the Settlement Detail file. Replies in the user's language (English or Chinese).
 ---
 
 # Evonet Reconciliation

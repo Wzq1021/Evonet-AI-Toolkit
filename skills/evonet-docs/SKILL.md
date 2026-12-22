@@ -1,6 +1,6 @@
 ---
 name: evonet-docs
-description: 当需要查阅 Evonet 官方开发者文档（developer.evonetonline.com）时使用：按关键词搜索文档、读取某一页的 Markdown 原文、核对字段/接口/结果码/状态。适用于回答 “Evonet 某字段是什么 / 某接口怎么调 / 某错误码什么意思 / 文档里有没有 XX”。关键词：Evonet 文档、API 参考、字段、结果码、llms.txt。
+description: 当需要查阅 Evonet 官方开发者文档（developer.evonetonline.com）时使用：按关键词搜索文档、读取某一页的 Markdown 原文、核对字段/接口/结果码/状态。适用于回答 “Evonet 某字段是什么 / 某接口怎么调 / 某错误码什么意思 / 文档里有没有 XX”。关键词：Evonet 文档、API 参考、字段、结果码、llms.txt。 [EN] Use this skill to look up the official Evonet developer docs at developer.evonetonline.com. It searches the llms.txt index, reads a page's Markdown source, and checks fields, endpoints, result codes and statuses. Replies in the user's language (English or Chinese).
 ---
 
 # Evonet Docs

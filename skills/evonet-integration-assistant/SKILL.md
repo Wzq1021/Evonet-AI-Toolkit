@@ -1,13 +1,13 @@
 ---
 name: evonet-integration-assistant
-description: 当开发者要设计、实现、评审或排查 Evonet 收款集成时使用：Drop-in、LinkPay、Direct API；卡 / Apple Pay / Google Pay / 本地钱包；订阅、按需代扣、一键支付、3DS、Webhook、请款/退款/取消、争议、沙箱联调与排障。它会理解业务需求、归一化场景、先产出方案文档并等待确认，再生成实现代码；配合 evonet-developer MCP 可在沙箱里验证。关键词：Evonet、EVO Payment、evonetglobal、收款、支付网关、Drop-in、LinkPay、Direct API、支付链接、3DS、订阅、循环扣款、Webhook、Apple Pay、Google Pay、Alipay+。
+description: 当开发者要设计、实现、评审或排查 Evonet 收款集成时使用：Drop-in、LinkPay、Direct API；卡 / Apple Pay / Google Pay / 本地钱包；订阅、按需代扣、一键支付、3DS、Webhook、请款/退款/取消、争议、沙箱联调与排障。它会理解业务需求、归一化场景、先产出方案文档并等待确认，再生成实现代码；配合 evonet-developer MCP 可在沙箱里验证。关键词：Evonet、EVO Payment、evonetglobal、收款、支付网关、Drop-in、LinkPay、Direct API、支付链接、3DS、订阅、循环扣款、Webhook、Apple Pay、Google Pay、Alipay+。 [EN] Use this skill to design, implement, review or troubleshoot Evonet payment integrations (Drop-in, LinkPay, Direct API, cards, Apple Pay, Google Pay, local wallets, subscriptions, 3DS, webhooks, capture, refund, cancel, sandbox testing). It clarifies requirements, writes a plan document and waits for approval before generating code, and works with the evonet-developer MCP to verify in the sandbox. Replies in the user's language (English or Chinese).
 ---
 
 # Evonet Integration Assistant
 
 Evonet 支付集成的统一入口 Skill。Evonet 是面向游戏、AI、SaaS 与电商等行业的全球支付平台，覆盖卡组织（Visa / Mastercard / JCB / AmEx / Diners / UnionPay）、Apple Pay / Google Pay与亚洲各市场的钱包、网银、便利店、银行转账、先买后付等。
 
-**原则：方案优先，不是代码优先。** 先理解并确认方案，再写代码；事实以官方文档为准；没真实跑过的不声称已验证。回复一律用简体中文，技术专有名词与字段名保留英文。
+**原则：方案优先，不是代码优先。** 先理解并确认方案，再写代码；事实以官方文档为准；没真实跑过的不声称已验证。回复语言跟随用户：用户用中文就用简体中文，用户用英文就用英文；技术专有名词与字段名保留英文。方案文档、`SETUP_GUIDE.md` 等交付文件也用用户使用的语言（参考资料是中文，按用户语言转述，不照搬中文原文）。
 
 ## 能力
 

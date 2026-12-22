@@ -1,45 +1,49 @@
 # Evonet Developer MCP Server
 
-把 AI 编码助手连接到 Evonet 沙箱支付 API 的 MCP 服务：在 IDE 里直接创建 Drop-in / LinkPay 订单、发起支付、查询、请款、退款、取消、申请钱包订阅 Token，并查询测试卡、支付方式与错误码，无需手工拼 curl。
+**English** | [简体中文](./README.zh-CN.md)
 
-## 状态说明
+An MCP server that connects your AI coding assistant to the Evonet sandbox payment API. From your IDE you can create Drop-in / LinkPay orders, make payments, query, capture, refund, cancel, request wallet-subscription tokens, and look up test cards, payment methods and result codes, with no hand-written curl.
 
-基于 Evonet **公开 REST API**（`KeyID` + `Key-based` 认证）实现，所有端点与字段取自官方文档 https://developer.evonetonline.com 。
+> Tool descriptions and tool output are currently in Chinese. Your AI assistant reads them and answers in your language.
 
-- ✅ 已实现：连通检查、支付/查询/请款/退款/取消、`/interaction`（Drop-in/LinkPay）、钱包订阅 `/paymentMethod`、测试卡、支付方式（含 action 流程）、200+ 条官方结果码、状态与 Webhook 指南。
-- ⏳ 暂不包含（官方文档未公开相关接口）：OAuth 登录、密钥自动生成与上传、验收测试自动化、争议处理。
-- 验证情况：本仓库的 `npm test` 用本地 mock 的 Evonet 通过真实 MCP stdio 协议验证了全部工具的请求头、请求体、路径与返回；**尚未用真实沙箱账号联调**（需要 Evonet 客户经理提供测试账号）。
+## Status
 
-## 前置条件
+Built on the **public Evonet REST API** (`KeyID` + `Key-based` authentication). All endpoints and fields come from the official docs at https://developer.evonetonline.com.
+
+- ✅ Implemented: connection check, payment / query / capture / refund / cancel, `/interaction` (Drop-in / LinkPay), wallet subscriptions via `/paymentMethod`, test cards, payment methods (with action flows), 200+ official result codes, status and webhook guide.
+- ⏳ Not included (the official docs publish no such APIs): OAuth login, automatic key generation and upload, automated acceptance testing, dispute handling.
+- Verification: `npm test` runs against a local Evonet mock through the real MCP stdio protocol and checks headers, request bodies, paths and responses for all tools. **It has not been tested against a real sandbox account** (that needs a test account from your Evonet account manager).
+
+## Prerequisites
 
 - Node.js 18+
-- 支持 MCP 的 AI 编码助手（Kiro、Cursor、Claude Code、VS Code Copilot 等）
-- Evonet 沙箱凭据：`KeyID`（`kid_...`）与 `SignKey`。联系客户经理获取：contact@evonetglobal.com
+- An MCP-capable AI coding assistant (Kiro, Cursor, Claude Code, VS Code Copilot, etc.)
+- Evonet sandbox credentials: a `KeyID` and a `SignKey`. Ask your account manager: contact@evonetglobal.com
 
-## 安装与构建
+## Install and build
 
 ```bash
 cd mcp/evonet-developer-mcp-server
 npm install
 npm run build
-npm test        # 可选：本地 mock 冒烟测试
+npm test        # optional: local mock smoke test
 ```
 
-产物在 `dist/index.js`。
+The output is `dist/index.js`.
 
-## 配置到 IDE
+## Configure your IDE
 
-**推荐用环境变量传凭据**，这样密钥不会出现在对话里：
+**Pass credentials through environment variables** so keys never appear in the chat:
 
 ```json
 {
   "mcpServers": {
     "evonet-developer": {
       "command": "node",
-      "args": ["/绝对路径/evonet-ai/mcp/evonet-developer-mcp-server/dist/index.js"],
+      "args": ["/absolute/path/to/evonet-ai/mcp/evonet-developer-mcp-server/dist/index.js"],
       "env": {
-        "EVONET_KEY_ID": "<你的 KeyID>",
-        "EVONET_SIGN_KEY": "<你的 SignKey>",
+        "EVONET_KEY_ID": "<your KeyID>",
+        "EVONET_SIGN_KEY": "<your SignKey>",
         "EVONET_ENV": "UAT"
       }
     }
@@ -47,106 +51,106 @@ npm test        # 可选：本地 mock 冒烟测试
 }
 ```
 
-| IDE | 配置文件 |
+| IDE | Configuration file |
 |---|---|
 | Kiro | `.kiro/settings/mcp.json` |
 | Cursor | `.cursor/mcp.json` |
 | Claude Code | `claude_desktop_config.json` / `.mcp.json` |
 | VS Code Copilot | `.vscode/mcp.json` |
 
-**密钥只通过环境变量传入**：MCP 不提供「在对话里配置密钥」的工具，也不把密钥写入磁盘；改了 `env` 后重启 MCP 生效。不要把 KeyID / SignKey 提交进仓库：`mcp.json` 若放在项目里，请加入 `.gitignore`，或放在用户级配置目录。
+**Keys are read from environment variables only.** The MCP has no tool for setting keys in the chat and never writes them to disk. Restart the MCP after changing `env`. Do not commit the KeyID / SignKey: if `mcp.json` lives inside a project, add it to `.gitignore` or keep it in your user-level configuration directory.
 
-### 环境变量
+### Environment variables
 
-| 变量 | 说明 |
+| Variable | Description |
 |---|---|
-| `EVONET_KEY_ID` / `EVONET_SIGN_KEY` | 凭据 |
-| `EVONET_ENV` | `UAT`（默认）或 `PROD` |
-| `EVONET_BASE_URL` | 覆盖 API 根地址。UAT 默认 `https://sandbox.evonetonline.com`；PROD 默认 `https://api.evonetonline.com`（官方 Migration Guide），**以商户门户下发为准** |
-| `EVONET_WEBHOOK_URL` / `EVONET_RETURN_URL` | 默认的异步通知 / 跳转地址 |
-| `EVONET_TOOLS` 或 `--tools=` | 只启用指定工具分组，逗号分隔：`config`、`payments`、`interactions`、`subscriptions`、`reference`、`docs`，默认全部 |
-| `EVONET_READ_ONLY` | `true` 时隐藏所有会创建/修改交易的工具 |
-| `EVONET_ALLOW_PROD_WRITES` | 生产环境下默认**拒绝**写操作；设为 `true` 才放行 |
-| `EVONET_DEBUG_LOG` | 设为文件路径后，每次出站调用追加一行脱敏日志（见「安全」）。默认关闭 |
+| `EVONET_KEY_ID` / `EVONET_SIGN_KEY` | Credentials |
+| `EVONET_ENV` | `UAT` (default) or `PROD` |
+| `EVONET_BASE_URL` | Overrides the API base URL. UAT defaults to `https://sandbox.evonetonline.com`; PROD defaults to `https://api.evonetonline.com` (per the official Migration Guide), **but use the address issued in the Merchant Portal** |
+| `EVONET_WEBHOOK_URL` / `EVONET_RETURN_URL` | Default webhook / return URLs |
+| `EVONET_TOOLS` or `--tools=` | Enable only the listed tool groups, comma-separated: `config`, `payments`, `interactions`, `subscriptions`, `reference`, `docs`. All by default |
+| `EVONET_READ_ONLY` | When `true`, hides every tool that creates or changes transactions |
+| `EVONET_ALLOW_PROD_WRITES` | In production, write operations are **refused** by default; set `true` to allow them |
+| `EVONET_DEBUG_LOG` | Set to a file path to append one masked log line per outbound call (see "Security"). Off by default |
 
-建议只启用你需要的分组，例如只做联调查询：`--tools=reference,interactions` 加 `EVONET_READ_ONLY=true`。
+Enable only the groups you need. For read-only testing, for example: `--tools=reference,interactions` plus `EVONET_READ_ONLY=true`.
 
-## 快速开始
+## Quick start
 
-1. 配好 MCP 后对 Agent 说：「检查 Evonet 沙箱连接」→ 调用 `check_connection`。返回 `C0005`（订单不存在）说明连通且鉴权通过。
-2. 「用测试卡发起一笔 100 HKD 的沙箱支付并开启 3DS」。
-3. 「创建一个 100 HKD 的 Drop-in 订单，并告诉我 sessionID」。
+1. After configuring the MCP, tell your agent: "Check the Evonet sandbox connection" (calls `check_connection`). A `C0005` response (order not found) means you are connected and authenticated.
+2. "Make a 100 HKD sandbox payment with a test card, with 3DS."
+3. "Create a 100 HKD Drop-in order and give me the sessionID."
 
-## 可用工具（19 个）
+## Tools (19)
 
 ### config
 
-| 工具 | 说明 |
+| Tool | Description |
 |---|---|
-| `get_config` | 查看当前配置（signKey 脱敏） |
-| `check_connection` | 只读探测连通性与鉴权（`GET /interaction/{id}`，不创建交易） |
+| `get_config` | Show the current configuration (signKey masked) |
+| `check_connection` | Read-only probe of connectivity and authentication (`GET /interaction/{id}`; creates no transaction) |
 
-### payments（Direct API）
+### payments (Direct API)
 
-| 工具 | 说明 |
+| Tool | Description |
 |---|---|
-| `create_payment` | `POST /payment`：card / e-wallet / token；`allowAuthentication=true` 缺 `returnURL` 会提前报错；返回 `nextStep` 提示 |
+| `create_payment` | `POST /payment`: card / e-wallet / token. Fails early if `allowAuthentication=true` has no `returnURL`; returns a `nextStep` hint |
 | `get_payment` | `GET /payment/{merchantTransID}` |
-| `capture_payment` | 对 authorized 请款 |
-| `refund_payment` | 对 captured 全额/部分退款 |
-| `cancel_payment` | 取消未请款交易 |
-| `diagnose_payment` | 排障（只读）：`kind=payment` 查 `GET /payment/{id}`，`kind=interaction` 查 `GET /interaction/{id}`，返回结论、依据与建议的下一步 |
+| `capture_payment` | Capture an authorized transaction |
+| `refund_payment` | Full or partial refund of a captured transaction |
+| `cancel_payment` | Cancel an uncaptured transaction |
+| `diagnose_payment` | Troubleshooting (read-only): `kind=payment` queries `GET /payment/{id}`, `kind=interaction` queries `GET /interaction/{id}`; returns a verdict, the evidence and the next step |
 
-### interactions（Drop-in / LinkPay）
+### interactions (Drop-in / LinkPay)
 
-| 工具 | 说明 |
+| Tool | Description |
 |---|---|
-| `create_interaction` | `POST /interaction`：一次返回 `sessionID` 与 `linkUrl`；订阅需 `userInfo.reference` + `recurringProcessingModel` |
-| `get_interaction` | 查询订单；`paid` 字段按「S0000 + Paid + captured」三要素计算 |
+| `create_interaction` | `POST /interaction`: returns both `sessionID` and `linkUrl`; subscriptions need `userInfo.reference` + `recurringProcessingModel` |
+| `get_interaction` | Query an order; the `paid` field is true only when `S0000` + `Paid` + `captured` all hold |
 
 ### subscriptions
 
-| 工具 | 说明 |
+| Tool | Description |
 |---|---|
-| `create_payment_method` | 钱包订阅 `POST /paymentMethod`（只申请 Token，不扣款） |
-| `get_payment_method` | 查询 Token 申请结果 |
+| `create_payment_method` | Wallet subscription `POST /paymentMethod` (requests a token only; no charge) |
+| `get_payment_method` | Query the token request result |
 
-### reference（离线，无需凭据）
+### reference (offline, no credentials needed)
 
-| 工具 | 说明 |
+| Tool | Description |
 |---|---|
-| `list_test_cards` | 沙箱测试卡、3DS OTP、特殊金额触发 |
-| `list_payment_methods` | 支付方式、Alias、币种、限额，可按市场筛选，可附带 action 流程 |
-| `explain_result_code` | 官方结果码含义、分类与处理建议 |
-| `get_status_guide` | 状态机、成功判定、Webhook 规则 |
-| `describe_api` | 端点/请求头/三种方案速查 |
+| `list_test_cards` | Sandbox test cards, 3DS OTP and special-amount triggers |
+| `list_payment_methods` | Payment methods, Alias, currencies and limits; filter by market; optionally include action flows |
+| `explain_result_code` | Meaning, category and handling advice for an official result code |
+| `get_status_guide` | Status machine, success rules, webhook rules |
+| `describe_api` | Quick reference: endpoints, headers, the three methods |
 
-### docs（需要访问 developer.evonetonline.com，无需凭据）
+### docs (needs access to developer.evonetonline.com, no credentials)
 
-| 工具 | 说明 |
+| Tool | Description |
 |---|---|
-| `docs_search` | 在官方 `llms.txt` 索引里按关键词找页面（索引只含标题与摘要） |
-| `docs_read` | 读一页官方文档 Markdown 原文；只接受 `https://developer.evonetonline.com` 下的地址，其它域名、`http`、带账号密码的 URL 一律拒绝，不跟随重定向；超过 60000 字符截断 |
+| `docs_search` | Find pages in the official `llms.txt` index by keyword (the index holds titles and summaries only) |
+| `docs_read` | Read the Markdown source of one official doc page. Accepts only addresses under `https://developer.evonetonline.com`; other domains, `http` and URLs with credentials are rejected, redirects are not followed, and output over 60,000 characters is truncated |
 
-`create_*` 工具都支持 `extra` 参数，用来传 `transInitiator`、`tradeInfo`、`authentication`、`metadata` 等未单独列出的字段（不会覆盖核心字段）。
+All `create_*` tools accept an `extra` parameter for fields not listed separately, such as `transInitiator`, `tradeInfo`, `authentication` and `metadata` (it never overrides core fields).
 
-## 已知限制与注意
+## Known limitations
 
-- `POST /interaction` 的官方 OpenAPI 把 `userInfo` 标为必填对象。若沙箱返回缺字段（`V0001`），请补 `userInfo.reference` / `email`。
-- `POST /payment` 的官方 OpenAPI 把 `transInitiator.platform` 等标为必填，而官方最小示例没带；遇到 `V0001` 用 `extra.transInitiator` 补上。
-- 结果判定以 `result.code`（`S0000`）为准，不是 HTTP 状态；`fmtResponse` 已在返回里加了 `resultCode` / `success`。
-- 沙箱里的非卡支付需配合官方 Payment Simulation Tool。
+- The official OpenAPI marks `userInfo` as a required object for `POST /interaction`. If the sandbox reports missing fields (`V0001`), add `userInfo.reference` / `email`.
+- The official OpenAPI marks `transInitiator.platform` and others as required for `POST /payment`, although the minimal official example omits them. On `V0001`, add them through `extra.transInitiator`.
+- Success is decided by `result.code` (`S0000`), not the HTTP status; `fmtResponse` adds `resultCode` / `success` to every response.
+- Non-card payments in the sandbox need the official Payment Simulation Tool.
 
-## 安全
+## Security
 
-- `get_config` 不回显完整 signKey，只显示脱敏值。
-- signKey 只发往你配置的 Evonet 地址（`EVONET_BASE_URL` 或默认官方地址）。请确认 `EVONET_BASE_URL` 指向 Evonet 官方域名。
-- 生产环境默认禁止通过 MCP 创建/修改交易（`EVONET_ALLOW_PROD_WRITES`）。
-- 卡号属敏感数据，仅用沙箱测试卡。默认不记录请求体到磁盘；设置 `EVONET_DEBUG_LOG=<文件>` 后才会把每次出站调用追加到该文件（权限 `0600`），其中卡号只留后四位，CVV / SignKey / 授权头不写入，`token.value` 只留末 4 位。排障完成后请关闭或删除该文件。
+- `get_config` never shows the full signKey, only a masked value.
+- The signKey is sent only to the Evonet address you configure (`EVONET_BASE_URL` or the default official address). Make sure `EVONET_BASE_URL` points to an official Evonet domain.
+- By default the MCP refuses to create or change transactions in production (`EVONET_ALLOW_PROD_WRITES`).
+- Card numbers are sensitive data: use sandbox test cards only. Request bodies are not written to disk by default. With `EVONET_DEBUG_LOG=<file>` set, each outbound call is appended to that file (permissions `0600`); card numbers keep only the last four digits, CVV / SignKey / authorization headers are never written, and `token.value` keeps only its last 4 characters. Turn the log off or delete the file when you finish troubleshooting.
 
-## 版本
+## Versions
 
-遵循 Semver。当前 `1.2.0`（凭据改为仅环境变量，移除 `configure_evonet` / `clear_config`；1.1.0 → 1.2.0：新增 `diagnose_payment`、`docs_search`、`docs_read`、`EVONET_DEBUG_LOG`、`docs` 分组。1.0.0 → 1.1.0：相对 1.0.0：补全缺失源文件、`create_interaction` 修正为同时返回 sessionID/linkUrl、新增钱包订阅工具、官方 200+ 结果码、工具分组/只读/生产保护）。
+Follows Semver. Current version `1.2.0`. Credentials are now read from environment variables only, and `configure_evonet` / `clear_config` were removed. 1.1.0 → 1.2.0: added `diagnose_payment`, `docs_search`, `docs_read`, `EVONET_DEBUG_LOG` and the `docs` group. 1.0.0 → 1.1.0: added the missing source files, fixed `create_interaction` to return both sessionID and linkUrl, added the wallet-subscription tools, the 200+ official result codes, tool groups, read-only mode and production protection.
 
 ## License
 
