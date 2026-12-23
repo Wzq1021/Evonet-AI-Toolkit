@@ -403,9 +403,8 @@ npm run build</pre><button class="cb" type="button" data-copy="c-build">Copy</bu
     <li>A <code>C0005</code> (order not found) response means you are <b>connected and authenticated</b>.</li>
     <li>Then try: <q>Create a 100 HKD Drop-in order and give me the sessionID</q>.</li>
   </ol>
-  <p>Local self-tests that ship with the repository (they do not contact Evonet; they confirm the build works):</p>
-  <div class="code"><div class="cap">Self-test</div><pre id="c-test">cd evonet-ai/mcp/evonet-developer-mcp-server && npm test
-cd ../../examples/node-dropin && node test.js</pre><button class="cb" type="button" data-copy="c-test">Copy</button></div>
+  <p>Local self-test that ships with the repository (it does not contact Evonet; it confirms the build works):</p>
+  <div class="code"><div class="cap">Self-test</div><pre id="c-test">cd evonet-ai/mcp/evonet-developer-mcp-server && npm test</pre><button class="cb" type="button" data-copy="c-test">Copy</button></div>
 
   <h2 id="update">Updating</h2>
   <p>Run <code>git pull</code> in the repository, copy the Skill folders again and rerun <code>npm ci && npm run build</code>. Or symlink the Skill folders from the repository so updates apply automatically.</p>

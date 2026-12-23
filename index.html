@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Evonet AI Toolkit · 用 AI 接入 Evonet 收款</title>
-<meta name="description" content="Evonet AI Toolkit：集成 Skill、Developer MCP 与参考实现。用自然语言描述需求，让 AI 编程工具给出方案、生成 Evonet 收款集成代码，并在沙箱里验证。" />
+<meta name="description" content="Evonet AI Toolkit：三个 Skill（集成、文档、对账）与 Developer MCP 服务。用自然语言描述需求，让 AI 编程工具给出方案、生成 Evonet 收款集成代码，并在沙箱里验证。" />
 <style>
 :root{
   --brand:#247BEA; --brand-d:#0b5d9f; --lift:#88C9FF;
@@ -454,11 +454,10 @@ body.landing{background:#050b18;color:#dbe7f6}
       <thead><tr><th>项目</th><th>方式</th><th>结果</th></tr></thead>
       <tbody>
         <tr><td>MCP 全部工具</td><td><code>npm test</code>：本地模拟 Evonet + 真实 MCP 协议，断言请求头、请求体、路径、diagnose、文档域名白名单、日志脱敏、生产保护、只读、分组</td><td class="st-ok">通过</td></tr>
-        <tr><td>Node 参考实现</td><td>建单 / 服务端确认 / Webhook 幂等 / 退款</td><td class="st-ok">通过</td></tr>
         <tr><td>Skill 引用与官方链接</td><td>内部引用与 46 个官方文档链接逐个校验</td><td class="st-ok">通过</td></tr>
         <tr><td>对账脚本</td><td>用官方公开示例文件核对，汇总金额与独立计算一致</td><td class="st-ok">通过（非真实商户数据）</td></tr>
         <tr><td>真实 Evonet 沙箱联调</td><td>需要客户经理提供沙箱账号</td><td class="st-no">未做</td></tr>
-        <tr><td>在真实 Kiro / Cursor / Claude Code 中安装并完整对话</td><td>见仓库 <code>VERIFY.md</code></td><td class="st-no">未做</td></tr>
+        <tr><td>在真实 Kiro / Cursor / Claude Code 中安装并完整对话</td><td>在你的 AI 工具里安装 Skill 与 MCP，从描述需求一直走到沙箱验证</td><td class="st-no">未做</td></tr>
       </tbody>
     </table></div>
   </div>

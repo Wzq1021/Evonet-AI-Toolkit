@@ -396,6 +396,7 @@ body.landing{background:#050b18;color:#dbe7f6}
   <ul class="plain">
     <li>基于 Evonet 公开 REST API（<code>KeyID</code> + <code>Key-based</code> 认证），端点与字段取自官方文档。</li>
     <li>暂不包含：OAuth 登录、密钥自动生成与上传、验收测试自动化、争议处理。官方文档没有公开这些接口。</li>
+    <li>工具描述和返回内容为英文；AI 助手会按你使用的语言（中文或英文）回复。</li>
     <li>Drop-in / LinkPay 的 <code>POST /interaction</code> 没有 3DS 与请款参数，由商户配置决定；联调时需确认订单最终是 <code>captured</code>。</li>
     <li><b>尚未用真实沙箱账号联调</b>：现有测试用本地模拟的 Evonet 接口，验证的是请求头、请求体、路径与返回处理。</li>
   </ul>

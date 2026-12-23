@@ -396,6 +396,7 @@ body.landing{background:#050b18;color:#dbe7f6}
   <ul class="plain">
     <li>Built on the public Evonet REST API (<code>KeyID</code> + <code>Key-based</code> authentication); endpoints and fields come from the official docs.</li>
     <li>Not included yet: OAuth login, automatic key generation and upload, automated acceptance testing, dispute handling. The official docs do not publish these APIs.</li>
+    <li>Tool descriptions and tool output are in English. Your AI assistant replies in the language you use (English or Chinese).</li>
     <li>For Drop-in / LinkPay, <code>POST /interaction</code> has no 3DS or capture parameters; these are set by merchant configuration. During testing, confirm the order ends up <code>captured</code>.</li>
     <li><b>Not yet tested against a real sandbox account</b>: the current tests use a local mock of the Evonet API and verify headers, request bodies, paths and response handling.</li>
   </ul>

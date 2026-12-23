@@ -344,6 +344,7 @@ body.landing{background:#050b18;color:#dbe7f6}
       <li>向 AI 描述需求时，请说明支付场景（如单笔支付、订阅支付、绑卡支付）、市场与币种，避免模糊表述导致偏差。</li>
       <li>AI 生成的代码仅供参考，<b>务必审查代码逻辑后再部署上线</b>。</li>
       <li>Skill 随 Evonet 官方文档同步整理，建议定期更新到最新版本（见常见问题）。</li>
+      <li>Skill 的内容为英文；AI 会按你使用的语言（中文或英文）回复，生成的方案文档和安装指南也使用你的语言。</li>
       <li>Skill 已按官方文档整理，但<b>尚未用真实 Evonet 沙箱账号联调</b>，见下方「验证情况」。</li>
     </ul>
   </div>
@@ -456,11 +457,9 @@ body.landing{background:#050b18;color:#dbe7f6}
     <thead><tr><th>项目</th><th>方式</th><th>结果</th></tr></thead>
     <tbody>
       <tr><td>MCP 编译与全部工具</td><td><code>npm test</code>：本地 mock Evonet + 真实 MCP 协议，断言请求头、请求体、路径、diagnose、文档域名白名单、调试日志脱敏、生产保护、只读、分组</td><td><b style="color:var(--ok)">通过</b></td></tr>
-      <tr><td>Node 参考实现</td><td>建单 / 服务端确认 / Webhook 幂等 / 退款</td><td><b style="color:var(--ok)">通过</b></td></tr>
       <tr><td>Skill 引用与官方链接</td><td>内部引用与 46 个官方文档链接逐个校验</td><td><b style="color:var(--ok)">通过</b></td></tr>
-      <tr><td>Skill 对话行为</td><td>由子 Agent 按 <code>SKILL.md</code> 演练 Phase 1–3</td><td><b style="color:var(--ok)">通过</b>（非真实 IDE 环境）</td></tr>
       <tr><td>真实 Evonet 沙箱联调</td><td>需要客户经理提供测试账号</td><td><b style="color:var(--warn)">未做</b></td></tr>
-      <tr><td>在真实 Kiro / Cursor / Claude Code 中安装并完整对话</td><td>见仓库 <code>VERIFY.md</code></td><td><b style="color:var(--warn)">未做</b></td></tr>
+      <tr><td>在真实 Kiro / Cursor / Claude Code 中安装并完整对话</td><td>在你的 AI 工具里安装 Skill 与 MCP，从描述需求一直走到沙箱验证</td><td><b style="color:var(--warn)">未做</b></td></tr>
       <tr><td>开发者中心类能力（OAuth、密钥托管、验收自动化）</td><td>依赖 Evonet 未公开的内部接口</td><td><b style="color:var(--dim)">未实现</b></td></tr>
     </tbody>
   </table></div>

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Evonet AI Toolkit · Integrate Evonet payments with AI</title>
-<meta name="description" content="Evonet AI Toolkit: an Integration Skill, a Developer MCP server and a reference implementation. Describe your needs in plain language and let your AI coding tool propose a plan, generate Evonet payment integration code and verify it in the sandbox." />
+<meta name="description" content="Evonet AI Toolkit: three Skills (integration, docs, reconciliation) and a Developer MCP server. Describe your needs in plain language and let your AI coding tool propose a plan, generate Evonet payment integration code and verify it in the sandbox." />
 <style>
 :root{
   --brand:#247BEA; --brand-d:#0b5d9f; --lift:#88C9FF;
@@ -454,11 +454,10 @@ body.landing{background:#050b18;color:#dbe7f6}
       <thead><tr><th>Item</th><th>How</th><th>Result</th></tr></thead>
       <tbody>
         <tr><td>All MCP tools</td><td><code>npm test</code>: a local mock of Evonet plus the real MCP protocol; asserts headers, request bodies, paths, diagnose, the docs domain allowlist, log masking, production protection, read-only mode and tool groups</td><td class="st-ok">Passed</td></tr>
-        <tr><td>Node reference implementation</td><td>Order creation / server-side confirmation / idempotent webhook / refund</td><td class="st-ok">Passed</td></tr>
         <tr><td>Skill references and official links</td><td>Internal references and all 46 official doc links checked one by one</td><td class="st-ok">Passed</td></tr>
         <tr><td>Reconciliation script</td><td>Checked against the official public sample files; totals match an independent calculation</td><td class="st-ok">Passed (not real merchant data)</td></tr>
         <tr><td>Real Evonet sandbox testing</td><td>Needs a sandbox account from your account manager</td><td class="st-no">Not done</td></tr>
-        <tr><td>Installed and used end to end in a real Kiro / Cursor / Claude Code</td><td>See <code>VERIFY.md</code> in the repository</td><td class="st-no">Not done</td></tr>
+        <tr><td>Installed and used end to end in a real Kiro / Cursor / Claude Code</td><td>Install the Skills and the MCP in your AI tool and go from describing the need all the way to sandbox verification</td><td class="st-no">Not done</td></tr>
       </tbody>
     </table></div>
   </div>
