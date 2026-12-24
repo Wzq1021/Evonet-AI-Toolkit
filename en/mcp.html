@@ -310,6 +310,14 @@ body.landing{background:#080f1b;color:#EBF2F9}
 .pick-hint{font-size:12.5px;color:var(--dim);margin-top:10px}
 .flow .n{min-width:0;overflow-wrap:break-word}
 .flow .n code{overflow-wrap:break-word}
+
+.pick button.un{border-style:dashed;color:var(--mut)}
+.pick button.un[aria-checked="true"]{color:#fff}
+.pick-hint{line-height:1.6}
+.tst{display:inline-block;font-size:11.5px;font-weight:700;border-radius:100px;padding:1px 9px;margin-right:4px}
+.tst.t2{background:#e1f6ed;color:var(--ok)}
+.tst.t1{background:var(--info-bg);color:var(--brand-d)}
+.tst.t0{background:var(--warn-bg);color:var(--warn)}
 </style>
 <script>(function(){try{var k="evonet-lang";document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang]");if(a)localStorage.setItem(k,a.getAttribute("data-lang"))});}catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon/favicon-96.png" />
@@ -556,16 +564,16 @@ if('IntersectionObserver' in window){
 "use strict";
 var P=' (project level)',U=' (user level)',OR=' / ';
 var agents=[
- {id:'kiro',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
- {id:'claude',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:', or add it with the <code>claude mcp add</code> command'},
- {id:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml',' (project level, trusted projects only)']],fmt:'toml',note:'. Codex uses TOML, so the configuration below has been converted'},
- {id:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
- {id:'copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json',' (project level, at the workspace root)'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'. The configuration below includes the <code>"type": "stdio"</code> field it expects'},
- {id:'gemini',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
- {id:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'The <code>.windsurf/skills/</code> folder used by older Windsurf versions is still read too.'},
- {id:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'the Cline MCP settings file: in the Cline panel click the MCP Servers icon, open the Configure tab and click Configure MCP Servers (for Cline CLI: <code>~/.cline/data/settings/cline_mcp_settings.json</code>)'},
- {id:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'the TRAE MCP settings: in Settings > MCP click Add > Create Manually and paste it; or create <code>.trae/mcp.json</code> in your project (turn on Enable Project MCP in Settings > MCP first)'},
- {id:'wb',n:'WorkBuddy',dir:null,upload:'WorkBuddy imports Skills through its UI: in the left sidebar open Experts · Skills · Connectors, go to the Skills tab, click Add skill > Upload skill and choose a package of the <code>evonet-ai/skills/evonet-integration-assistant</code> folder.',custom:'a WorkBuddy custom connector: in the left sidebar open Experts · Skills · Connectors > Connectors and click Custom connector in the top right'}
+ {id:'kiro',t:0,tn:'Kiro CLI 3.14.0 was installed, but it needs a signed-in account to read the configuration, so it was not tested; Kiro IDE was not tested. The folder and configuration paths follow the official docs.',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
+ {id:'claude',t:1,tn:'Tested with Claude Code 2.1.357: the MCP health check reports Connected. Loading the Skill can only be confirmed in a signed-in conversation, which was not tested. <b>Note</b>: a project-level <code>.mcp.json</code> must be approved in Claude Code the first time.',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:', or add it with the <code>claude mcp add</code> command'},
+ {id:'codex',t:2,tn:'Tested with Codex CLI 0.180.0: all 3 Skills were discovered and the MCP server was started.',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml',' (project level, trusted projects only)']],fmt:'toml',note:'. Codex uses TOML, so the configuration below has been converted'},
+ {id:'cursor',t:0,tn:'Cursor is a desktop app and was not tested. The folder and configuration paths follow the official docs.',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
+ {id:'copilot',t:1,tn:'Tested with GitHub Copilot CLI 1.0.129: all 3 Skills were discovered and the MCP configuration was read; the MCP connection needs a signed-in session and was not tested. Copilot in VS Code was not tested. <b>Note</b>: a project-level <code>.mcp.json</code> loads only in a trusted folder.',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json',' (project level, at the workspace root)'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'. The configuration below includes the <code>"type": "stdio"</code> field it expects'},
+ {id:'gemini',t:2,tn:'Tested with Gemini CLI 0.74.1: all 3 Skills were discovered and MCP reports Connected. <b>Note</b>: the current folder must be trusted, otherwise neither the Skills nor MCP load.',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
+ {id:'devin',t:1,tn:'Tested with Devin CLI 3000.18.2: all 3 Skills were discovered and the MCP configuration was read; the MCP connection needs sign-in and was not tested. The Windsurf / Devin desktop app was not tested.',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'The <code>.windsurf/skills/</code> folder used by older Windsurf versions is still read too.'},
+ {id:'cline',t:1,tn:'Tested with Cline CLI 3.0.77: all 3 Skills were discovered and the MCP configuration was read; the MCP connection needs sign-in and was not tested. The Cline extension for VS Code was not tested. <b>Note</b>: trust the workspace the first time.',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'the Cline MCP settings file: in the Cline panel click the MCP Servers icon, open the Configure tab and click Configure MCP Servers (for Cline CLI: <code>~/.cline/data/settings/cline_mcp_settings.json</code>)'},
+ {id:'trae',t:0,tn:'TRAE is a desktop app and was not tested. The folder and configuration steps follow the official docs.',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'the TRAE MCP settings: in Settings > MCP click Add > Create Manually and paste it; or create <code>.trae/mcp.json</code> in your project (turn on Enable Project MCP in Settings > MCP first)'},
+ {id:'wb',t:0,tn:'WorkBuddy is a desktop app and was not tested. The import steps follow the official docs; the docs do not say which package format (for example zip) the upload expects.',n:'WorkBuddy',dir:null,upload:'WorkBuddy imports Skills through its UI: in the left sidebar open Experts · Skills · Connectors, go to the Skills tab, click Add skill > Upload skill and choose a package of the <code>evonet-ai/skills/evonet-integration-assistant</code> folder.',custom:'a WorkBuddy custom connector: in the left sidebar open Experts · Skills · Connectors > Connectors and click Custom connector in the top right'}
 ];
 var map={};agents.forEach(function(a){map[a.id]=a});
 function mcpHtml(a){
@@ -583,14 +591,14 @@ function mount(el,cur,cb){
   el.innerHTML='';
   agents.forEach(function(a){
     var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');
-    b.setAttribute('aria-checked',a.id===cur?'true':'false');b.textContent=a.n;
+    b.setAttribute('aria-checked',a.id===cur?'true':'false');b.textContent=a.n;if(a.t===0)b.className='un';
     b.addEventListener('click',function(){cb(a)});
     el.appendChild(b);
   });
-  if(!el.nextElementSibling||!el.nextElementSibling.classList.contains('pick-hint')){
-    var h=document.createElement('div');h.className='pick-hint';h.textContent='Folder and configuration paths may change between tool versions; check the current docs of each tool.';
-    el.parentNode.insertBefore(h,el.nextSibling);
-  }
+  var h=el.nextElementSibling;
+  if(!h||!h.classList.contains('pick-hint')){h=document.createElement('div');h.className='pick-hint';el.parentNode.insertBefore(h,el.nextSibling)}
+  var a=map[cur],L=['Not tested','Partly tested','Tested'];
+  h.innerHTML='<span class="tst t'+a.t+'">'+L[a.t]+'</span> '+a.tn+'<br>None of the tools has been run through a full AI conversation (from describing the need to sandbox verification). Folder and configuration paths may change between tool versions; check the current docs of each tool.';
 }
 window.EvoPick={agents:agents,map:map,mcpHtml:mcpHtml,cfg:cfg,mount:mount};
 })();
