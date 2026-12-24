@@ -300,6 +300,16 @@ body.landing{background:#080f1b;color:#EBF2F9}
   .hero::before,.hero::after,.lp-hero .aur,.grad,.arch .flow-line,.pill i,.caret{animation:none!important}
   .rv{opacity:1;transform:none}
 }
+
+/* AI tool picker (chips) */
+.pickwrap{margin:12px 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{font:inherit;font-size:14px;font-weight:700;padding:8px 18px;border-radius:100px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;transition:.15s;line-height:1.4}
+.pick button:hover{border-color:var(--brand);color:var(--brand)}
+.pick button[aria-checked="true"]{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 8px 24px -12px #2884ec80}
+.pick-hint{font-size:12.5px;color:var(--dim);margin-top:10px}
+.flow .n{min-width:0;overflow-wrap:break-word}
+.flow .n code{overflow-wrap:break-word}
 </style>
 <script>(function(){try{var k="evonet-lang";document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang]");if(a)localStorage.setItem(k,a.getAttribute("data-lang"))});if(!localStorage.getItem(k)){var ls=navigator.languages||[navigator.language||""];var zh=ls.some(function(l){return /^zh/i.test(l)});if(!zh){localStorage.setItem(k,"en");location.replace("en/"+(location.pathname.split("/").pop()||"index.html")+location.hash)}}}catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon/favicon-96.png" />
@@ -327,7 +337,7 @@ body.landing{background:#080f1b;color:#EBF2F9}
 <a class="sr" href="#main">跳到正文</a>
 <header class="top"><div class="in">
   <a href="index.html" aria-label="Evonet AI Toolkit"><svg role="img" aria-label="Evonet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 685 151" fill="none"><g clip-path="url(#clip0_253_582)"><path d="M664.923 150.148C657.615 150.148 651.184 148.989 645.63 146.67C640.076 144.352 635.764 140.513 632.695 135.152C629.772 129.791 628.31 122.546 628.31 113.418V62.779H609.675V42.3495H628.31L631.16 14.0959H654.619V42.3495H684.435V62.779H654.619V113.418C654.619 119.359 655.788 123.416 658.126 125.589C660.465 127.762 664.557 128.849 670.403 128.849H683.558V150.148H664.923Z" fill="white"></path><path d="M552.426 150.106C541.464 150.106 531.745 147.788 523.268 143.152C514.937 138.37 508.36 131.85 503.537 123.591C498.86 115.188 496.521 105.408 496.521 94.2512C496.521 82.9498 498.86 73.0248 503.537 64.4763C508.214 55.9278 514.718 49.2628 523.049 44.4814C531.526 39.5552 541.391 37.092 552.645 37.092C563.315 37.092 572.669 39.4827 580.708 44.2641C588.892 48.9006 595.177 55.1309 599.562 62.9549C604.093 70.779 606.358 79.6173 606.358 89.4698C606.358 90.9187 606.358 92.5125 606.358 94.2512C606.358 95.9899 606.212 97.8735 605.92 99.9019H515.595V83.1671H579.831C579.392 75.1982 576.615 68.9679 571.5 64.4763C566.384 59.8398 560.026 57.5216 552.426 57.5216C547.018 57.5216 541.976 58.7531 537.299 61.2163C532.768 63.5345 529.114 67.1568 526.337 72.083C523.706 76.8644 522.391 83.0222 522.391 90.5565V96.8592C522.391 103.524 523.706 109.247 526.337 114.029C528.968 118.81 532.549 122.505 537.08 125.113C541.757 127.576 546.799 128.808 552.207 128.808C558.199 128.808 563.242 127.504 567.334 124.895C571.427 122.143 574.496 118.448 576.542 113.811H603.289C601.243 120.766 597.808 126.996 592.985 132.502C588.308 137.863 582.535 142.137 575.665 145.325C568.796 148.513 561.049 150.106 552.426 150.106Z" fill="white"></path><path d="M378.631 150.148V42.3492H401.212L403.404 59.7361H404.281C407.935 53.5058 412.758 48.652 418.751 45.1746C424.889 41.5523 432.417 39.7412 441.332 39.7412C450.102 39.7412 457.629 41.6248 463.913 45.3919C470.198 49.0142 475.021 54.52 478.383 61.9094C481.744 69.1539 483.425 78.1371 483.425 88.859V150.148H457.336V91.467C457.336 81.9043 455.29 74.5873 451.198 69.5161C447.251 64.3001 441.113 61.6921 432.782 61.6921C427.374 61.6921 422.551 62.9961 418.312 65.6041C414.22 68.2121 410.932 71.9793 408.447 76.9055C406.108 81.6869 404.939 87.555 404.939 94.5097V150.148H378.631Z" fill="white"></path><path d="M308.769 150.106C298.391 150.106 289.037 147.716 280.706 142.934C272.375 138.153 265.725 131.56 260.756 123.157C255.933 114.608 253.521 104.756 253.521 93.5992C253.521 82.4427 255.933 72.5901 260.756 64.0416C265.725 55.4931 272.375 48.9006 280.706 44.2641C289.183 39.4827 298.611 37.092 308.988 37.092C319.511 37.092 328.938 39.4827 337.269 44.2641C345.6 48.9006 352.177 55.4931 357 64.0416C361.97 72.5901 364.454 82.4427 364.454 93.5992C364.454 104.756 361.97 114.608 357 123.157C352.177 131.56 345.527 138.153 337.05 142.934C328.719 147.716 319.292 150.106 308.769 150.106ZM308.769 128.59C314.03 128.59 318.78 127.286 323.019 124.678C327.403 122.07 330.911 118.231 333.542 113.159C336.319 107.943 337.708 101.423 337.708 93.5992C337.708 85.7751 336.392 79.2551 333.761 74.039C331.131 68.823 327.623 64.9834 323.238 62.5203C318.853 59.9122 314.176 58.6082 309.207 58.6082C304.091 58.6082 299.341 59.9122 294.957 62.5203C290.572 64.9834 286.991 68.823 284.214 74.039C281.583 79.2551 280.268 85.7751 280.268 93.5992C280.268 101.423 281.583 107.943 284.214 113.159C286.991 118.231 290.499 122.07 294.737 124.678C299.122 127.286 303.799 128.59 308.769 128.59Z" fill="white"></path><path d="M174.622 150.148L138.448 42.3494H166.072L193.476 132.109H194.573L221.977 42.3494H249.162L212.988 150.148H174.622Z" fill="white"></path><path d="M53.1006 123.697H124.969V150.188H26.5508V88.376H53.1006V123.697ZM26.5508 88.376H0V61.8848H26.5508V88.376ZM124.786 88.376H53.1006V61.8848H124.786V88.376ZM124.787 26.126H53.1006V61.8848H26.5508V0.0722656H46.2031V0H124.787V26.126Z" fill="white"></path></g><defs><clipPath id="clip0_253_582"><rect width="685" height="151" fill="white"></rect></clipPath></defs></svg></a>
-  <div class="r"><a href="index.html">概览</a><a href="skill.html" class="cur">集成 Skill</a><a href="mcp.html">开发者 MCP</a><a href="https://developer.evonetonline.com" target="_blank" rel="noopener">开发者中心</a><a href="https://github.com/Wzq1021/Evonet-AI-Toolkit" target="_blank" rel="noopener">GitHub</a><a class="lang" href="en/skill.html" hreflang="en" lang="en" data-lang="en" title="Switch to English" aria-label="语言: EN">EN</a><a class="cta" href="skill.html#download">开始安装</a></div>
+  <div class="r"><a href="index.html">概览</a><a href="skill.html" class="cur">集成 Skill</a><a href="mcp.html">开发者 MCP</a><a href="https://developer.evonetonline.com" target="_blank" rel="noopener">开发者中心</a><a href="https://github.com/Wzq1021/Evonet-AI-Toolkit" target="_blank" rel="noopener">GitHub</a><a class="lang" href="en/skill.html" hreflang="en" lang="en" data-lang="en" title="Switch to English" aria-label="语言: EN">EN</a></div>
 </div></header>
 
 <div class="hero" id="top"><div class="in">
@@ -416,7 +426,7 @@ body.landing{background:#080f1b;color:#EBF2F9}
   <div class="flow">
     <div class="n"><b>1 澄清需求</b>市场、币种、支付方式、场景；能推断的不重复问</div>
     <div class="n"><b>2 选型与校验</b>三种方式中选一个并说明理由；拦住不合法的组合</div>
-    <div class="n gate"><b>3 方案文档 · 等你确认</b>生成 <code style="background:rgba(255,255,255,.12);color:#dbe8f7">EVONET_INTEGRATION_PLAN.md</code>，未确认不写代码</div>
+    <div class="n gate"><b>3 方案文档 · 等你确认</b>生成 <code style="background:rgba(255,255,255,.12);color:#dbe8f7">EVONET_<wbr>INTEGRATION_<wbr>PLAN.md</code>，未确认不写代码</div>
     <div class="n"><b>4 实现</b>先取官方文档，再生成代码、测试与 <code>SETUP_GUIDE.md</code></div>
     <div class="n"><b>5 评审 / 排障</b>检查现有集成，或按错误码与症状定位问题</div>
   </div>
@@ -532,6 +542,77 @@ body.landing{background:#080f1b;color:#EBF2F9}
 <div class="fb">© 2026 Evonet. All rights reserved.</div>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1500)}
+function copy(text){
+  function fb(){var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('已复制')}catch(e){toast('复制失败，请手动选择')}document.body.removeChild(a)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){toast('已复制')},fb)}else fb()
+}
+document.addEventListener('click',function(e){var b=e.target.closest('.cb');if(b){copy(document.getElementById(b.dataset.copy).textContent)}});
+/* 滚动渐显：落地页用 .rv 显式标注；文档页自动给正文块加上 */
+if(!document.body.classList.contains('landing')){
+  [].forEach.call(document.querySelectorAll('main > h2, main > .tw, main > .note, main > .cards, main > .code, main > .steps, main > details, main > .flow'),function(el){el.classList.add('rv')});
+}
+var rvs=[].slice.call(document.querySelectorAll('.rv'));
+if('IntersectionObserver' in window&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+  rvs.forEach(function(el){ro.observe(el)});
+}else rvs.forEach(function(el){el.classList.add('in')});
+if('IntersectionObserver' in window){
+  var links=[].slice.call(document.querySelectorAll('#tocl a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&map[e.target.id]){links.forEach(function(l){l.classList.remove('on')});map[e.target.id].classList.add('on')}})},{rootMargin:'-20% 0px -70% 0px'});
+  Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)so.observe(el)});
+}
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var P='（项目级）',U='（用户级）',OR=' / ';
+var agents=[
+ {id:'kiro',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
+ {id:'claude',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:'，也可以用 <code>claude mcp add</code> 命令添加'},
+ {id:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml','（项目级，仅限受信任的项目）']],fmt:'toml',note:'。Codex 使用 TOML 格式，下方配置已自动转换'},
+ {id:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
+ {id:'copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json','（项目级，放在工作区根目录）'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'。下方配置已按其格式加上 <code>"type": "stdio"</code>'},
+ {id:'gemini',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
+ {id:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'旧版 Windsurf 使用的 <code>.windsurf/skills/</code> 目录也仍会被读取。'},
+ {id:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'Cline 的 MCP 配置文件：在 Cline 面板点 MCP Servers 图标，进入 Configure 标签，点 Configure MCP Servers 打开（Cline CLI 为 <code>~/.cline/data/settings/cline_mcp_settings.json</code>）'},
+ {id:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'TRAE 的 MCP 设置：在 Settings > MCP 中点 Add > Create Manually 粘贴；或在项目里新建 <code>.trae/mcp.json</code>（需先在 Settings > MCP 打开 Enable Project MCP）'},
+ {id:'wb',n:'WorkBuddy',dir:null,upload:'WorkBuddy 通过界面导入 Skill：在左侧栏点 专家·技能·连接器，进入 技能 页签，点 添加技能 > 上传技能，选择 <code>evonet-ai/skills/evonet-integration-assistant</code> 打包后的技能包。',custom:'WorkBuddy 的自定义连接器：在左侧栏 专家·技能·连接器 > 连接器 页签，点右上角 自定义连接器'}
+];
+var map={};agents.forEach(function(a){map[a.id]=a});
+function mcpHtml(a){
+  if(a.custom)return a.custom;
+  return a.mcp.map(function(m){return '<code>'+m[0]+'</code>'+m[1]}).join(OR)+(a.note||'');
+}
+function cfg(a,base){
+  if(a.fmt==='stdio')return base.replace('"command": "node"','"type": "stdio",\n      "command": "node"');
+  if(a.fmt!=='toml')return base;
+  var o=JSON.parse(base).mcpServers,k=Object.keys(o)[0],v=o[k];
+  return '[mcp_servers.'+k+']\ncommand = '+JSON.stringify(v.command)+'\nargs = ['+v.args.map(function(x){return JSON.stringify(x)}).join(', ')+']\n\n[mcp_servers.'+k+'.env]\n'+
+    Object.keys(v.env).map(function(e){return e+' = '+JSON.stringify(v.env[e])}).join('\n');
+}
+function mount(el,cur,cb){
+  el.innerHTML='';
+  agents.forEach(function(a){
+    var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');
+    b.setAttribute('aria-checked',a.id===cur?'true':'false');b.textContent=a.n;
+    b.addEventListener('click',function(){cb(a)});
+    el.appendChild(b);
+  });
+  if(!el.nextElementSibling||!el.nextElementSibling.classList.contains('pick-hint')){
+    var h=document.createElement('div');h.className='pick-hint';h.textContent='目录和配置文件路径可能随工具版本变化，以各工具当前文档为准。';
+    el.parentNode.insertBefore(h,el.nextSibling);
+  }
+}
+window.EvoPick={agents:agents,map:map,mcpHtml:mcpHtml,cfg:cfg,mount:mount};
+})();
+</script>
 
 <script>
 (function(){
@@ -544,16 +625,9 @@ function copy(text){
   function fb(){var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('已复制')}catch(e){toast('复制失败，请手动选择')}document.body.removeChild(a)}
   if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){toast('已复制')},fb)}else fb()
 }
-document.addEventListener('click',function(e){var b=e.target.closest('.cb');if(b){copy($('#'+b.dataset.copy).textContent)}});
 
 /* ---- 下载 Skill：按工具切换 ---- */
-var tools={
- kiro:{n:'Kiro',dir:'.kiro/skills/'},
- claude:{n:'Claude Code',dir:'.claude/skills/'},
- codex:{n:'Codex',dir:'.codex/skills/'},
- cursor:{n:'Cursor',dir:null},
- wb:{n:'WorkBuddy',dir:'~/.workbuddy/skills/'}
-};
+var tools=EvoPick.map;
 var dl=[
  {id:'git',t:'通过 GitHub 下载'},
  {id:'link',t:'符号链接（便于更新）'},
@@ -561,7 +635,7 @@ var dl=[
 ];
 var cur='git',agent='kiro';
 function agentSel(){
-  return '<p style="margin:0 0 8px"><label>AI 工具：<select id="agent" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px">'+Object.keys(tools).map(function(k){return '<option value="'+k+'"'+(k===agent?' selected':'')+'>'+tools[k].n+'</option>'}).join('')+'</select></label></p>';
+  return '<div class="pickwrap"><div class="pick" id="pick" role="radiogroup" aria-label="AI 工具"></div></div>';
 }
 function code(cap,id,text){return '<div class="code"><div class="cap">'+cap+'</div><pre id="'+id+'">'+esc(text)+'</pre><button class="cb" type="button" data-copy="'+id+'">复制</button></div>'}
 function drawDl(){
@@ -572,20 +646,22 @@ function drawDl(){
     h=agentSel()+'<p>从 GitHub 仓库下载 Skill 文件，把 <code>evonet-integration-assistant/</code> 文件夹放入工具的 skills 目录'+(t.dir?'，例如 <code>'+t.dir+'evonet-integration-assistant/</code>':'')+'。</p>';
     if(t.dir){
       h+=code('在你的项目文件夹中运行','c-git','git clone '+REPO+' evonet-ai\nmkdir -p '+t.dir+'\ncp -r evonet-ai/skills/evonet-integration-assistant '+t.dir);
-      if(agent==='kiro')h+='<p>想让所有项目都能用，把目标目录换成用户目录 <code>~/.kiro/skills/</code>。</p>';
+      h+='<p>想让所有项目都能用，把目标目录换成用户目录 <code>'+t.home+'</code>。</p>';
+      if(t.skillNote)h+='<p>'+t.skillNote+'</p>';
     }else{
       h+=code('克隆仓库','c-git','git clone '+REPO+' evonet-ai');
-      h+='<p>Cursor 的 Skill / 规则目录随版本变化，这里不替你猜路径。请把 <code>evonet-ai/skills/evonet-integration-assistant</code> 整个文件夹放到你当前 Cursor 版本支持的 skills 目录。</p>';
+      h+='<p>'+t.upload+'</p>';
     }
   }else if(cur==='link'){
     h=agentSel()+'<p>只克隆一次，然后用符号链接把仓库里的 Skill 目录挂到项目里；之后 <code>git pull</code> 即可更新。</p>';
+    if(!t.dir){h+='<p>'+t.upload+'</p>'}else
     h+=code('在你的项目文件夹中运行','c-link','git clone '+REPO+' ~/evonet-ai\nmkdir -p '+(t.dir||'<你的 skills 目录>/')+'\nln -s ~/evonet-ai/skills/evonet-integration-assistant '+(t.dir||'<你的 skills 目录>/')+'evonet-integration-assistant');
   }else{
     h='<div class="note warn"><b class="t">尚未验证</b>本仓库的布局（<code>skills/&lt;name&gt;/SKILL.md</code>）与 Agent Skills 约定一致，同类产品用 <code>npx skills add</code> 安装，但<b>我们没有实际跑过这条命令</b>。请先用上面两种方式安装；团队试通后再把这里更新为正式说明。</div>'+
        code('参考（未验证）','c-npx','npx skills add github.com/Wzq1021/Evonet-AI-Toolkit --skill evonet-integration-assistant -a <agent>');
   }
   p.innerHTML=h;
-  var s=$('#agent');if(s)s.addEventListener('change',function(){agent=s.value;drawDl()});
+  var pk=$('#pick');if(pk)EvoPick.mount(pk,agent,function(a){agent=a.id;drawDl()});
 }
 drawDl();
 
@@ -628,13 +704,6 @@ var mt=[
 ];
 $('#tool-body').innerHTML=mt.map(function(t){return '<tr><td>'+t[0]+'</td><td><code>'+t[1]+'</code> <span class="b '+(t[2]?'w">写':'r">读')+'</span></td><td>'+esc(t[3])+'</td></tr>'}).join('');
 
-/* ---- 目录高亮 ---- */
-if('IntersectionObserver' in window){
-  var links=[].slice.call(document.querySelectorAll('#tocl a'));
-  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
-  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&map[e.target.id]){links.forEach(function(l){l.classList.remove('on')});map[e.target.id].classList.add('on')}})},{rootMargin:'-20% 0px -70% 0px'});
-  Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)so.observe(el)});
-}
 })();
 </script>
 </body>

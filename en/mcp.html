@@ -300,6 +300,16 @@ body.landing{background:#080f1b;color:#EBF2F9}
   .hero::before,.hero::after,.lp-hero .aur,.grad,.arch .flow-line,.pill i,.caret{animation:none!important}
   .rv{opacity:1;transform:none}
 }
+
+/* AI tool picker (chips) */
+.pickwrap{margin:12px 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{font:inherit;font-size:14px;font-weight:700;padding:8px 18px;border-radius:100px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;transition:.15s;line-height:1.4}
+.pick button:hover{border-color:var(--brand);color:var(--brand)}
+.pick button[aria-checked="true"]{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 8px 24px -12px #2884ec80}
+.pick-hint{font-size:12.5px;color:var(--dim);margin-top:10px}
+.flow .n{min-width:0;overflow-wrap:break-word}
+.flow .n code{overflow-wrap:break-word}
 </style>
 <script>(function(){try{var k="evonet-lang";document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang]");if(a)localStorage.setItem(k,a.getAttribute("data-lang"))});}catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon/favicon-96.png" />
@@ -327,7 +337,7 @@ body.landing{background:#080f1b;color:#EBF2F9}
 <a class="sr" href="#main">Skip to content</a>
 <header class="top"><div class="in">
   <a href="index.html" aria-label="Evonet AI Toolkit"><svg role="img" aria-label="Evonet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 685 151" fill="none"><g clip-path="url(#clip0_253_582)"><path d="M664.923 150.148C657.615 150.148 651.184 148.989 645.63 146.67C640.076 144.352 635.764 140.513 632.695 135.152C629.772 129.791 628.31 122.546 628.31 113.418V62.779H609.675V42.3495H628.31L631.16 14.0959H654.619V42.3495H684.435V62.779H654.619V113.418C654.619 119.359 655.788 123.416 658.126 125.589C660.465 127.762 664.557 128.849 670.403 128.849H683.558V150.148H664.923Z" fill="white"></path><path d="M552.426 150.106C541.464 150.106 531.745 147.788 523.268 143.152C514.937 138.37 508.36 131.85 503.537 123.591C498.86 115.188 496.521 105.408 496.521 94.2512C496.521 82.9498 498.86 73.0248 503.537 64.4763C508.214 55.9278 514.718 49.2628 523.049 44.4814C531.526 39.5552 541.391 37.092 552.645 37.092C563.315 37.092 572.669 39.4827 580.708 44.2641C588.892 48.9006 595.177 55.1309 599.562 62.9549C604.093 70.779 606.358 79.6173 606.358 89.4698C606.358 90.9187 606.358 92.5125 606.358 94.2512C606.358 95.9899 606.212 97.8735 605.92 99.9019H515.595V83.1671H579.831C579.392 75.1982 576.615 68.9679 571.5 64.4763C566.384 59.8398 560.026 57.5216 552.426 57.5216C547.018 57.5216 541.976 58.7531 537.299 61.2163C532.768 63.5345 529.114 67.1568 526.337 72.083C523.706 76.8644 522.391 83.0222 522.391 90.5565V96.8592C522.391 103.524 523.706 109.247 526.337 114.029C528.968 118.81 532.549 122.505 537.08 125.113C541.757 127.576 546.799 128.808 552.207 128.808C558.199 128.808 563.242 127.504 567.334 124.895C571.427 122.143 574.496 118.448 576.542 113.811H603.289C601.243 120.766 597.808 126.996 592.985 132.502C588.308 137.863 582.535 142.137 575.665 145.325C568.796 148.513 561.049 150.106 552.426 150.106Z" fill="white"></path><path d="M378.631 150.148V42.3492H401.212L403.404 59.7361H404.281C407.935 53.5058 412.758 48.652 418.751 45.1746C424.889 41.5523 432.417 39.7412 441.332 39.7412C450.102 39.7412 457.629 41.6248 463.913 45.3919C470.198 49.0142 475.021 54.52 478.383 61.9094C481.744 69.1539 483.425 78.1371 483.425 88.859V150.148H457.336V91.467C457.336 81.9043 455.29 74.5873 451.198 69.5161C447.251 64.3001 441.113 61.6921 432.782 61.6921C427.374 61.6921 422.551 62.9961 418.312 65.6041C414.22 68.2121 410.932 71.9793 408.447 76.9055C406.108 81.6869 404.939 87.555 404.939 94.5097V150.148H378.631Z" fill="white"></path><path d="M308.769 150.106C298.391 150.106 289.037 147.716 280.706 142.934C272.375 138.153 265.725 131.56 260.756 123.157C255.933 114.608 253.521 104.756 253.521 93.5992C253.521 82.4427 255.933 72.5901 260.756 64.0416C265.725 55.4931 272.375 48.9006 280.706 44.2641C289.183 39.4827 298.611 37.092 308.988 37.092C319.511 37.092 328.938 39.4827 337.269 44.2641C345.6 48.9006 352.177 55.4931 357 64.0416C361.97 72.5901 364.454 82.4427 364.454 93.5992C364.454 104.756 361.97 114.608 357 123.157C352.177 131.56 345.527 138.153 337.05 142.934C328.719 147.716 319.292 150.106 308.769 150.106ZM308.769 128.59C314.03 128.59 318.78 127.286 323.019 124.678C327.403 122.07 330.911 118.231 333.542 113.159C336.319 107.943 337.708 101.423 337.708 93.5992C337.708 85.7751 336.392 79.2551 333.761 74.039C331.131 68.823 327.623 64.9834 323.238 62.5203C318.853 59.9122 314.176 58.6082 309.207 58.6082C304.091 58.6082 299.341 59.9122 294.957 62.5203C290.572 64.9834 286.991 68.823 284.214 74.039C281.583 79.2551 280.268 85.7751 280.268 93.5992C280.268 101.423 281.583 107.943 284.214 113.159C286.991 118.231 290.499 122.07 294.737 124.678C299.122 127.286 303.799 128.59 308.769 128.59Z" fill="white"></path><path d="M174.622 150.148L138.448 42.3494H166.072L193.476 132.109H194.573L221.977 42.3494H249.162L212.988 150.148H174.622Z" fill="white"></path><path d="M53.1006 123.697H124.969V150.188H26.5508V88.376H53.1006V123.697ZM26.5508 88.376H0V61.8848H26.5508V88.376ZM124.786 88.376H53.1006V61.8848H124.786V88.376ZM124.787 26.126H53.1006V61.8848H26.5508V0.0722656H46.2031V0H124.787V26.126Z" fill="white"></path></g><defs><clipPath id="clip0_253_582"><rect width="685" height="151" fill="white"></rect></clipPath></defs></svg></a>
-  <div class="r"><a href="index.html">Overview</a><a href="skill.html">Integration Skill</a><a href="mcp.html" class="cur">Developer MCP</a><a href="https://developer.evonetonline.com" target="_blank" rel="noopener">Development Center</a><a href="https://github.com/Wzq1021/Evonet-AI-Toolkit" target="_blank" rel="noopener">GitHub</a><a class="lang" href="../mcp.html" hreflang="zh-CN" lang="zh-CN" data-lang="zh-CN" title="切换到中文" aria-label="Language: 中文">中文</a><a class="cta" href="skill.html#download">Get started</a></div>
+  <div class="r"><a href="index.html">Overview</a><a href="skill.html">Integration Skill</a><a href="mcp.html" class="cur">Developer MCP</a><a href="https://developer.evonetonline.com" target="_blank" rel="noopener">Development Center</a><a href="https://github.com/Wzq1021/Evonet-AI-Toolkit" target="_blank" rel="noopener">GitHub</a><a class="lang" href="../mcp.html" hreflang="zh-CN" lang="zh-CN" data-lang="zh-CN" title="切换到中文" aria-label="Language: 中文">中文</a></div>
 </div></header>
 
 <div class="hero" id="top"><div class="in">
@@ -383,10 +393,9 @@ body.landing{background:#080f1b;color:#EBF2F9}
     <li><b>Environment</b>: Git; the MCP also needs Node.js 18 or later.</li>
   </ol>
   <div class="note"><b class="t">Choose your AI tool</b>
-    <label>AI tool: <select id="agent" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px"></select></label>
     The directories and configuration paths below update to match.
+    <div class="pickwrap"><div class="pick" id="pick" role="radiogroup" aria-label="AI tool"></div></div>
   </div>
-
 
   <h3 id="setup-clone">1. Clone the repository</h3>
   <div class="code"><div class="cap">Run in any directory</div><pre id="c-clone">git clone https://github.com/Wzq1021/Evonet-AI-Toolkit.git evonet-ai</pre><button class="cb" type="button" data-copy="c-clone">Copy</button></div>
@@ -542,23 +551,62 @@ if('IntersectionObserver' in window){
 }
 })();
 </script>
+<script>
+(function(){
+"use strict";
+var P=' (project level)',U=' (user level)',OR=' / ';
+var agents=[
+ {id:'kiro',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
+ {id:'claude',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:', or add it with the <code>claude mcp add</code> command'},
+ {id:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml',' (project level, trusted projects only)']],fmt:'toml',note:'. Codex uses TOML, so the configuration below has been converted'},
+ {id:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
+ {id:'copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json',' (project level, at the workspace root)'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'. The configuration below includes the <code>"type": "stdio"</code> field it expects'},
+ {id:'gemini',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
+ {id:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'The <code>.windsurf/skills/</code> folder used by older Windsurf versions is still read too.'},
+ {id:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'the Cline MCP settings file: in the Cline panel click the MCP Servers icon, open the Configure tab and click Configure MCP Servers (for Cline CLI: <code>~/.cline/data/settings/cline_mcp_settings.json</code>)'},
+ {id:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'the TRAE MCP settings: in Settings > MCP click Add > Create Manually and paste it; or create <code>.trae/mcp.json</code> in your project (turn on Enable Project MCP in Settings > MCP first)'},
+ {id:'wb',n:'WorkBuddy',dir:null,upload:'WorkBuddy imports Skills through its UI: in the left sidebar open Experts · Skills · Connectors, go to the Skills tab, click Add skill > Upload skill and choose a package of the <code>evonet-ai/skills/evonet-integration-assistant</code> folder.',custom:'a WorkBuddy custom connector: in the left sidebar open Experts · Skills · Connectors > Connectors and click Custom connector in the top right'}
+];
+var map={};agents.forEach(function(a){map[a.id]=a});
+function mcpHtml(a){
+  if(a.custom)return a.custom;
+  return a.mcp.map(function(m){return '<code>'+m[0]+'</code>'+m[1]}).join(OR)+(a.note||'');
+}
+function cfg(a,base){
+  if(a.fmt==='stdio')return base.replace('"command": "node"','"type": "stdio",\n      "command": "node"');
+  if(a.fmt!=='toml')return base;
+  var o=JSON.parse(base).mcpServers,k=Object.keys(o)[0],v=o[k];
+  return '[mcp_servers.'+k+']\ncommand = '+JSON.stringify(v.command)+'\nargs = ['+v.args.map(function(x){return JSON.stringify(x)}).join(', ')+']\n\n[mcp_servers.'+k+'.env]\n'+
+    Object.keys(v.env).map(function(e){return e+' = '+JSON.stringify(v.env[e])}).join('\n');
+}
+function mount(el,cur,cb){
+  el.innerHTML='';
+  agents.forEach(function(a){
+    var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');
+    b.setAttribute('aria-checked',a.id===cur?'true':'false');b.textContent=a.n;
+    b.addEventListener('click',function(){cb(a)});
+    el.appendChild(b);
+  });
+  if(!el.nextElementSibling||!el.nextElementSibling.classList.contains('pick-hint')){
+    var h=document.createElement('div');h.className='pick-hint';h.textContent='Folder and configuration paths may change between tool versions; check the current docs of each tool.';
+    el.parentNode.insertBefore(h,el.nextSibling);
+  }
+}
+window.EvoPick={agents:agents,map:map,mcpHtml:mcpHtml,cfg:cfg,mount:mount};
+})();
+</script>
 
 <script>
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s)};
-var T={
- kiro:{n:'Kiro',mcp:'<code>.kiro/settings/mcp.json</code> (project level) or <code>~/.kiro/settings/mcp.json</code> (user level)'},
- claude:{n:'Claude Code',mcp:'<code>.mcp.json</code> in the project root, or add it with the <code>claude mcp add</code> command (check the current Claude Code docs)'},
- codex:{n:'Codex',mcp:'the Codex MCP configuration file (format and path per the current Codex docs; adapt the JSON above to its format)'},
- cursor:{n:'Cursor',mcp:'<code>.cursor/mcp.json</code> (project level) or <code>~/.cursor/mcp.json</code> (user level)'},
- wb:{n:'WorkBuddy',mcp:'the WorkBuddy MCP configuration (path and format per its docs)'}
-};
-var sel=$('#agent');
-sel.innerHTML=Object.keys(T).map(function(k){return '<option value="'+k+'">'+T[k].n+'</option>'}).join('');
-function draw(){$('#cfgpath').innerHTML=T[sel.value].mcp}
-sel.addEventListener('change',draw);
-draw();
+var base=$('#mcpcfg').textContent;
+function draw(a){
+  $('#cfgpath').innerHTML=EvoPick.mcpHtml(a);
+  $('#mcpcfg').textContent=EvoPick.cfg(a,base);
+  EvoPick.mount($('#pick'),a.id,draw);
+}
+draw(EvoPick.map.kiro);
 })();
 </script>
 </body>
