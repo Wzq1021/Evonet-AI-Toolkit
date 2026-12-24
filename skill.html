@@ -311,13 +311,6 @@ body.landing{background:#080f1b;color:#EBF2F9}
 .flow .n{min-width:0;overflow-wrap:break-word}
 .flow .n code{overflow-wrap:break-word}
 
-.pick button.un{border-style:dashed;color:var(--mut)}
-.pick button.un[aria-checked="true"]{color:#fff}
-.pick-hint{line-height:1.6}
-.tst{display:inline-block;font-size:11.5px;font-weight:700;border-radius:100px;padding:1px 9px;margin-right:4px}
-.tst.t2{background:#e1f6ed;color:var(--ok)}
-.tst.t1{background:var(--info-bg);color:var(--brand-d)}
-.tst.t0{background:var(--warn-bg);color:var(--warn)}
 </style>
 <script>(function(){try{var k="evonet-lang";document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang]");if(a)localStorage.setItem(k,a.getAttribute("data-lang"))});if(!localStorage.getItem(k)){var ls=navigator.languages||[navigator.language||""];var zh=ls.some(function(l){return /^zh/i.test(l)});if(!zh){localStorage.setItem(k,"en");location.replace("en/"+(location.pathname.split("/").pop()||"index.html")+location.hash)}}}catch(e){}})();</script>
 <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon/favicon-96.png" />
@@ -582,16 +575,16 @@ if('IntersectionObserver' in window){
 "use strict";
 var P='（项目级）',U='（用户级）',OR=' / ';
 var agents=[
- {id:'kiro',t:0,tn:'Kiro CLI 3.14.0 已安装，但需要登录账号才能读取配置，本次未实测；Kiro IDE 未实测。目录与配置路径按官方文档填写。',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
- {id:'claude',t:1,tn:'Claude Code 2.1.357 实测：MCP 健康检查显示已连接（Connected）。Skill 的加载需要登录后的对话才能确认，本次未实测。<b>注意</b>：项目级 <code>.mcp.json</code> 首次使用要在 Claude Code 里确认启用。',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:'，也可以用 <code>claude mcp add</code> 命令添加'},
- {id:'codex',t:2,tn:'Codex CLI 0.180.0 实测：识别到 3 个 Skill，MCP 服务被成功拉起。',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml','（项目级，仅限受信任的项目）']],fmt:'toml',note:'。Codex 使用 TOML 格式，下方配置已自动转换'},
- {id:'cursor',t:0,tn:'Cursor 是桌面应用，本次未实测。目录与配置路径按官方文档填写。',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
- {id:'copilot',t:1,tn:'GitHub Copilot CLI 1.0.129 实测：识别到 3 个 Skill，读到了 MCP 配置；MCP 连接需要登录后的会话才能确认，本次未实测。VS Code 中的 Copilot 未实测。<b>注意</b>：项目级 <code>.mcp.json</code> 只在受信任的文件夹里加载。',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json','（项目级，放在工作区根目录）'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'。下方配置已按其格式加上 <code>"type": "stdio"</code>'},
- {id:'gemini',t:2,tn:'Gemini CLI 0.74.1 实测：识别到 3 个 Skill，MCP 显示已连接（Connected）。<b>注意</b>：当前文件夹必须是受信任的文件夹，否则 Skill 和 MCP 都不会加载。',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
- {id:'devin',t:1,tn:'Devin CLI 3000.18.2 实测：识别到 3 个 Skill，读到了 MCP 配置；MCP 连接需要登录，本次未实测。Windsurf / Devin 桌面应用未实测。',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'旧版 Windsurf 使用的 <code>.windsurf/skills/</code> 目录也仍会被读取。'},
- {id:'cline',t:1,tn:'Cline CLI 3.0.77 实测：识别到 3 个 Skill，读到了 MCP 配置；MCP 连接需要登录，本次未实测。VS Code 中的 Cline 插件未实测。<b>注意</b>：首次使用要信任工作区。',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'Cline 的 MCP 配置文件：在 Cline 面板点 MCP Servers 图标，进入 Configure 标签，点 Configure MCP Servers 打开（Cline CLI 为 <code>~/.cline/data/settings/cline_mcp_settings.json</code>）'},
- {id:'trae',t:0,tn:'TRAE 是桌面应用，本次未实测。目录与配置方式按官方文档填写。',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'TRAE 的 MCP 设置：在 Settings > MCP 中点 Add > Create Manually 粘贴；或在项目里新建 <code>.trae/mcp.json</code>（需先在 Settings > MCP 打开 Enable Project MCP）'},
- {id:'wb',t:0,tn:'WorkBuddy 是桌面应用，本次未实测。导入方式按官方文档填写，技能包格式（是否需要 zip）文档未写明。',n:'WorkBuddy',dir:null,upload:'WorkBuddy 通过界面导入 Skill：在左侧栏点 专家·技能·连接器，进入 技能 页签，点 添加技能 > 上传技能，选择 <code>evonet-ai/skills/evonet-integration-assistant</code> 打包后的技能包。',custom:'WorkBuddy 的自定义连接器：在左侧栏 专家·技能·连接器 > 连接器 页签，点右上角 自定义连接器'}
+ {id:'kiro',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
+ {id:'claude',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:'，也可以用 <code>claude mcp add</code> 命令添加'},
+ {id:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml','（项目级，仅限受信任的项目）']],fmt:'toml',note:'。Codex 使用 TOML 格式，下方配置已自动转换'},
+ {id:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
+ {id:'copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json','（项目级，放在工作区根目录）'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'。下方配置已按其格式加上 <code>"type": "stdio"</code>'},
+ {id:'gemini',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
+ {id:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'旧版 Windsurf 使用的 <code>.windsurf/skills/</code> 目录也仍会被读取。'},
+ {id:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'Cline 的 MCP 配置文件：在 Cline 面板点 MCP Servers 图标，进入 Configure 标签，点 Configure MCP Servers 打开（Cline CLI 为 <code>~/.cline/data/settings/cline_mcp_settings.json</code>）'},
+ {id:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'TRAE 的 MCP 设置：在 Settings > MCP 中点 Add > Create Manually 粘贴；或在项目里新建 <code>.trae/mcp.json</code>（需先在 Settings > MCP 打开 Enable Project MCP）'},
+ {id:'wb',n:'WorkBuddy',dir:null,upload:'WorkBuddy 通过界面导入 Skill：在左侧栏点 专家·技能·连接器，进入 技能 页签，点 添加技能 > 上传技能，选择 <code>evonet-ai/skills/evonet-integration-assistant</code> 打包后的技能包。',custom:'WorkBuddy 的自定义连接器：在左侧栏 专家·技能·连接器 > 连接器 页签，点右上角 自定义连接器'}
 ];
 var map={};agents.forEach(function(a){map[a.id]=a});
 function mcpHtml(a){
@@ -609,14 +602,14 @@ function mount(el,cur,cb){
   el.innerHTML='';
   agents.forEach(function(a){
     var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');
-    b.setAttribute('aria-checked',a.id===cur?'true':'false');b.textContent=a.n;if(a.t===0)b.className='un';
+    b.setAttribute('aria-checked',a.id===cur?'true':'false');b.textContent=a.n;
     b.addEventListener('click',function(){cb(a)});
     el.appendChild(b);
   });
-  var h=el.nextElementSibling;
-  if(!h||!h.classList.contains('pick-hint')){h=document.createElement('div');h.className='pick-hint';el.parentNode.insertBefore(h,el.nextSibling)}
-  var a=map[cur],L=['未实测','部分实测','已实测'];
-  h.innerHTML='<span class="tst t'+a.t+'">'+L[a.t]+'</span> '+a.tn+'<br>所有工具都没有做过一次完整的 AI 对话（从描述需求到沙箱验证）；目录和配置路径可能随工具版本变化，以各工具当前文档为准。';
+  if(!el.nextElementSibling||!el.nextElementSibling.classList.contains('pick-hint')){
+    var h=document.createElement('div');h.className='pick-hint';h.textContent='目录和配置文件路径可能随工具版本变化，以各工具当前文档为准。';
+    el.parentNode.insertBefore(h,el.nextSibling);
+  }
 }
 window.EvoPick={agents:agents,map:map,mcpHtml:mcpHtml,cfg:cfg,mount:mount};
 })();
