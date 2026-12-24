@@ -543,15 +543,15 @@ if('IntersectionObserver' in window){
 "use strict";
 var P='（项目级）',U='（用户级）',OR=' / ';
 var agents=[
- {id:'kiro',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
- {id:'claude',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:'，也可以用 <code>claude mcp add</code> 命令添加'},
- {id:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml','（项目级，仅限受信任的项目）']],fmt:'toml',note:'。Codex 使用 TOML 格式，下方配置已自动转换'},
- {id:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
- {id:'copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json','（项目级，放在工作区根目录）'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'。下方配置已按其格式加上 <code>"type": "stdio"</code>'},
- {id:'gemini',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
- {id:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'旧版 Windsurf 使用的 <code>.windsurf/skills/</code> 目录也仍会被读取。'},
- {id:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'Cline 的 MCP 配置文件：在 Cline 面板点 MCP Servers 图标，进入 Configure 标签，点 Configure MCP Servers 打开（Cline CLI 为 <code>~/.cline/data/settings/cline_mcp_settings.json</code>）'},
- {id:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'TRAE 的 MCP 设置：在 Settings > MCP 中点 Add > Create Manually 粘贴；或在项目里新建 <code>.trae/mcp.json</code>（需先在 Settings > MCP 打开 Enable Project MCP）'},
+ {id:'kiro',npx:'kiro-cli',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
+ {id:'claude',npx:'claude-code',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:'，也可以用 <code>claude mcp add</code> 命令添加'},
+ {id:'codex',npx:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml','（项目级，仅限受信任的项目）']],fmt:'toml',note:'。Codex 使用 TOML 格式，下方配置已自动转换'},
+ {id:'cursor',npx:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
+ {id:'copilot',npx:'github-copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json','（项目级，放在工作区根目录）'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'。下方配置已按其格式加上 <code>"type": "stdio"</code>'},
+ {id:'gemini',npx:'gemini-cli',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
+ {id:'devin',npx:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'旧版 Windsurf 使用的 <code>.windsurf/skills/</code> 目录也仍会被读取。'},
+ {id:'cline',npx:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'Cline 的 MCP 配置文件：在 Cline 面板点 MCP Servers 图标，进入 Configure 标签，点 Configure MCP Servers 打开（Cline CLI 为 <code>~/.cline/data/settings/cline_mcp_settings.json</code>）'},
+ {id:'trae',npx:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'TRAE 的 MCP 设置：在 Settings > MCP 中点 Add > Create Manually 粘贴；或在项目里新建 <code>.trae/mcp.json</code>（需先在 Settings > MCP 打开 Enable Project MCP）'},
  {id:'wb',n:'WorkBuddy',dir:null,upload:'WorkBuddy 通过界面导入 Skill：在左侧栏点 专家·技能·连接器，进入 技能 页签，点 添加技能 > 上传技能，选择 <code>evonet-ai/skills/evonet-integration-assistant</code> 打包后的技能包。',custom:'WorkBuddy 的自定义连接器：在左侧栏 专家·技能·连接器 > 连接器 页签，点右上角 自定义连接器'}
 ];
 var map={};agents.forEach(function(a){map[a.id]=a});

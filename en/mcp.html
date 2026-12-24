@@ -557,15 +557,15 @@ if('IntersectionObserver' in window){
 "use strict";
 var P=' (project level)',U=' (user level)',OR=' / ';
 var agents=[
- {id:'kiro',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
- {id:'claude',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:', or add it with the <code>claude mcp add</code> command'},
- {id:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml',' (project level, trusted projects only)']],fmt:'toml',note:'. Codex uses TOML, so the configuration below has been converted'},
- {id:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
- {id:'copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json',' (project level, at the workspace root)'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'. The configuration below includes the <code>"type": "stdio"</code> field it expects'},
- {id:'gemini',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
- {id:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'The <code>.windsurf/skills/</code> folder used by older Windsurf versions is still read too.'},
- {id:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'the Cline MCP settings file: in the Cline panel click the MCP Servers icon, open the Configure tab and click Configure MCP Servers (for Cline CLI: <code>~/.cline/data/settings/cline_mcp_settings.json</code>)'},
- {id:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'the TRAE MCP settings: in Settings > MCP click Add > Create Manually and paste it; or create <code>.trae/mcp.json</code> in your project (turn on Enable Project MCP in Settings > MCP first)'},
+ {id:'kiro',npx:'kiro-cli',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
+ {id:'claude',npx:'claude-code',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:', or add it with the <code>claude mcp add</code> command'},
+ {id:'codex',npx:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml',' (project level, trusted projects only)']],fmt:'toml',note:'. Codex uses TOML, so the configuration below has been converted'},
+ {id:'cursor',npx:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
+ {id:'copilot',npx:'github-copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json',' (project level, at the workspace root)'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'. The configuration below includes the <code>"type": "stdio"</code> field it expects'},
+ {id:'gemini',npx:'gemini-cli',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
+ {id:'devin',npx:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'The <code>.windsurf/skills/</code> folder used by older Windsurf versions is still read too.'},
+ {id:'cline',npx:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'the Cline MCP settings file: in the Cline panel click the MCP Servers icon, open the Configure tab and click Configure MCP Servers (for Cline CLI: <code>~/.cline/data/settings/cline_mcp_settings.json</code>)'},
+ {id:'trae',npx:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'the TRAE MCP settings: in Settings > MCP click Add > Create Manually and paste it; or create <code>.trae/mcp.json</code> in your project (turn on Enable Project MCP in Settings > MCP first)'},
  {id:'wb',n:'WorkBuddy',dir:null,upload:'WorkBuddy imports Skills through its UI: in the left sidebar open Experts · Skills · Connectors, go to the Skills tab, click Add skill > Upload skill and choose a package of the <code>evonet-ai/skills/evonet-integration-assistant</code> folder.',custom:'a WorkBuddy custom connector: in the left sidebar open Experts · Skills · Connectors > Connectors and click Custom connector in the top right'}
 ];
 var map={};agents.forEach(function(a){map[a.id]=a});

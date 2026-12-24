@@ -575,15 +575,15 @@ if('IntersectionObserver' in window){
 "use strict";
 var P=' (project level)',U=' (user level)',OR=' / ';
 var agents=[
- {id:'kiro',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
- {id:'claude',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:', or add it with the <code>claude mcp add</code> command'},
- {id:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml',' (project level, trusted projects only)']],fmt:'toml',note:'. Codex uses TOML, so the configuration below has been converted'},
- {id:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
- {id:'copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json',' (project level, at the workspace root)'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'. The configuration below includes the <code>"type": "stdio"</code> field it expects'},
- {id:'gemini',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
- {id:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'The <code>.windsurf/skills/</code> folder used by older Windsurf versions is still read too.'},
- {id:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'the Cline MCP settings file: in the Cline panel click the MCP Servers icon, open the Configure tab and click Configure MCP Servers (for Cline CLI: <code>~/.cline/data/settings/cline_mcp_settings.json</code>)'},
- {id:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'the TRAE MCP settings: in Settings > MCP click Add > Create Manually and paste it; or create <code>.trae/mcp.json</code> in your project (turn on Enable Project MCP in Settings > MCP first)'},
+ {id:'kiro',npx:'kiro-cli',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
+ {id:'claude',npx:'claude-code',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:', or add it with the <code>claude mcp add</code> command'},
+ {id:'codex',npx:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml',' (project level, trusted projects only)']],fmt:'toml',note:'. Codex uses TOML, so the configuration below has been converted'},
+ {id:'cursor',npx:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
+ {id:'copilot',npx:'github-copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json',' (project level, at the workspace root)'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'. The configuration below includes the <code>"type": "stdio"</code> field it expects'},
+ {id:'gemini',npx:'gemini-cli',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
+ {id:'devin',npx:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'The <code>.windsurf/skills/</code> folder used by older Windsurf versions is still read too.'},
+ {id:'cline',npx:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'the Cline MCP settings file: in the Cline panel click the MCP Servers icon, open the Configure tab and click Configure MCP Servers (for Cline CLI: <code>~/.cline/data/settings/cline_mcp_settings.json</code>)'},
+ {id:'trae',npx:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'the TRAE MCP settings: in Settings > MCP click Add > Create Manually and paste it; or create <code>.trae/mcp.json</code> in your project (turn on Enable Project MCP in Settings > MCP first)'},
  {id:'wb',n:'WorkBuddy',dir:null,upload:'WorkBuddy imports Skills through its UI: in the left sidebar open Experts · Skills · Connectors, go to the Skills tab, click Add skill > Upload skill and choose a package of the <code>evonet-ai/skills/evonet-integration-assistant</code> folder.',custom:'a WorkBuddy custom connector: in the left sidebar open Experts · Skills · Connectors > Connectors and click Custom connector in the top right'}
 ];
 var map={};agents.forEach(function(a){map[a.id]=a});
@@ -632,7 +632,7 @@ var tools=EvoPick.map;
 var dl=[
  {id:'git',t:'Download from GitHub'},
  {id:'link',t:'Symlink (easy updates)'},
- {id:'npx',t:'Via npx',warn:true}
+ {id:'npx',t:'Via npx'}
 ];
 var cur='git',agent='kiro';
 function agentSel(){
@@ -640,10 +640,14 @@ function agentSel(){
 }
 function code(cap,id,text){return '<div class="code"><div class="cap">'+cap+'</div><pre id="'+id+'">'+esc(text)+'</pre><button class="cb" type="button" data-copy="'+id+'">Copy</button></div>'}
 function drawDl(){
+  var t=tools[agent],visible=t.id==='wb'?[{id:'upload',t:'Upload in WorkBuddy'}]:dl;
+  if(!visible.some(function(d){return d.id===cur}))cur=visible[0].id;
   var tb=$('#dl-tabs');tb.innerHTML='';
-  dl.forEach(function(d){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',d.id===cur?'true':'false');b.innerHTML=d.t+(d.warn?'<span class="badge">Unverified</span>':'');b.addEventListener('click',function(){cur=d.id;drawDl()});tb.appendChild(b)});
-  var t=tools[agent],p=$('#dl-panel'),h='';
-  if(cur==='git'){
+  visible.forEach(function(d){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',d.id===cur?'true':'false');b.textContent=d.t;b.addEventListener('click',function(){cur=d.id;drawDl()});tb.appendChild(b)});
+  var p=$('#dl-panel'),h='';
+  if(cur==='upload'){
+    h=agentSel()+'<p>Download the complete repository from GitHub, then package the full <code>evonet-ai/skills/evonet-integration-assistant</code> folder. In WorkBuddy\'s left sidebar, open Experts · Skills · Connectors → Skills → Add skill → Upload skill, then import the package. Use a file format accepted by your WorkBuddy client.</p>';
+  }else if(cur==='git'){
     h=agentSel()+'<p>Download the Skill from the GitHub repository and put the <code>evonet-integration-assistant/</code> folder in your tool\'s skills folder'+(t.dir?', for example <code>'+t.dir+'evonet-integration-assistant/</code>':'')+'.</p>';
     if(t.dir){
       h+=code('Run in your project folder','c-git','git clone '+REPO+' evonet-ai\nmkdir -p '+t.dir+'\ncp -r evonet-ai/skills/evonet-integration-assistant '+t.dir);
@@ -658,8 +662,9 @@ function drawDl(){
     if(!t.dir){h+='<p>'+t.upload+'</p>'}else
     h+=code('Run in your project folder','c-link','git clone '+REPO+' ~/evonet-ai\nmkdir -p '+(t.dir||'<your skills folder>/')+'\nln -s ~/evonet-ai/skills/evonet-integration-assistant '+(t.dir||'<your skills folder>/')+'evonet-integration-assistant');
   }else{
-    h='<div class="note warn"><b class="t">Not verified</b>The repository layout (<code>skills/&lt;name&gt;/SKILL.md</code>) follows the Agent Skills convention, and similar products install with <code>npx skills add</code>, but <b>we have not actually run this command</b>. Use one of the two methods above for now; this will be updated once the team has tried it.</div>'+
-       code('Reference (unverified)','c-npx','npx skills add github.com/Wzq1021/Evonet-AI-Toolkit --skill evonet-integration-assistant -a <agent>');
+    h=agentSel()+'<p>Use the <code>skills</code> installer to install all three Skills from this repository into the current project. It creates <code>skills-lock.json</code> to record the source and version.</p>'+
+       code('Run in your project folder','c-npx','npx --yes skills add Wzq1021/Evonet-AI-Toolkit --project --skill "*" --agent '+t.npx+' --yes')+
+       '<p>To update, run <code>npx --yes skills update</code>. Files installed through npx are not live symlinks, so <code>git pull</code> does not update them automatically.</p>';
   }
   p.innerHTML=h;
   var pk=$('#pick');if(pk)EvoPick.mount(pk,agent,function(a){agent=a.id;drawDl()});

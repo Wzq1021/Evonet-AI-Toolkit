@@ -575,15 +575,15 @@ if('IntersectionObserver' in window){
 "use strict";
 var P='（项目级）',U='（用户级）',OR=' / ';
 var agents=[
- {id:'kiro',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
- {id:'claude',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:'，也可以用 <code>claude mcp add</code> 命令添加'},
- {id:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml','（项目级，仅限受信任的项目）']],fmt:'toml',note:'。Codex 使用 TOML 格式，下方配置已自动转换'},
- {id:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
- {id:'copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json','（项目级，放在工作区根目录）'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'。下方配置已按其格式加上 <code>"type": "stdio"</code>'},
- {id:'gemini',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
- {id:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'旧版 Windsurf 使用的 <code>.windsurf/skills/</code> 目录也仍会被读取。'},
- {id:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'Cline 的 MCP 配置文件：在 Cline 面板点 MCP Servers 图标，进入 Configure 标签，点 Configure MCP Servers 打开（Cline CLI 为 <code>~/.cline/data/settings/cline_mcp_settings.json</code>）'},
- {id:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'TRAE 的 MCP 设置：在 Settings > MCP 中点 Add > Create Manually 粘贴；或在项目里新建 <code>.trae/mcp.json</code>（需先在 Settings > MCP 打开 Enable Project MCP）'},
+ {id:'kiro',npx:'kiro-cli',n:'Kiro',dir:'.kiro/skills/',home:'~/.kiro/skills/',mcp:[['.kiro/settings/mcp.json',P],['~/.kiro/settings/mcp.json',U]]},
+ {id:'claude',npx:'claude-code',n:'Claude Code',dir:'.claude/skills/',home:'~/.claude/skills/',mcp:[['.mcp.json',P]],note:'，也可以用 <code>claude mcp add</code> 命令添加'},
+ {id:'codex',npx:'codex',n:'Codex',dir:'.agents/skills/',home:'~/.agents/skills/',mcp:[['~/.codex/config.toml',U],['.codex/config.toml','（项目级，仅限受信任的项目）']],fmt:'toml',note:'。Codex 使用 TOML 格式，下方配置已自动转换'},
+ {id:'cursor',npx:'cursor',n:'Cursor',dir:'.cursor/skills/',home:'~/.cursor/skills/',mcp:[['.cursor/mcp.json',P],['~/.cursor/mcp.json',U]]},
+ {id:'copilot',npx:'github-copilot',n:'GitHub Copilot',dir:'.github/skills/',home:'~/.copilot/skills/',mcp:[['.mcp.json','（项目级，放在工作区根目录）'],['~/.copilot/mcp-config.json',U]],fmt:'stdio',note:'。下方配置已按其格式加上 <code>"type": "stdio"</code>'},
+ {id:'gemini',npx:'gemini-cli',n:'Gemini CLI',dir:'.gemini/skills/',home:'~/.gemini/skills/',mcp:[['.gemini/settings.json',P],['~/.gemini/settings.json',U]]},
+ {id:'devin',npx:'devin',n:'Windsurf / Devin',dir:'.devin/skills/',home:'~/.config/devin/skills/',mcp:[['.devin/mcp_config.json',P],['~/.config/devin/mcp_config.json',U]],skillNote:'旧版 Windsurf 使用的 <code>.windsurf/skills/</code> 目录也仍会被读取。'},
+ {id:'cline',npx:'cline',n:'Cline',dir:'.cline/skills/',home:'~/.cline/skills/',custom:'Cline 的 MCP 配置文件：在 Cline 面板点 MCP Servers 图标，进入 Configure 标签，点 Configure MCP Servers 打开（Cline CLI 为 <code>~/.cline/data/settings/cline_mcp_settings.json</code>）'},
+ {id:'trae',npx:'trae',n:'TRAE',dir:'.trae/skills/',home:'~/.trae/skills/',custom:'TRAE 的 MCP 设置：在 Settings > MCP 中点 Add > Create Manually 粘贴；或在项目里新建 <code>.trae/mcp.json</code>（需先在 Settings > MCP 打开 Enable Project MCP）'},
  {id:'wb',n:'WorkBuddy',dir:null,upload:'WorkBuddy 通过界面导入 Skill：在左侧栏点 专家·技能·连接器，进入 技能 页签，点 添加技能 > 上传技能，选择 <code>evonet-ai/skills/evonet-integration-assistant</code> 打包后的技能包。',custom:'WorkBuddy 的自定义连接器：在左侧栏 专家·技能·连接器 > 连接器 页签，点右上角 自定义连接器'}
 ];
 var map={};agents.forEach(function(a){map[a.id]=a});
@@ -632,7 +632,7 @@ var tools=EvoPick.map;
 var dl=[
  {id:'git',t:'通过 GitHub 下载'},
  {id:'link',t:'符号链接（便于更新）'},
- {id:'npx',t:'通过 npx',warn:true}
+ {id:'npx',t:'通过 npx'}
 ];
 var cur='git',agent='kiro';
 function agentSel(){
@@ -640,10 +640,14 @@ function agentSel(){
 }
 function code(cap,id,text){return '<div class="code"><div class="cap">'+cap+'</div><pre id="'+id+'">'+esc(text)+'</pre><button class="cb" type="button" data-copy="'+id+'">复制</button></div>'}
 function drawDl(){
+  var t=tools[agent],visible=t.id==='wb'?[{id:'upload',t:'通过界面上传'}]:dl;
+  if(!visible.some(function(d){return d.id===cur}))cur=visible[0].id;
   var tb=$('#dl-tabs');tb.innerHTML='';
-  dl.forEach(function(d){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',d.id===cur?'true':'false');b.innerHTML=d.t+(d.warn?'<span class="badge">待验证</span>':'');b.addEventListener('click',function(){cur=d.id;drawDl()});tb.appendChild(b)});
-  var t=tools[agent],p=$('#dl-panel'),h='';
-  if(cur==='git'){
+  visible.forEach(function(d){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',d.id===cur?'true':'false');b.textContent=d.t;b.addEventListener('click',function(){cur=d.id;drawDl()});tb.appendChild(b)});
+  var p=$('#dl-panel'),h='';
+  if(cur==='upload'){
+    h=agentSel()+'<p>在 GitHub 下载完整仓库后，将 <code>evonet-ai/skills/evonet-integration-assistant</code> 整个目录打包。在 WorkBuddy 左侧栏依次点“专家·技能·连接器”→“技能”→“添加技能”→“上传技能”，选择该技能包导入。文件格式以 WorkBuddy 客户端实际允许的格式为准。</p>';
+  }else if(cur==='git'){
     h=agentSel()+'<p>从 GitHub 仓库下载 Skill 文件，把 <code>evonet-integration-assistant/</code> 文件夹放入工具的 skills 目录'+(t.dir?'，例如 <code>'+t.dir+'evonet-integration-assistant/</code>':'')+'。</p>';
     if(t.dir){
       h+=code('在你的项目文件夹中运行','c-git','git clone '+REPO+' evonet-ai\nmkdir -p '+t.dir+'\ncp -r evonet-ai/skills/evonet-integration-assistant '+t.dir);
@@ -658,8 +662,9 @@ function drawDl(){
     if(!t.dir){h+='<p>'+t.upload+'</p>'}else
     h+=code('在你的项目文件夹中运行','c-link','git clone '+REPO+' ~/evonet-ai\nmkdir -p '+(t.dir||'<你的 skills 目录>/')+'\nln -s ~/evonet-ai/skills/evonet-integration-assistant '+(t.dir||'<你的 skills 目录>/')+'evonet-integration-assistant');
   }else{
-    h='<div class="note warn"><b class="t">尚未验证</b>本仓库的布局（<code>skills/&lt;name&gt;/SKILL.md</code>）与 Agent Skills 约定一致，同类产品用 <code>npx skills add</code> 安装，但<b>我们没有实际跑过这条命令</b>。请先用上面两种方式安装；团队试通后再把这里更新为正式说明。</div>'+
-       code('参考（未验证）','c-npx','npx skills add github.com/Wzq1021/Evonet-AI-Toolkit --skill evonet-integration-assistant -a <agent>');
+    h=agentSel()+'<p>使用 <code>skills</code> 安装器，把仓库中的三个 Skill 安装到当前项目。安装器会生成 <code>skills-lock.json</code>，记录来源和版本。</p>'+
+       code('在你的项目文件夹中运行','c-npx','npx --yes skills add Wzq1021/Evonet-AI-Toolkit --project --skill "*" --agent '+t.npx+' --yes')+
+       '<p>更新时运行 <code>npx --yes skills update</code>。npx 安装的文件不是实时符号链接，更新不会随 <code>git pull</code> 自动生效。</p>';
   }
   p.innerHTML=h;
   var pk=$('#pick');if(pk)EvoPick.mount(pk,agent,function(a){agent=a.id;drawDl()});
