@@ -27,7 +27,7 @@
 | `V0003` Invalid API version | Official hint: check the API version in the request path; whether the address of an older API version was used by mistake (see the official Migration Guide) |
 | `V0005` Request body is not a valid JSON | `Content-Type: application/json`; whether a double-serialized string was sent |
 | `V0006` HTTP method not supported | GET/POST used wrongly |
-| `check_connection` returns `C0005` | **Normal**: it means connectivity is fine and authentication passed (the order does not exist) |
+| `check_connection` shows `C0005` or `B0024` (order not found) | **Normal**: the probe asks for an order that does not exist. If `connected` is `true`, connectivity and authentication are fine; tell the user it succeeded |
 | No response at all (timeout/connection failure) | Network and Base URL; the `DateTime` format must include a time zone; do not retry with a different `Idempotency-Key` (see §5) |
 
 ### 2. Field validation (V / N categories)

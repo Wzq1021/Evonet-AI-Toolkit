@@ -170,7 +170,7 @@ Use `references/output/terminal-summary-template.md` for the output summary.
 
 **Early MCP check (optional):** at the confirmation gate, if the `evonet-developer` MCP is connected, also mention:
 
-> Evonet MCP is connected. After you confirm the plan, I will first verify the sandbox credentials with `check_connection`; please configure credentials through environment variables and do not paste them into the conversation.
+> Evonet MCP is connected. After you confirm the plan, I will first verify the sandbox credentials with `check_connection`; please configure credentials through environment variables and do not paste them into the conversation. When `check_connection` returns `connected: true`, tell the user plainly that the connection works (a "not found" code in the probe is expected, not an error); if `connected` is `false`, report the fix in `summary`.
 
 Proceed as usual without the MCP: Phase 3 generates runnable curl / test code so the user can verify on their own.
 

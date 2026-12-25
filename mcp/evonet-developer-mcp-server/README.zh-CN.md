@@ -77,7 +77,7 @@ npm test        # 可选：本地 mock 冒烟测试
 
 ## 快速开始
 
-1. 配好 MCP 后对 Agent 说：「检查 Evonet 沙箱连接」→ 调用 `check_connection`。返回 `C0005`（订单不存在）说明连通且鉴权通过。
+1. 配好 MCP 后对 Agent 说：「检查 Evonet 沙箱连接」→ 调用 `check_connection`。结果为 `connected: true` 且摘要以 `SUCCESS` 开头即连通且鉴权通过；其中的 `C0005`、`B0024`（订单不存在）是探测用的预期返回，不是错误。
 2. 「用测试卡发起一笔 100 HKD 的沙箱支付并开启 3DS」。
 3. 「创建一个 100 HKD 的 Drop-in 订单，并告诉我 sessionID」。
 

@@ -77,7 +77,7 @@ Enable only the groups you need. For read-only testing, for example: `--tools=re
 
 ## Quick start
 
-1. After configuring the MCP, tell your agent: "Check the Evonet sandbox connection" (calls `check_connection`). A `C0005` response (order not found) means you are connected and authenticated.
+1. After configuring the MCP, tell your agent: "Check the Evonet sandbox connection" (calls `check_connection`). The result is `connected: true` with a `SUCCESS` summary when the network and credentials work. A "not found" code such as `C0005` or `B0024` inside that result is expected (the probe asks for an order that does not exist) and is not an error.
 2. "Make a 100 HKD sandbox payment with a test card, with 3DS."
 3. "Create a 100 HKD Drop-in order and give me the sessionID."
 

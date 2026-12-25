@@ -122,7 +122,7 @@ const DEFS: ToolDef[] = [
     tool: {
       name: 'check_connection',
       description:
-        'Calls GET /interaction/{merchantOrderID} once with the current configuration (read-only, creates no transaction) to verify the network and credentials. A C0005 response (order does not exist) means authentication passed; V0010 or other authentication errors mean the keyId/signKey is wrong.',
+        'Calls GET /interaction/{merchantOrderID} once with the current configuration (read-only, creates no transaction) to verify the network and credentials. Returns connected=true with a plain summary when the network and credentials work (an expected "order not found" such as C0005 or B0024 counts as success); returns connected=false with the fix when the server is unreachable or rejects the credentials (e.g. V0010).',
       inputSchema: {
         type: 'object',
         properties: { merchantOrderID: { type: 'string', description: 'Order ID used for the probe; any value will do' } }
@@ -473,15 +473,25 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         const orderID = String(args.merchantOrderID ?? `probe${Date.now()}`).slice(0, 32);
         const resp = await request(config, 'GET', `/interaction/${encodeURIComponent(orderID)}`);
         const code = resp.data?.result?.code;
-        let verdict = 'Unable to connect; check baseUrl / the network';
-        if (resp.status > 0) {
-          verdict = code === 'C0005'
-            ? 'Connected and authentication passed (C0005 = order does not exist, which is the expected probe result)'
-            : code === 'S0000'
-              ? 'Connected and authentication passed'
-              : `Connected, but the response was ${code ?? resp.status}: ${resp.data?.result?.message ?? 'check keyId / signKey / environment'}`;
+        // A probe for a non-existent order is *expected* to return "not found": that proves the network
+        // path and the credentials both work. Report a plain pass/fail instead of a raw error code.
+        const NOT_FOUND = new Set(['C0005', 'B0024']);
+        const AUTH_FAIL = new Set(['V0010', 'V0004']);
+        let connected = false;
+        let summary: string;
+        if (resp.status <= 0) {
+          summary = 'FAILED: could not reach the Evonet server. Check baseUrl / EVONET_ENV and the network.';
+        } else if (resp.status === 401 || resp.status === 403 || (code && AUTH_FAIL.has(code))) {
+          summary = `FAILED: the server rejected the credentials (${code ?? 'HTTP ' + resp.status}). Check EVONET_KEY_ID, EVONET_SIGN_KEY and that EVONET_ENV matches the key's environment.`;
+        } else if (code === 'S0000' || (code && NOT_FOUND.has(code))) {
+          connected = true;
+          summary = code === 'S0000'
+            ? 'SUCCESS: connected to Evonet and the credentials were accepted.'
+            : `SUCCESS: connected to Evonet and the credentials were accepted. The probe asked for an order that does not exist, so "${code}: not found" is the expected answer and is not an error.`;
+        } else {
+          summary = `INCONCLUSIVE: the server answered with ${code ?? 'HTTP ' + resp.status}${resp.data?.result?.message ? ' (' + resp.data.result.message + ')' : ''}. This is not a known pass or auth-failure code; check the credentials and environment.`;
         }
-        return textResult({ environment: config.environment, baseUrl: resolveBaseUrl(config), verdict, ...fmtResponse(resp) });
+        return textResult({ connected, summary, environment: config.environment, baseUrl: resolveBaseUrl(config), probe: { httpStatus: resp.status, resultCode: code, message: resp.data?.result?.message }, tellTheUser: connected ? 'Say plainly that the Evonet connection works and credentials are valid; do not present the not-found code as an error.' : 'Say plainly that the connection check failed and give the fix from summary.' });
       }
 
       case 'create_payment': {

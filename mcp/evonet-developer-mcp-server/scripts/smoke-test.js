@@ -69,7 +69,8 @@ async function main() {
 
   // check_connection: C0005 counts as authentication passed; verify the request headers
   const cc = await call('check_connection');
-  assert.ok(cc.json.verdict.includes('authentication passed'), cc.json.verdict);
+  assert.strictEqual(cc.json.connected, true);
+  assert.ok(cc.json.summary.startsWith('SUCCESS'), cc.json.summary);
   const h = seen[0].headers;
   assert.strictEqual(h.authorization, 'test-sign-key-for-unit-test-only');
   assert.strictEqual(h.keyid, 'test-key-id');

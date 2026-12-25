@@ -83,7 +83,7 @@ Prefer verifying with tools; do not make the user assemble curl by hand:
 
 | Purpose | Tool |
 |---|---|
-| Confirm credentials and connectivity | `get_config` -> `check_connection` (`C0005` means authentication passed) |
+| Confirm credentials and connectivity | `get_config` -> `check_connection` (`connected: true` means it works; an embedded `C0005`/`B0024` not-found is expected) |
 | Drop-in / LinkPay | `create_interaction` -> `get_interaction` (success only when `paid` is true) |
 | Direct API | `create_payment` -> handle 3DS/redirect per `nextStep` -> `get_payment` |
 | Capture/refund/cancel | `capture_payment` / `refund_payment` / `cancel_payment` |
