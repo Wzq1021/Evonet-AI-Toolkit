@@ -64,7 +64,7 @@ Response: `result`, `sessionID`, `linkUrl` (ignored by Drop-in), `merchantOrderI
 
 Read `shared/drop-in-frontend.md` (SDK loading, initialization, the four main events, optional Card BIN verification, test page template). Key points:
 
-- Load `https://cdn.jsdelivr.net/npm/cil-dropin-components@latest/dist/index.min.js`; in production, **pin the version number** and self-host a fallback copy.
+- Load `https://cdn.jsdelivr.net/npm/cil-dropin-components@<PINNED_VERSION>/dist/index.min.js` after replacing `<PINNED_VERSION>` with an approved fixed version; self-host a fallback copy in production. Check the deployed CSP permits the required script, connection and frame origins.
 - `new DropInSDK({ id, type:'payment', sessionID, locale, mode, environment, … })`; `environment`: `UAT` for the sandbox; in production use `HKG_prod` / `BKK_prod` / `TYO_prod` according to the account's region.
 - Callbacks only update the UI; **payment success is determined by the server side**.
 

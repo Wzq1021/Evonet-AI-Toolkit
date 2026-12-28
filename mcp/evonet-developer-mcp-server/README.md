@@ -58,7 +58,7 @@ The output is `dist/index.js`.
 | Claude Code | `claude_desktop_config.json` / `.mcp.json` |
 | VS Code Copilot | `.vscode/mcp.json` |
 
-**Keys are read from environment variables only.** The MCP has no tool for setting keys in the chat and never writes them to disk. Restart the MCP after changing `env`. Do not commit the KeyID / SignKey: if `mcp.json` lives inside a project, add it to `.gitignore` or keep it in your user-level configuration directory.
+**Keys are read from environment variables only.** The MCP has no tool for setting keys in the chat and does not itself write them to disk. However, placing literal values in an IDE's `env` block does put them in that configuration file. Prefer user-level configuration or a launcher / secret manager that injects environment variables; never commit a project-level config containing KeyID or SignKey. Restart the MCP after changing `env`.
 
 ### Environment variables
 
@@ -66,7 +66,8 @@ The output is `dist/index.js`.
 |---|---|
 | `EVONET_KEY_ID` / `EVONET_SIGN_KEY` | Credentials |
 | `EVONET_ENV` | `UAT` (default) or `PROD` |
-| `EVONET_BASE_URL` | Overrides the API base URL. UAT defaults to `https://sandbox.evonetonline.com`; PROD defaults to `https://api.evonetonline.com` (per the official Migration Guide), **but use the address issued in the Merchant Portal** |
+| `EVONET_BASE_URL` | Optional API base URL. The two official defaults are used automatically. A different HTTPS address is rejected unless `EVONET_ALLOW_CUSTOM_BASE_URL=true`; set that flag only for an endpoint issued by Evonet. |
+| `EVONET_ALLOW_CUSTOM_BASE_URL` | Set to `true` only when using an HTTPS endpoint issued by Evonet; prevents accidentally sending credentials to another host. |
 | `EVONET_WEBHOOK_URL` / `EVONET_RETURN_URL` | Default webhook / return URLs |
 | `EVONET_TOOLS` or `--tools=` | Enable only the listed tool groups, comma-separated: `config`, `payments`, `interactions`, `subscriptions`, `reference`, `docs`. All by default |
 | `EVONET_READ_ONLY` | When `true`, hides every tool that creates or changes transactions |
@@ -87,7 +88,7 @@ Enable only the groups you need. For read-only testing, for example: `--tools=re
 
 | Tool | Description |
 |---|---|
-| `get_config` | Show the current configuration (signKey masked) |
+| `get_config` | Show the current configuration (KeyID and SignKey masked) |
 | `check_connection` | Read-only probe of connectivity and authentication (`GET /interaction/{id}`; creates no transaction) |
 
 ### payments (Direct API)
@@ -143,10 +144,10 @@ All `create_*` tools accept an `extra` parameter for fields not listed separatel
 
 ## Security
 
-- `get_config` never shows the full signKey, only a masked value.
-- The signKey is sent only to the Evonet address you configure (`EVONET_BASE_URL` or the default official address). Make sure `EVONET_BASE_URL` points to an official Evonet domain.
+- `get_config` masks both KeyID and SignKey.
+- Credential-bearing requests use the official sandbox or production address by default. A non-default HTTPS address needs explicit `EVONET_ALLOW_CUSTOM_BASE_URL=true`; redirects are refused so credentials are not forwarded to another host.
 - By default the MCP refuses to create or change transactions in production (`EVONET_ALLOW_PROD_WRITES`).
-- Card numbers are sensitive data: use sandbox test cards only. Request bodies are not written to disk by default. With `EVONET_DEBUG_LOG=<file>` set, each outbound call is appended to that file (permissions `0600`); card numbers keep only the last four digits, CVV / SignKey / authorization headers are never written, and `token.value` keeps only its last 4 characters. Turn the log off or delete the file when you finish troubleshooting.
+- Card numbers are sensitive data: use sandbox test cards only. Request bodies are not written to disk by default. With `EVONET_DEBUG_LOG=<file>` set, each outbound call is appended to that file (permissions `0600`); card numbers keep only the last four digits; CVV, KeyID, SignKey, authorization headers, Token values and common PII fields (email, phone, address, name and IP) are masked. The file is forced to permissions `0600`, including when it already exists. Turn the log off or delete the file when you finish troubleshooting.
 
 ## Versions
 

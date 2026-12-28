@@ -6,7 +6,7 @@
 
 | Module | Content |
 |---|---|
-| Evonet client | Auth headers, `DateTime`, idempotency key, timeout, `callOk`/`isPaid` checks |
+| Evonet adapter/client | Existing provider/channel interface where available; auth headers, `DateTime`, idempotency key, timeout, `callOk`/`isPaid` checks |
 | Backend endpoints | Create order (`POST /interaction`), server-side query confirmation, Webhook (plain text `SUCCESS` + idempotency + query re-check), refund |
 | Frontend page | Drop-in initialization and the four callbacks; LinkPay redirect |
 | `returnUrl` landing page | Show the result only after server-side confirmation |
@@ -15,11 +15,12 @@
 Implement every backend language (Node.js / Java / Python / Go / PHP, etc.) with the same structure. Key points that must be kept:
 
 1. Request headers: `Authorization`(SignKey), `KeyID`, `SignType: Key-based`, `DateTime`(ISO 8601 with time zone), `Content-Type: application/json`, `Idempotency-Key`.
-2. Amounts are strings in major units; `merchantTransID` / `merchantOrderID` ≤ 32.
-3. Use `result.code == "S0000"` to determine that the call succeeded, then check the status; for Drop-in/LinkPay, determine paid by three conditions: `result.code=="S0000"`, `merchantOrderInfo.status=="Paid"` and `transactionInfo.status=="captured"`.
-4. The Webhook returns **plain text** `SUCCESS`; be idempotent; re-check key business matters by querying.
-5. Refund uses the transaction ID `merchantTransID`, not the order ID.
-6. A timeout retry reuses the same `Idempotency-Key` and request body.
+2. Amounts are strings in major units; convert local minor-unit values with exact decimal/integer arithmetic and the enabled currency exponent, never floats. `merchantTransID` / `merchantOrderID` ≤ 32.
+3. Persist each payment attempt and its local-to-Evonet IDs, idempotency key, Store and mapped state; do not truncate IDs to fit a local column.
+4. Use `result.code == "S0000"` to determine that the call succeeded, then check the status; for Drop-in/LinkPay, determine paid by three conditions: `result.code=="S0000"`, `merchantOrderInfo.status=="Paid"` and `transactionInfo.status=="captured"`.
+5. The Webhook returns **plain text** `SUCCESS`; be idempotent; re-check key business matters by querying; schedule active reconciliation for missed notifications.
+6. Refund uses the transaction ID `merchantTransID`, not the order ID.
+7. A timeout retry reuses the same `Idempotency-Key` and request body. An unknown or pending result must be resolved before another provider is charged.
 
 ## curl quick reference
 
@@ -91,7 +92,8 @@ PUBLIC_BASE_URL=https://your-public-host.example
 
 - [ ] SignKey/KeyID are not in the frontend, repository, or logs
 - [ ] Sandbox/production key, base URL, and SDK `environment` are separated
-- [ ] Every write request has an `Idempotency-Key`, reused on timeout retry
+- [ ] Every write request has an `Idempotency-Key`, reused on timeout retry; no cross-provider charge starts while the original result is unknown/pending
+- [ ] Exact currency conversion and local-to-Evonet ID mapping are tested
 - [ ] Determine success by `result.code == "S0000"` + status, not by HTTP status
 - [ ] Shipping/provisioning relies on the Webhook or a server-side query, not on frontend callbacks / `returnUrl`
 - [ ] The Webhook returns plain text `SUCCESS`, is idempotent, and returns non-200 on failure

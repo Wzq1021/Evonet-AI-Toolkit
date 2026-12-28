@@ -84,6 +84,12 @@ Then run **structured clarification**. Before asking, read through the **entire 
 - The **PCI gate** is also merged into the same message: ask "PCI status confirmation / next-step decision" together with the other missing questions such as market and currency. Start a separate round only when **later questions depend on this answer** (for example, only after the user chooses to switch to `drop_in` do you need to ask about Drop-in appearance or Apple Pay details).
 - When everything can be inferred, do not ask questions just to fill out the flow; state the inferences and go straight to Phase 2.
 
+### Existing payment-system discovery (mandatory when applicable)
+
+Before choosing a mode, determine whether the project already has orders, payments, another payment provider, a payment attempt table, a status machine, a callback gateway, reconciliation or compensation jobs. When source is available, inspect it; otherwise ask one compact question set. **Read `references/shared/existing-payment-system.md` before planning or coding in that case.**
+
+If an existing payment architecture is found, make Evonet a provider/channel adapter and reuse its interfaces, configuration, observability, background jobs and test conventions. Do not create a parallel order system, checkout flow, configuration file, logger or test page just because a generic deliverable mentions one. State the reused boundary and any smallest necessary extension in the plan.
+
 ### Choose the integration mode (single choice)
 
 **Skip condition**: the user has already stated a preference (see pre-inference rule 2). Otherwise you must ask.
@@ -147,7 +153,7 @@ After clarification is complete, ask only questions that **materially change the
 | Condition | Possible questions |
 |---|---|
 | Any | Is refund needed? Is partial refund needed? |
-| Any | Is there an existing order/payment system to integrate with? |
+| Source code is unavailable and a payment system cannot be inferred | Does it already have provider/channel adapters, a payment-attempt record, a unified state machine, callback gateway, retry/compensation jobs, or multiple Stores? |
 | Subscription | Is there a trial period or promotional price? How to handle a failed charge? What triggers subsequent charges? |
 | Saved card/subscription | Can the user save multiple cards, or only one? |
 | Drop-in | Is a custom appearance (colors, fonts, language) needed? Is Card BIN validation needed? |
@@ -162,7 +168,7 @@ Read `references/router.md`: normalize the `scenario_profile`, validate, and cho
 
 ## Phase 2: Generate the plan document
 
-Produce `EVONET_INTEGRATION_PLAN.md` following `references/output/solution-template.md`, containing: business understanding, recommended mode and normalized `scenario_profile`, selection rationale and rejected alternatives, integration flow diagram, credentials and configuration checklist, API list and call order, state machine and Webhook strategy, (subscription) subscription design, (dispute) dispute notes, deliverables checklist, test plan, risks and items to confirm, next steps.
+Produce `EVONET_INTEGRATION_PLAN.md` following `references/output/solution-template.md`, containing: business understanding, existing payment architecture and reuse boundary when applicable, recommended mode and normalized `scenario_profile`, selection rationale and rejected alternatives, integration flow diagram, credentials and configuration checklist, API list and call order, local-to-Evonet identifier mapping, state mapping and Webhook strategy, money conversion and cross-provider timeout policy, (subscription) subscription design, (dispute) dispute notes, deliverables checklist, test plan, risks and items to confirm, next steps.
 
 Use `references/output/terminal-summary-template.md` for the output summary.
 
@@ -180,14 +186,14 @@ Proceed as usual without the MCP: Phase 3 generates runnable curl / test code so
 
 | # | Deliverable | Description |
 |---|---|---|
-| 1 | **Configuration file** | Contains all Evonet configuration items: `EVONET_KEY_ID`, `EVONET_SIGN_KEY`, `EVONET_BASE_URL`, Webhook URL, Return URL (Drop-in additionally has `EVONET_SDK_ENV`); include `.env.example` stating how to obtain each item |
-| 2 | **Core integration code** | Order creation/payment, Webhook handling, query fallback, capture/refund/cancel (per the plan and requirements) |
-| 3 | **Evonet client utility** | Authentication headers, `DateTime`, `Idempotency-Key`, timeout, `result.code` evaluation (see `shared/code-templates.md`). Evonet has no request signing, so no signing utility is needed |
-| 4 | **Connectivity and critical-path tests** | At least one runnable test per outbound API, with credentials taken from the configuration file (not hardcoded) |
+| 1 | **Configuration integration** | Add Evonet values to the existing configuration and secret mechanism; create a new file only when the project has none. Include an example that states how to obtain each value. |
+| 2 | **Core integration code** | Implement the Evonet provider/channel adapter, payment attempt mapping, Webhook handling, query fallback and capture/refund/cancel required by the plan. |
+| 3 | **Client integration** | Reuse the existing HTTP/client layer where present; otherwise add the smallest utility for authentication headers, `DateTime`, `Idempotency-Key`, timeout and `result.code` evaluation. Evonet has no request signing utility. |
+| 4 | **Tests in the existing test framework** | Mock/contract tests are mandatory. Add sandbox integration tests for each outbound API when sandbox credentials are available; they must skip clearly rather than fail ordinary CI when credentials are absent. |
 | 5 | **Run instructions** | How to configure, how to run the tests, how to start |
 | 6 | **`SETUP_GUIDE.md`** | Generated following `references/output/setup-guide-template.md` |
 
-**Hard rule:** if any of 1–4 is missing, the work is not complete. Go back and fill it in before giving it to the user.
+**Hard rule:** if any of 1–4 is missing, the work is not complete. For an existing system, satisfying an item means integrating with its existing mechanism, not generating a duplicate standalone artifact.
 
 ### Configuration file format (by tech stack)
 
@@ -208,15 +214,18 @@ Proceed as usual without the MCP: Phase 3 generates runnable curl / test code so
 Before writing any code file:
 
 1. **Find the existing entry point** (`@SpringBootApplication` / `main` / `app.js`…); do not create a duplicate.
-2. **Find the existing configuration file.** If one exists, **append** the Evonet configuration to it; do not create a conflicting file.
-3. **Find the existing package/module structure and naming**, and put new files at the matching level.
-4. **Read the dependency files** (`pom.xml` / `package.json` / `go.mod` …); do not add dependencies that already exist or are inherited.
+2. **Find the existing payment boundary**: provider/channel interfaces, current adapters, business orders, payment attempts, refunds, unified status machine, callback/Webhook routing, retry/compensation jobs and reconciliation. Read the closest existing provider before designing Evonet.
+3. **Find the existing configuration and secret mechanism.** If one exists, add Evonet values to it; do not create a conflicting file.
+4. **Find the existing logging, tracing and test conventions.** Reuse them; do not introduce a root-level file logger or standalone test app when a project mechanism exists.
+5. **Find the existing package/module structure and naming**, and put new files at the matching level.
+6. **Read the dependency files** (`pom.xml` / `package.json` / `go.mod` …); do not add dependencies that already exist or are inherited.
 
 #### Must: read the shared references per branch
 
 | Condition | Required reading |
 |---|---|
 | Any branch | `shared/implementation-rules.md`, `shared/authentication.md`, `shared/webhooks.md`, `shared/refund-capture-cancel.md` |
+| Existing orders, payments or another payment provider | `shared/existing-payment-system.md` |
 | `drop_in` | `shared/drop-in-frontend.md` (do not write frontend code without reading it) |
 | Apple Pay / Google Pay | `variants/wallet-pay.md` |
 | Subscription / saved card / one-click payment | `variants/subscription-card.md` |
@@ -250,18 +259,19 @@ After code generation, produce it following `references/output/setup-guide-templ
 Check each item before delivery (if any item is unchecked, **fix it first and then reply to the user**):
 
 - [ ] The configuration file contains all Evonet configuration items and no real secrets
-- [ ] Core integration code: order creation/payment, Webhook, query fallback, refund
-- [ ] Evonet client utility: authentication headers, `DateTime`, `Idempotency-Key`, timeout, `S0000` evaluation
-- [ ] Connectivity and critical-path tests + Webhook handler tests, reading configuration, nothing hardcoded
+- [ ] Core integration code: provider/channel adapter, payment-attempt persistence, order creation/payment, Webhook, query fallback, refund
+- [ ] Client integration: authentication headers, `DateTime`, `Idempotency-Key`, timeout, `S0000` evaluation, reusing the project's client where available
+- [ ] Mock/contract tests + Webhook handler tests; sandbox integration tests skip clearly if credentials are absent
 - [ ] Run instructions and `SETUP_GUIDE.md`
-- [ ] Webhook: plain-text `SUCCESS`, idempotent, source IP allowlist reminder, query re-check
-- [ ] Payment is confirmed server-side (not relying on frontend callback / returnUrl)
+- [ ] Webhook: plain-text `SUCCESS`, idempotent, source verification designed for the deployment topology, query re-check, and scheduled active reconciliation for notifications that never arrive
+- [ ] Payment is confirmed server-side (not relying on frontend callback / returnUrl); the confirmation endpoint checks order ownership/authorization
+- [ ] Existing payment systems: Evonet is an adapter, not a parallel implementation; identifiers, payment attempts, state mapping, Store routing and money conversion are persisted and tested
+- [ ] Unknown/pending results never trigger automatic cross-provider failover before the original provider is resolved
 - [ ] Direct API: Capture path for `authorized`, or `captureAfterHours:"0"`; Drop-in / LinkPay: "3DS and capture are determined by merchant configuration" listed under items to confirm, and `SETUP_GUIDE.md` explains how to confirm it during integration testing
 - [ ] Refund uses the transaction ID; payment methods that cannot be refunded are flagged
 - [ ] Subscription: Token binding, `userInfo.reference` taken from the session, Token disabled when the subscription is cancelled
 - [ ] Drop-in: `environment` is configurable, version pinned in production with a self-hosted fallback, four events handled
-- [ ] Logs contain no SignKey / full card number / full Token
-- [ ] Outbound calls are written to a redacted `evonet_debug.log` (format in "Debug log (mandatory)" in `shared/implementation-rules.md`)
+- [ ] Logs contain no KeyID / SignKey / full card number / full Token / PII, and use the project's existing structured logger; a local debug file is optional only
 - [ ] The handoff notes include the two short sections "Compliance notes" and "Documents relied on / validation assumptions"
 - [ ] Verified / Not verified / To confirm are reported in three separate sections
 
@@ -276,7 +286,9 @@ When reviewing existing code, check:
 - Authentication headers and credential storage (`Authorization` / `KeyID` / `SignType`; whether SignKey appears in the frontend or logs)
 - Webhook: plain-text `SUCCESS`, idempotency, source validation, and whether the code trusts the notification content alone without a query re-check
 - Status source: whether it relies on `payment.status` (single transaction) or the three order-success conditions (`S0000` + `Paid` + `captured`), rather than `S0000` alone or a frontend callback
-- Query fallback, timeout retry (same `Idempotency-Key`), uniqueness and ≤32 length of `merchantTransID` / `merchantOrderID`
+- Query fallback, timeout retry (same `Idempotency-Key`), uniqueness and ≤32 length of `merchantTransID` / `merchantOrderID`, persisted ID mapping and payment attempts
+- Local-to-Evonet status mapping, terminal/fulfilment rules, exact money conversion and the policy for expiry or a late successful payment
+- Cross-provider failover: no new charge while the original provider is unknown/pending; explicit manual-resolution or compensation policy
 - Whether refund uses the transaction ID and whether the cumulative amount is limited
 - Capture path for `authorized`
 - Subscription: Token storage, source of the user identifier, subscription cancellation

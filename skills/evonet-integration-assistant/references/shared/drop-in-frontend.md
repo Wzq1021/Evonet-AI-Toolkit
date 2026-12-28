@@ -8,11 +8,12 @@
 
 ```html
 <div id="dropInApp"></div>
-<script src="https://cdn.jsdelivr.net/npm/cil-dropin-components@latest/dist/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cil-dropin-components@<PINNED_VERSION>/dist/index.min.js"></script>
 ```
 
 - The official recommendation is to self-host a copy of `index.min.js` as a fallback when the CDN fails to load.
-- In production, **pin the version number**; do not use `@latest`.
+- Replace `<PINNED_VERSION>` with an approved, fixed version before use. In production, never use `@latest`; retain a self-hosted fallback according to the project deployment policy.
+- Update the site's Content Security Policy before testing: allow the approved Drop-in script origin in `script-src`, and add only the documented required Evonet origins to `connect-src` / `frame-src`. Confirm the exact directives against the selected SDK version and deployed flow.
 
 ## Initialization
 
@@ -58,6 +59,8 @@ Standard codes for `payment_not_preformed`: `V0000` (format), `V0001` (missing/e
 
 ```js
 async function confirmOnServer(merchantOrderID) {
+  // The server must authenticate the caller and verify that this order belongs to
+  // the current user/merchant. Never treat an arbitrary merchantOrderID as authorized.
   const r = await fetch('/api/orders/' + encodeURIComponent(merchantOrderID));
   const j = await r.json();            // the server calls GET /interaction/{id} and decides by the three conditions
   return j.paid;

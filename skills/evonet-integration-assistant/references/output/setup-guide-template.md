@@ -36,14 +36,15 @@ Copy `.env.example` to `.env` and fill in:
 
 ## 4. Verification
 
-1. Connectivity and critical-path tests: `{test command}` (expected: {assertion}).
-2. Complete a payment with a test card: for card numbers see the official Test Cards Number (https://developer.evonetonline.com/docs/test-card-number); 3DS OTP `123456`.
-3. Confirm three things:
+1. Mock/contract tests: `{test command}` (expected: {assertion}; no sandbox credentials required).
+2. Sandbox integration tests: `{integration test command}` (expected: {assertion}; skip with an explicit reason if test credentials or a public Webhook are absent).
+3. Complete a payment with a test card: for card numbers see the official Test Cards Number (https://developer.evonetonline.com/docs/test-card-number); 3DS OTP `123456`.
+4. Confirm three things:
    - The server-side query returns `result.code=S0000` and (for Drop-in/LinkPay) `merchantOrderInfo.status=Paid` and `transactionInfo.status=captured`
    - The Webhook has arrived, and the response is plain-text `SUCCESS`
    - The order status changes only after server-side confirmation
-4. Failure scenarios: special amount `39.51` -> `I0051`, etc.
-5. Refund / capture / cancel: {list according to the selected plan}
+5. Failure scenarios: special amount `39.51` -> `I0051`, etc.
+6. Refund / capture / cancel: {list according to the selected plan}
 
 <!-- Apple Pay / Google Pay only; renumber the sections according to the ones kept, keeping the numbering continuous -->
 ## 5. Apple Pay / Google Pay enablement
@@ -62,10 +63,13 @@ Copy `.env.example` to `.env` and fill in:
 - [ ] All sandbox test cases pass (success / failure / 3DS / fallback for a lost Webhook / timeout retry)
 - [ ] Production KeyID / SignKey / endpoint come from the merchant portal or the account manager, **separate from the sandbox**
 - [ ] Drop-in `environment` changed to the production region (`HKG_prod` / `BKK_prod` / `TYO_prod`)
-- [ ] Webhook source IP allowlist configured; response is plain-text `SUCCESS`
-- [ ] Logs contain no SignKey, full card numbers or full Tokens
+- [ ] Webhook source verification is configured for the actual proxy / CDN / WAF topology; response is plain-text `SUCCESS`
+- [ ] Scheduled reconciliation handles late/lost Webhooks and unresolved attempts
+- [ ] Logs contain no KeyID, SignKey, full card numbers, full Tokens or PII; they use the service's normal retention/access controls
 - [ ] The account manager's Go-live Checklist is completed
 - [ ] Refund/chargeback process and owners are defined
+- [ ] Reconciliation, settlement, fees and exception handling have owners
+- [ ] Exact money conversion, identifier mapping, status mapping and unknown-result/failover policy have passed their tests
 
 ## 8. FAQ
 

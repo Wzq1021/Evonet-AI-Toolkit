@@ -58,7 +58,7 @@ npm test        # 可选：本地 mock 冒烟测试
 | Claude Code | `claude_desktop_config.json` / `.mcp.json` |
 | VS Code Copilot | `.vscode/mcp.json` |
 
-**密钥只通过环境变量传入**：MCP 不提供「在对话里配置密钥」的工具，也不把密钥写入磁盘；改了 `env` 后重启 MCP 生效。不要把 KeyID / SignKey 提交进仓库：`mcp.json` 若放在项目里，请加入 `.gitignore`，或放在用户级配置目录。
+**密钥只通过环境变量传入**：MCP 不提供「在对话里配置密钥」的工具，且自身不会把密钥写入磁盘。但若在 IDE 的 `env` 块直接填写真实值，密钥就会存进该配置文件。优先使用用户级配置，或通过启动器 / 密钥管理服务注入环境变量；项目级配置中含有 KeyID / SignKey 时绝不可提交。修改 `env` 后重启 MCP 生效。
 
 ### 环境变量
 
@@ -66,7 +66,8 @@ npm test        # 可选：本地 mock 冒烟测试
 |---|---|
 | `EVONET_KEY_ID` / `EVONET_SIGN_KEY` | 凭据 |
 | `EVONET_ENV` | `UAT`（默认）或 `PROD` |
-| `EVONET_BASE_URL` | 覆盖 API 根地址。UAT 默认 `https://sandbox.evonetonline.com`；PROD 默认 `https://api.evonetonline.com`（官方 Migration Guide），**以商户门户下发为准** |
+| `EVONET_BASE_URL` | 可选 API 根地址。默认自动使用两个官方地址；不同的 HTTPS 地址会被拒绝，除非设置 `EVONET_ALLOW_CUSTOM_BASE_URL=true`，且该地址由 Evonet 下发。 |
+| `EVONET_ALLOW_CUSTOM_BASE_URL` | 仅在使用 Evonet 下发的 HTTPS 地址时设为 `true`，避免误将凭据发给其他主机。 |
 | `EVONET_WEBHOOK_URL` / `EVONET_RETURN_URL` | 默认的异步通知 / 跳转地址 |
 | `EVONET_TOOLS` 或 `--tools=` | 只启用指定工具分组，逗号分隔：`config`、`payments`、`interactions`、`subscriptions`、`reference`、`docs`，默认全部 |
 | `EVONET_READ_ONLY` | `true` 时隐藏所有会创建/修改交易的工具 |
@@ -87,7 +88,7 @@ npm test        # 可选：本地 mock 冒烟测试
 
 | 工具 | 说明 |
 |---|---|
-| `get_config` | 查看当前配置（signKey 脱敏） |
+| `get_config` | 查看当前配置（KeyID、SignKey 均脱敏） |
 | `check_connection` | 只读探测连通性与鉴权（`GET /interaction/{id}`，不创建交易） |
 
 ### payments（Direct API）
@@ -143,10 +144,10 @@ npm test        # 可选：本地 mock 冒烟测试
 
 ## 安全
 
-- `get_config` 不回显完整 signKey，只显示脱敏值。
-- signKey 只发往你配置的 Evonet 地址（`EVONET_BASE_URL` 或默认官方地址）。请确认 `EVONET_BASE_URL` 指向 Evonet 官方域名。
+- `get_config` 会脱敏 KeyID 与 SignKey。
+- 默认只向官方沙箱或生产地址发送含凭据的请求。非默认 HTTPS 地址需要显式设置 `EVONET_ALLOW_CUSTOM_BASE_URL=true`；请求拒绝跟随重定向，避免把凭据转发给另一主机。
 - 生产环境默认禁止通过 MCP 创建/修改交易（`EVONET_ALLOW_PROD_WRITES`）。
-- 卡号属敏感数据，仅用沙箱测试卡。默认不记录请求体到磁盘；设置 `EVONET_DEBUG_LOG=<文件>` 后才会把每次出站调用追加到该文件（权限 `0600`），其中卡号只留后四位，CVV / SignKey / 授权头不写入，`token.value` 只留末 4 位。排障完成后请关闭或删除该文件。
+- 卡号属敏感数据，仅用沙箱测试卡。默认不记录请求体到磁盘；设置 `EVONET_DEBUG_LOG=<文件>` 后才会把每次出站调用追加到该文件（权限 `0600`），其中卡号只留后四位；CVV、KeyID、SignKey、授权头、Token 值及常见 PII（邮箱、电话、地址、姓名、IP）都会脱敏。即使日志文件已存在，也会强制收紧为 `0600` 权限。排障完成后请关闭或删除该文件。
 
 ## 版本
 

@@ -67,7 +67,7 @@ The AI confirms the requirements and picks a method, writes `EVONET_INTEGRATION_
 ## Design principles
 
 - **Facts come from the official docs**: endpoints, fields, statuses and result codes are taken from the [Evonet Developer Center](https://developer.evonetonline.com). Where the docs are silent (for example webhook signatures), the Skill says "not covered by the official docs" instead of guessing.
-- **Secure MCP defaults**: write operations are refused in production (set `EVONET_ALLOW_PROD_WRITES=true` to allow them); `EVONET_READ_ONLY` hides write tools; `--tools=` enables tools by group; `get_config` never shows the full key; credentials never pass through the chat or touch the disk.
+- **Secure MCP defaults**: write operations are refused in production (set `EVONET_ALLOW_PROD_WRITES=true` to allow them); `EVONET_READ_ONLY` hides write tools; `--tools=` enables tools by group; `get_config` masks KeyID and SignKey; credentials never pass through the chat, and the MCP itself does not write them to disk. Do not place literal keys in a committed project config.
 - **The server decides success**: fulfil orders based on the webhook or a server-side query, not on a front-end callback.
 
 ## Verification status

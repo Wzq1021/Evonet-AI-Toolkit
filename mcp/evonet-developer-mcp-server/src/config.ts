@@ -14,9 +14,32 @@ export const SANDBOX_BASE_URL = 'https://sandbox.evonetonline.com';
 /** Production URL given in the official Migration Guide; the one provided by your account manager takes precedence */
 export const PROD_BASE_URL = 'https://api.evonetonline.com';
 
+const OFFICIAL_BASE_URLS = new Set([SANDBOX_BASE_URL, PROD_BASE_URL]);
+
+/**
+ * A SignKey is sent with every API request. A custom endpoint therefore needs an
+ * explicit opt-in, rather than silently accepting a typo or an untrusted URL.
+ */
+export function validateBaseUrl(rawUrl: string, allowCustom = false): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error('EVONET_BASE_URL must be an absolute HTTPS URL.');
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error('EVONET_BASE_URL must be an HTTPS URL without credentials, query parameters, or a fragment.');
+  }
+  const normalized = parsed.toString().replace(/\/+$/, '');
+  if (!OFFICIAL_BASE_URLS.has(normalized) && !allowCustom) {
+    throw new Error('EVONET_BASE_URL is not an official default endpoint. Set EVONET_ALLOW_CUSTOM_BASE_URL=true only for an HTTPS endpoint issued by Evonet.');
+  }
+  return normalized;
+}
+
 export function resolveBaseUrl(config: EvonetConfig): string {
   const url = config.baseUrl || (config.environment === 'PROD' ? PROD_BASE_URL : SANDBOX_BASE_URL);
-  return url.replace(/\/+$/, '');
+  return validateBaseUrl(url, process.env.EVONET_ALLOW_CUSTOM_BASE_URL === 'true');
 }
 
 /** Credentials are read from environment variables only: they are never accepted from the conversation and never written to disk. */
@@ -43,7 +66,7 @@ export function maskSecret(secret: string): string {
 export function safeConfigView(config: EvonetConfig): Record<string, unknown> {
   return {
     configured: true,
-    keyId: config.keyId,
+    keyId: maskSecret(config.keyId),
     signKey: maskSecret(config.signKey),
     environment: config.environment,
     baseUrl: resolveBaseUrl(config),

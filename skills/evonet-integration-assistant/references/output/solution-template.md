@@ -16,6 +16,20 @@ Phase 2 uses this template to generate `EVONET_INTEGRATION_PLAN.md`. **Fill in e
 - Tech stack:
 - Existing systems (orders, users, payments):
 
+### Existing payment architecture <!-- keep when one exists -->
+
+| Concern | Existing mechanism / file | Reuse or smallest change for Evonet |
+|---|---|---|
+| Provider/channel interface | | |
+| Business order and payment attempt records | | |
+| Unified status machine / fulfilment rule | | |
+| Callback/Webhook ingress and trusted proxies | | |
+| Idempotency, retry, compensation and reconciliation jobs | | |
+| Configuration, Store routing and secret management | | |
+| Logging, tracing and tests | | |
+
+- Integration boundary: Evonet is an adapter / no existing abstraction (explain):
+
 ## 2. Recommended integration plan
 
 - Integration plan: **Drop-in / LinkPay / Direct API / POST /paymentMethod (wallet subscription)**
@@ -39,6 +53,7 @@ scenario_profile:
   stack: {}
   notification: { webhook_url: , return_url: }
   capabilities: { refund: , partial_refund: , dispute: }
+  existing_payment_system: { provider_interface: , attempt_model: , state_machine: , store_routing: }
   notes: []
 ```
 
@@ -94,9 +109,22 @@ sequenceDiagram
 
 - Success criteria:
 - In-progress states and fallback queries:
-- Webhook: plain-text `SUCCESS`, idempotency key (`eventCode + ID + status`), source IP allowlist, amount and currency verified by query
+- Webhook: plain-text `SUCCESS`, idempotency key (`eventCode + ID + status`), source verification designed for the deployed proxy/WAF topology, amount and currency verified by query:
+- Scheduled reconciliation/compensation job for late or lost notifications:
 - Capture / Refund / Cancel rules:
 - The official docs provide no Webhook signature; alternative measures taken:
+
+### Evonet to local-state mapping
+
+| Evonet event / status | Local payment-attempt status | Terminal? | Fulfilment allowed? | Next action |
+|---|---|---|---|---|
+
+### Identifier, money and failover policy
+
+- Business order → payment attempt → Evonet identifiers (`merchantOrderID`, original/operation `merchantTransID`, `evoTransID`) and persistence:
+- Exact local minor-unit ↔ Evonet major-unit conversion, enabled-currency exponents and tests:
+- Local expiry versus Evonet `validTime` / late-success policy:
+- Timeout, `I0028` and cross-provider policy: no new charge until the original attempt is final or explicitly resolved:
 
 <!-- Subscription -->
 ## 8. Subscription design
@@ -114,15 +142,16 @@ sequenceDiagram
 
 ## 10. Deliverables to generate
 
-- [ ] Configuration files and `.env.example`
-- [ ] Backend: create order / query / capture / refund / cancel / Webhook
-- [ ] Frontend: Drop-in or LinkPay page
-- [ ] Connectivity and critical-path tests
+- [ ] Existing configuration / secret mechanism updated (or new configuration only when absent)
+- [ ] Provider/channel adapter: create order / query / capture / refund / cancel / Webhook
+- [ ] Payment-attempt persistence, identifier and state mapping
+- [ ] Frontend: integrate the existing checkout surface, or Drop-in / LinkPay page only when needed
+- [ ] Mock/contract tests; separately labelled sandbox integration tests
 - [ ] `SETUP_GUIDE.md`
 
 ## 11. Test plan
 
-(Reference the acceptance checklist in `shared/test-cards.md` and list this project's specific test cases and test cards)
+(Reference the acceptance checklist in `shared/test-cards.md` and list this project's specific test cases and test cards. Separate mock/contract tests from sandbox integration tests, and include exact money conversion, duplicate Webhook, lost Webhook compensation, timeout/unknown result, late success and cross-provider failover guards.)
 
 ## 12. Risks and items to confirm
 
@@ -133,6 +162,9 @@ sequenceDiagram
 - [ ] Subscription T&C and cancellation flow
 - [ ] Places where the official docs and actual testing disagree (e.g. required fields)
 - [ ] Go-live Checklist (account manager)
+- [ ] Reconciliation, settlement, fees and exception-handling ownership evaluated; use `evonet-reconciliation` where needed
+- [ ] CSP / WAF / load-balancer rules support the chosen checkout and Webhook flow
+- [ ] Multiple Store credential routing and idempotency scope confirmed <!-- multi-Store only -->
 
 ## 13. Next steps
 

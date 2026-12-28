@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 
 /** When EVONET_DEBUG_LOG=<file path> is set, one masked log line is appended for every outbound call. */
-const SENSITIVE_KEY = /^(cardnumber|cvc|cvv|securitycode|signkey|authorization|password|secret|accesstoken)$/i;
+const SENSITIVE_KEY = /^(cardnumber|first6no|cvc|cvv|securitycode|signkey|authorization|password|secret|accesstoken|email|phone|mobile|usercreateip|ipaddress|firstname|lastname|fullname|name|address|postalcode|zipcode|city|state|country)$/i;
 
 export function maskCard(v: string): string {
   const digits = v.replace(/\D/g, '');
@@ -34,6 +34,8 @@ export function writeDebugLog(method: string, endpoint: string, status: number, 
   try {
     const line = `[Evonet][${new Date().toISOString()}][${method} ${endpoint}] status=${status} req=${JSON.stringify(maskDeep(req) ?? null)} res=${JSON.stringify(maskDeep(res) ?? null)}\n`;
     fs.appendFileSync(file, line, { mode: 0o600 });
+    // appendFile's mode is applied only on creation; tighten a pre-existing file too.
+    fs.chmodSync(file, 0o600);
   } catch {
     /* a logging failure must not affect the call */
   }

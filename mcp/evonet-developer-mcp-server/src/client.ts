@@ -71,7 +71,9 @@ export async function request(
       method,
       headers,
       body: method === 'POST' && body !== undefined ? JSON.stringify(body) : undefined,
-      signal: controller.signal
+      signal: controller.signal,
+      // Never forward credential-bearing requests after a redirect to another host.
+      redirect: 'error'
     });
     const text = await res.text();
     let data: any;

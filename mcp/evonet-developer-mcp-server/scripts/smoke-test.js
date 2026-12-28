@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Smoke test: mocks an Evonet API locally, calls every tool over the real MCP stdio protocol, and checks request headers/bodies and responses.
 // Usage: npm run build && npm test
-const http = require('http');
+const https = require('https');
+const { execFileSync } = require('child_process');
 const assert = require('assert');
 const path = require('path');
 const os = require('os');
@@ -10,13 +11,21 @@ const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
 const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js');
 
 const seen = [];
-const mock = http.createServer((req, res) => {
+let mock;
+const handler = (req, res) => {
   let body = '';
   req.on('data', (c) => (body += c));
   req.on('end', () => {
     seen.push({ method: req.method, url: req.url, headers: req.headers, body: body ? JSON.parse(body) : undefined });
     res.setHeader('Content-Type', 'application/json');
     if (req.url.startsWith('/interaction/') && req.method === 'GET') {
+      if (req.url.includes('b0024')) {
+        return res.end(JSON.stringify({ result: { code: 'B0024', message: 'linkpay order not found', category: 'N' } }));
+      }
+      if (req.url.includes('authfail')) {
+        res.statusCode = 401;
+        return res.end(JSON.stringify({ result: { code: 'V0010', message: 'Signature error', category: 'N' } }));
+      }
       if (req.url.includes('paid')) {
         return res.end(JSON.stringify({ result: { code: 'S0000', message: 'Success' }, merchantOrderInfo: { merchantOrderID: 'paid1', status: 'Paid' }, transactionInfo: { status: 'captured' } }));
       }
@@ -34,20 +43,29 @@ const mock = http.createServer((req, res) => {
     }
     res.end(JSON.stringify({ result: { code: 'S0000', message: 'Success' }, payment: { status: 'refund_pending' } }));
   });
-});
+};
 
 async function main() {
-  await new Promise((r) => mock.listen(0, '127.0.0.1', r));
-  const port = mock.address().port;
   const cfgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'evonet-mcp-test-'));
+  const key = path.join(cfgDir, 'localhost-key.pem');
+  const cert = path.join(cfgDir, 'localhost-cert.pem');
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-days', '1'], { stdio: 'ignore' });
+  mock = https.createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) }, handler);
+  await new Promise((r) => mock.listen(0, r));
+  const port = mock.address().port;
   const debugLog = path.join(cfgDir, 'debug.log');
+  // Existing wide permissions must be tightened by the logger.
+  fs.writeFileSync(debugLog, 'pre-existing log\n', { mode: 0o644 });
+  fs.chmodSync(debugLog, 0o644);
   const env = {
     ...process.env,
     EVONET_DEBUG_LOG: debugLog,
     EVONET_KEY_ID: 'test-key-id',
     EVONET_SIGN_KEY: 'test-sign-key-for-unit-test-only',
     EVONET_ENV: 'UAT',
-    EVONET_BASE_URL: `http://127.0.0.1:${port}`,
+    EVONET_BASE_URL: `https://localhost:${port}`,
+    EVONET_ALLOW_CUSTOM_BASE_URL: 'true',
+    NODE_EXTRA_CA_CERTS: cert,
   };
   const entry = path.join(__dirname, '..', 'dist', 'index.js');
 
@@ -63,14 +81,21 @@ async function main() {
 
   assert.ok(!tools.includes('configure_evonet') && !tools.includes('clear_config'), 'There must be no tool that accepts keys through the conversation');
 
-  // get_config must not leak the full key
+  // get_config must not leak either credential.
   const cfg = await call('get_config');
   assert.ok(!JSON.stringify(cfg.json).includes('for-unit-test-only'), 'get_config must not echo the full signKey');
+  assert.ok(!JSON.stringify(cfg.json).includes('test-key-id'), 'get_config must not echo the full KeyID');
 
-  // check_connection: C0005 counts as authentication passed; verify the request headers
+  // check_connection: expected not-found responses count as authentication passed; verify request headers
   const cc = await call('check_connection');
   assert.strictEqual(cc.json.connected, true);
   assert.ok(cc.json.summary.startsWith('SUCCESS'), cc.json.summary);
+  const b0024 = await call('check_connection', { merchantOrderID: 'b0024' });
+  assert.strictEqual(b0024.json.connected, true);
+  assert.ok(b0024.json.summary.startsWith('SUCCESS'), b0024.json.summary);
+  const authFail = await call('check_connection', { merchantOrderID: 'authfail' });
+  assert.strictEqual(authFail.json.connected, false);
+  assert.ok(authFail.json.summary.startsWith('FAILED'), authFail.json.summary);
   const h = seen[0].headers;
   assert.strictEqual(h.authorization, 'test-sign-key-for-unit-test-only');
   assert.strictEqual(h.keyid, 'test-key-id');
@@ -155,6 +180,7 @@ async function main() {
   assert.ok(logTxt.includes('[Evonet][') && logTxt.includes('POST /payment'), 'The debug log should be written');
   assert.ok(!logTxt.includes('4895330111111119') && logTxt.includes('************1119'), 'Card number must be masked down to the last four digits');
   assert.ok(!logTxt.includes('for-unit-test-only'), 'The log must not contain the SignKey');
+  assert.strictEqual(fs.statSync(debugLog).mode & 0o777, 0o600, 'Debug log permissions must be tightened even for an existing file');
 
   await client.close();
 
@@ -166,9 +192,16 @@ async function main() {
   assert.strictEqual(idx.length, 2);
   assert.strictEqual(docs.rankDocs(idx, 'refund')[0].title, 'Refund API');
   const { maskDeep } = require('../dist/debuglog.js');
-  const m = maskDeep({ card: { cardInfo: { cardNumber: '4895330111111119', cvc: '123' } }, token: { value: 'pmt_abcdef1234' }, other: 'ok' });
+  const { validateBaseUrl, SANDBOX_BASE_URL } = require('../dist/config.js');
+  assert.strictEqual(validateBaseUrl(SANDBOX_BASE_URL), SANDBOX_BASE_URL);
+  assert.throws(() => validateBaseUrl('http://sandbox.evonetonline.com'), /HTTPS/);
+  assert.throws(() => validateBaseUrl('https://untrusted.example'), /EVONET_ALLOW_CUSTOM_BASE_URL/);
+  assert.strictEqual(validateBaseUrl('https://merchant-issued.example', true), 'https://merchant-issued.example');
+  const m = maskDeep({ card: { cardInfo: { cardNumber: '4895330111111119', cvc: '123' } }, token: { value: 'pmt_abcdef1234' }, email: 'buyer@example.com', userCreateIP: '1.2.3.4', other: 'ok' });
   assert.strictEqual(m.card.cardInfo.cvc, '***');
   assert.strictEqual(m.token.value, '***1234');
+  assert.strictEqual(m.email, '***');
+  assert.strictEqual(m.userCreateIP, '***');
   assert.strictEqual(m.other, 'ok');
 
   // Production blocks write operations by default; read-only mode hides write tools; tool group filtering
@@ -192,7 +225,7 @@ async function main() {
   assert.ok(subTools.every((n) => ['list_test_cards', 'list_payment_methods', 'explain_result_code', 'get_status_guide', 'describe_api'].includes(n)), subTools.join());
   await sub.close();
 
-  console.log('OK  all smoke assertions passed (19 tools, request headers, request bodies, diagnose, docs allowlist, debug log masking, PROD protection, read-only mode, group filtering)');
+  console.log('OK  all smoke assertions passed (19 tools, request headers, request bodies, connection verdicts, base-URL guard, docs allowlist, debug-log masking and permissions, PROD protection, read-only mode, group filtering)');
 }
 
 main()
