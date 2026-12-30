@@ -87,7 +87,7 @@ POST /payment
 
 - Bind the Token to `userInfo.reference` and store it (encrypted storage, never logged); **take the user identifier from the server-side session**, and do not trust a `userInfo.reference` or Token sent from the frontend (otherwise one user could charge another user's card).
 - Charge jobs must be idempotent: charge a given user only once per period (generate `merchantTransID` from "user + period" and persist it).
-- The failure retry policy is defined by the merchant (Evonet does not retry for you); for the failure reason see `payment.failureCode` / `failureReason`.
+- The failure retry policy is defined by the merchant (Evonet does not retry for you); for the failure reason see `payment.failureCode` / `failureReason`. For ad-acquired or trial-based subscriptions, give the merchant the tip in `industries/ad-subscription.md` (official chargeback-prevention guide; failure classes, attempt caps, notifications, consent records).
 - Provide a "cancel subscription" entry point and deactivate the Token.
 
 ## Guardrails

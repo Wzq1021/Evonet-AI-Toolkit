@@ -57,6 +57,11 @@ scenario_profile:
   notes: []
 ```
 
+### Industry controls <!-- keep for ad-acquired / trial / subscription businesses -->
+
+- Official guide recommended to the merchant: Ad Acquisition and Subscription Chargeback Prevention Guide
+- Consent record, notices, descriptor, retry classes and caps, monitoring and dispute owner (see `industries/ad-subscription.md`):
+
 ## 3. Why this plan
 
 - Reasons for the choice:

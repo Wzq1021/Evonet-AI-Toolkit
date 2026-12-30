@@ -90,6 +90,10 @@ Before choosing a mode, determine whether the project already has orders, paymen
 
 If an existing payment architecture is found, make Evonet a provider/channel adapter and reuse its interfaces, configuration, observability, background jobs and test conventions. Do not create a parallel order system, checkout flow, configuration file, logger or test page just because a generic deliverable mentions one. State the reused boundary and any smallest necessary extension in the plan.
 
+### Tips for the merchant
+
+For any merchant question, after answering it, check `references/shared/merchant-tips.md`. When the question or the merchant's situation matches a row (an ad-driven or short-drama subscription business, chargebacks, low approval rates, a possible security incident, migrating from another provider and so on), add a short tip with the official link. At most two tips per reply, never repeated, never a gate, and only official pages from that file. **Match the link language to the merchant's language**: English questions get the English documentation links, Chinese questions get the Chinese ones (`/v2.0.2/` path); the file explains the rule and which pages exist in only one language. Do not guess a merchant's industry; if it matters, ask in the same question set. Industries with a longer guide are in `references/industries/`.
+
 ### Choose the integration mode (single choice)
 
 **Skip condition**: the user has already stated a preference (see pre-inference rule 2). Otherwise you must ask.
@@ -226,6 +230,7 @@ Before writing any code file:
 |---|---|
 | Any branch | `shared/implementation-rules.md`, `shared/authentication.md`, `shared/webhooks.md`, `shared/refund-capture-cancel.md` |
 | Existing orders, payments or another payment provider | `shared/existing-payment-system.md` |
+| Any merchant question that may deserve an official-docs tip (tip only, never a gate) | `shared/merchant-tips.md` |
 | `drop_in` | `shared/drop-in-frontend.md` (do not write frontend code without reading it) |
 | Apple Pay / Google Pay | `variants/wallet-pay.md` |
 | Subscription / saved card / one-click payment | `variants/subscription-card.md` |
