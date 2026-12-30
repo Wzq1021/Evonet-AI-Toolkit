@@ -9,8 +9,9 @@
 3. After successful processing you must return **plain text** `SUCCESS` (HTTP 200). Otherwise it is re-pushed at **15 / 15 / 30 / 180 / 1800 / 1800 / 1800 / 1800 / 3600 seconds**, until `SUCCESS` is received or the maximum number of attempts is reached.
 4. The same event may arrive more than once → handling must be **idempotent**.
 5. Notification late or lost → use `GET /payment/{merchantTransID}` or `GET /interaction/{merchantOrderID}` as a fallback. The query result is not necessarily the final state, so check `status`; every final state triggers a notification.
-6. Implement a scheduled reconciliation/compensation job for unresolved payment attempts after the retry window or an expected Webhook deadline. It must query the provider and move the attempt to a final or manual-review state; a helper function alone is not enough.
-7. Outbound IPs (official FAQ, for firewall allowlisting): normal `8.212.28.186`, disaster recovery `18.140.151.69`. The latest official documentation prevails.
+6. If a notification was missed, the v2.1 API reference provides **Resend Event Notification** (`POST /event/{eventID}`, "Merchant can request this interface to trigger the notification of an event") and **Retrieve Event** (`GET /event/{eventID}`). Read their reference pages before using them (`/reference/post_event-evoeventid`, `/reference/get_event-evoeventid`).
+7. Implement a scheduled reconciliation/compensation job for unresolved payment attempts after the retry window or an expected Webhook deadline. It must query the provider and move the attempt to a final or manual-review state; a helper function alone is not enough.
+8. Outbound IPs (official FAQ, for firewall allowlisting): normal `8.212.28.186`, disaster recovery `18.140.151.69`. The latest official documentation prevails.
 
 ## Source verification (important)
 

@@ -11,7 +11,7 @@
 基于 Evonet **公开 REST API**（`KeyID` + `Key-based` 认证）实现，所有端点与字段取自官方文档 https://developer.evonetonline.com 。
 
 - ✅ 已实现：连通检查、支付/查询/请款/退款/取消、`/interaction`（Drop-in/LinkPay）、钱包订阅 `/paymentMethod`、测试卡、支付方式（含 action 流程）、200+ 条官方结果码、状态与 Webhook 指南。
-- ⏳ 暂不包含（官方文档未公开相关接口）：OAuth 登录、密钥自动生成与上传、验收测试自动化、争议处理。
+- ⏳ 暂不包含：OAuth 登录、密钥自动生成与上传、验收测试自动化（官方文档未公开相关接口），以及争议处理（v2.1 文档列出了 Dispute API，但构建本 MCP 时其接口内容无法读取）。
 - 验证情况：本仓库的 `npm test` 用本地 mock 的 Evonet 通过真实 MCP stdio 协议验证了全部工具的请求头、请求体、路径与返回；**尚未用真实沙箱账号联调**（需要 Evonet 客户经理提供测试账号）。
 
 ## 前置条件

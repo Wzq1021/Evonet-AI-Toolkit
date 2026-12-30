@@ -142,8 +142,8 @@ sequenceDiagram
 <!-- Dispute -->
 ## 9. Disputes / chargebacks
 
-- The public docs have no dispute API; disputes are handled in the portal; evidence retention checklist:
-- To request from the account manager: dispute integration documentation
+- Dispute API: listed in v2.1 docs; contract readable / not readable (if not, disputes are handled in the portal); evidence retention checklist:
+- To request from the account manager if needed: Dispute API documentation
 
 ## 10. Deliverables to generate
 

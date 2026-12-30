@@ -92,7 +92,7 @@ If an existing payment architecture is found, make Evonet a provider/channel ada
 
 ### Tips for the merchant
 
-For any merchant question, after answering it, check `references/shared/merchant-tips.md`. When the question or the merchant's situation matches a row (an ad-driven or short-drama subscription business, chargebacks, low approval rates, a possible security incident, migrating from another provider and so on), add a short tip with the official link. At most two tips per reply, never repeated, never a gate, and only official pages from that file. **Match the link language to the merchant's language**: English questions get the English documentation links, Chinese questions get the Chinese ones (`/v2.0.2/` path); the file explains the rule and which pages exist in only one language. Do not guess a merchant's industry; if it matters, ask in the same question set. Industries with a longer guide are in `references/industries/`.
+For any merchant question, after answering it, check `references/shared/merchant-tips.md`. When the question or the merchant's situation matches a row (an ad-driven or short-drama subscription business, chargebacks, low approval rates, a possible security incident, migrating from another provider and so on), add a short tip with the official link. At most two tips per reply, never repeated, never a gate, and only official pages from that file. **Link the current v2.1 documentation in the merchant's language**: English questions get v2.1 English links (`/docs/...`), Chinese questions get v2.1 中文 links (`/v2.1.2/docs/...`). Do not link v2.0 or v1.0. The file explains the rule. Do not guess a merchant's industry; if it matters, ask in the same question set. Industries with a longer guide are in `references/industries/`.
 
 ### Choose the integration mode (single choice)
 
@@ -164,7 +164,7 @@ After clarification is complete, ask only questions that **materially change the
 | Card | Should card brands be restricted? (Note: Hong Kong entities support only Visa/Mastercard/JCB; Japan entities support Visa/MC/JCB/AmEx/DGN) |
 | Local wallets | Any wallets to prioritize or exclude? Is refund needed (many wallets do not support API refunds)? |
 | Multiple terminals | Which of web, H5, App need to be supported? |
-| Any | Is chargeback/dispute handling needed? (The public docs have no dispute API; request it from your account manager) |
+| Any | Is chargeback/dispute handling needed? (v2.1 lists a Dispute API, but check that its contract is readable; otherwise disputes are handled in the portal and the account manager provides the API docs) |
 
 ### Route to a branch
 
@@ -336,7 +336,7 @@ When the user is investigating a problem (errors, wrong status, notifications no
 | `references/shared/payment-methods.md` | Alias, currencies, limits, action flows |
 | `references/shared/result-codes.md` | 221 official result codes |
 | `references/shared/test-cards.md` | Test cards, special amounts, acceptance checklist |
-| `references/shared/dispute.md` | Disputes/chargebacks (portal process, no public API) |
+| `references/shared/dispute.md` | Disputes/chargebacks (portal process; Dispute API listed in v2.1, contract to be confirmed) |
 | `references/shared/troubleshooting.md` | Troubleshooting by symptom |
 | `references/shared/code-templates.md` | Code structure, curl, review checklist |
 | `references/output/` | Plan document, Setup Guide, terminal summary templates |

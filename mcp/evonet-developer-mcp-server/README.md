@@ -11,7 +11,7 @@ An MCP server that connects your AI coding assistant to the Evonet sandbox payme
 Built on the **public Evonet REST API** (`KeyID` + `Key-based` authentication). All endpoints and fields come from the official docs at https://developer.evonetonline.com.
 
 - ✅ Implemented: connection check, payment / query / capture / refund / cancel, `/interaction` (Drop-in / LinkPay), wallet subscriptions via `/paymentMethod`, test cards, payment methods (with action flows), 200+ official result codes, status and webhook guide.
-- ⏳ Not included (the official docs publish no such APIs): OAuth login, automatic key generation and upload, automated acceptance testing, dispute handling.
+- ⏳ Not included: OAuth login, automatic key generation and upload, automated acceptance testing (the official docs publish no such APIs), and dispute handling (the v2.1 docs list a Dispute API, but its contract was not readable when this MCP was built).
 - Verification: `npm test` runs against a local Evonet mock through the real MCP stdio protocol and checks headers, request bodies, paths and responses for all tools. **It has not been tested against a real sandbox account** (that needs a test account from your Evonet account manager).
 
 ## Prerequisites

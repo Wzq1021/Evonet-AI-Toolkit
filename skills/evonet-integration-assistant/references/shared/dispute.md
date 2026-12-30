@@ -3,14 +3,16 @@
 > Sources: the official Dispute: Merchant Operating Instructions and the Evonet Merchant Chargeback and Fraud Monitoring Guideline. Read only when the user confirms that dispute/chargeback capability is needed.
 > Original text: `https://developer.evonetonline.com/docs/dispute-merchant-operating-instructions.md`, `https://developer.evonetonline.com/docs/evonet-merchant-chargeback-and-fraud-monitoring-guideline.md`.
 
-## First, to be clear: there is no dispute API in the public docs
+## First, to be clear: no readable dispute API contract yet
 
-The official public API Explorer has **no** dispute notification, case query, or defense (representment) API. The publicly documented way to handle disputes is in the **merchant portal** (Settlement Management › Dispute Transactions list; the official docs give this menu path in Chinese only, so the exact English label may differ). The official docs mention that the platform page can show "API call records, if the defense API has been integrated", which suggests an integration method may exist, but **there is no public contract**.
+The v2.1 documentation lists a **Dispute API** entry (`/docs/dispute-api-group`, "Query and handle dispute cases through the API"), but when this file was written its only link pointed to a page that returned 404, so no endpoint, field or request body could be read. The publicly documented way to handle disputes is still the **merchant portal** (Settlement Management › Dispute Transactions list; the exact menu label may differ by language).
+
+Before designing dispute automation, fetch `https://developer.evonetonline.com/docs/dispute-api-group.md` (or the v2.1 中文 version `/v2.1.2/docs/dispute-api-group.md`) and follow its links. If a readable contract exists, use it; if not, treat the API as unavailable.
 
 Therefore:
 
 - **Do not invent** dispute-related callback fields, endpoints, or request bodies.
-- When the user wants to "receive chargeback notifications automatically / submit defenses programmatically", put it in the **to-confirm items** of the solution document: ask the Evonet account manager for the dispute integration documentation.
+- When the user wants to "receive chargeback notifications automatically / submit defenses programmatically", and no readable contract exists, put it in the **to-confirm items** of the solution document: ask the Evonet account manager for the Dispute API documentation.
 - Until the documentation is obtained, what the code can do is: preserve sufficient **evidence** (order, shipping/logistics, 3DS result, device and IP, customer service communication), and provide internal process reminders.
 
 ## Handling flow (portal)

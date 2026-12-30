@@ -8,19 +8,20 @@ Use this reference when the merchant sells through paid advertising (Facebook, G
 
 Include this, translated into the user's language, whenever such a merchant asks an integration, subscription, retry, refund or chargeback question (see `shared/merchant-tips.md` for the rules that apply to every tip). It is a recommendation and never blocks the work:
 
-> Because you acquire customers through ads and charge on a trial or subscription basis, we recommend reading Evonet's *Ad Acquisition and Subscription Chargeback Prevention Guide*: https://developer.evonetonline.com/v2.0.2/docs/ad-subscription-chargeback-prevention-guide . It covers clear charge disclosure, consent records, renewal notices, retry limits and handling chargebacks, which most often cause disputes for this kind of business.
+> Because you acquire customers through ads and charge on a trial or subscription basis, we recommend reading Evonet's *Chargeback Prevention for Ad-Driven Acquisition & Subscriptions* guide. It covers clear charge disclosure, consent records, renewal notices, retry limits and handling chargebacks, which most often cause disputes for this kind of business.
 
-Language: the guide is published **only in Chinese**. For a Chinese-speaking merchant, give the tip in Chinese with the link. For an English-speaking merchant, give the tip in English, say plainly that the official guide is available only in Chinese, and offer to summarize it in English from the page text. Do not claim an English version exists. For English-speaking merchants, point the related general pages to the English set (`/docs/...`) as described in `shared/merchant-tips.md`.
+Link in the merchant's language (v2.1):
+
+- English: https://developer.evonetonline.com/docs/ad-subscription-chargeback-prevention-guide (title: *Chargeback Prevention for Ad-Driven Acquisition & Subscriptions*)
+- 中文: https://developer.evonetonline.com/v2.1.2/docs/ad-subscription-chargeback-prevention-guide （标题：《广告获客与订阅业务拒付防控指南》）
 
 Then continue with the merchant's actual question. Mention a specific rule below only when it is relevant to what they asked.
 
 ## Official guide
 
-- **Ad Acquisition and Subscription Chargeback Prevention Guide** (Chinese): `https://developer.evonetonline.com/v2.0.2/docs/ad-subscription-chargeback-prevention-guide.md`
+Fetch the guide (add `.md`) only when the merchant wants details or the plan needs a specific rule; use the version in the merchant's language. Only the v2.1 English and v2.1 中文 versions are authoritative; do not use v2.0 or v1.0. If the fetch fails, retry once; if it still fails, say so and do not reconstruct the guide from memory. Its own disclaimer applies: it gives general operating and risk advice, is not legal advice, and does not replace card-scheme rules, applicable law, the merchant agreement or Evonet's specific requirements.
 
-Fetch it only when the merchant wants details or the plan needs a specific rule. The page is published under the `v2.0.2` path. The official index also lists it under the Chinese slug `/docs/广告获客与订阅业务拒付防控指南` (percent-encode it when fetching); the English-slug path `/docs/ad-subscription-chargeback-prevention-guide` returned 404 when this file was written. If the fetch fails, retry once; if it still fails, say so and do not reconstruct the guide from memory. Its own disclaimer applies: it gives general operating and risk advice, is not legal advice, and does not replace card-scheme rules, applicable law, the merchant agreement or Evonet's specific requirements.
-
-Related official pages the guide points to (fetch when the plan touches them; use the English set `/docs/<slug>` for English-speaking merchants and `/v2.0.2/docs/<slug>` for Chinese-speaking ones; the dispute page is Chinese only):
+Related official pages the guide points to (fetch when the plan touches them; build the v2.1 link in the merchant's language as described in `shared/merchant-tips.md`):
 
 | Topic | Slug |
 |---|---|
@@ -28,7 +29,7 @@ Related official pages the guide points to (fetch when the plan touches them; us
 | Card and wallet subscription integration | `subscription-integration-guide` |
 | Network Token status and updates | `network-token` |
 | Monitoring thresholds and self-check | `evonet-merchant-chargeback-and-fraud-monitoring-guideline` |
-| Handling a dispute | `dispute-merchant-operating-instructions` (zh only) |
+| Handling a dispute | `dispute-merchant-operating-instructions` |
 
 ## Points to raise when relevant (summarized from the official guide)
 
