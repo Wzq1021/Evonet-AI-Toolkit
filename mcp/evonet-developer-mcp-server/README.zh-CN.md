@@ -151,7 +151,7 @@ npm test        # 可选：本地 mock 冒烟测试
 
 ## 版本
 
-遵循 Semver。当前 `1.2.0`（凭据改为仅环境变量，移除 `configure_evonet` / `clear_config`；1.1.0 → 1.2.0：新增 `diagnose_payment`、`docs_search`、`docs_read`、`EVONET_DEBUG_LOG`、`docs` 分组。1.0.0 → 1.1.0：相对 1.0.0：补全缺失源文件、`create_interaction` 修正为同时返回 sessionID/linkUrl、新增钱包订阅工具、官方 200+ 结果码、工具分组/只读/生产保护）。
+遵循 Semver。当前 `1.3.0`（属于 Evonet AI Toolkit 1.0.0，见仓库根目录 `CHANGELOG.md`。1.2.0 → 1.3.0：`check_connection` 返回 `connected` / `summary`；含凭据的请求只发往官方地址；拒绝重定向；KeyID 与 PII 脱敏；调试日志强制权限。更早：凭据改为仅环境变量，移除 `configure_evonet` / `clear_config`；1.1.0 → 1.2.0：新增 `diagnose_payment`、`docs_search`、`docs_read`、`EVONET_DEBUG_LOG`、`docs` 分组。1.0.0 → 1.1.0：相对 1.0.0：补全缺失源文件、`create_interaction` 修正为同时返回 sessionID/linkUrl、新增钱包订阅工具、官方 200+ 结果码、工具分组/只读/生产保护）。
 
 ## License
 

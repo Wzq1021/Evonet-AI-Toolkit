@@ -64,6 +64,15 @@ For a sandbox account, contact your Evonet account manager (contact@evonetglobal
 
 The AI confirms the requirements and picks a method, writes `EVONET_INTEGRATION_PLAN.md` and waits for your approval, generates the code, and finally creates an order through the MCP and checks the result.
 
+## Versions and updates
+
+Current release: **v1.0.0** (see [CHANGELOG.md](./CHANGELOG.md); the latest version is always in [version.json](./version.json)).
+
+- **Most tip content updates on its own.** The integration Skill reads its merchant-tips file from this repository at run time, so new tips and links reach merchants without reinstalling. The installed copy is used when the fetch fails.
+- **The Skills tell you when to update.** Once per conversation they check `version.json` and mention a newer release with the update command.
+- **Update to the latest:** `npx --yes skills update`, or `git pull` and copy the `skills/` folders again (a symlinked folder updates automatically). Rebuild and restart the MCP after updating it (`npm ci && npm run build`).
+- **Install a fixed version:** `npx --yes skills add Wzq1021/Evonet-AI-Toolkit#v1.0.0 --project --skill "*" --agent <agent> --yes`, or `git clone --branch v1.0.0 https://github.com/Wzq1021/Evonet-AI-Toolkit.git evonet-ai`.
+
 ## Design principles
 
 - **Facts come from the official docs**: endpoints, fields, statuses and result codes are taken from the [Evonet Developer Center](https://developer.evonetonline.com). Where the docs are silent (for example webhook signatures), the Skill says "not covered by the official docs" instead of guessing.

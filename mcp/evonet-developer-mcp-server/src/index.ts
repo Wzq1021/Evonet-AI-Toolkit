@@ -8,7 +8,7 @@ import { searchDocs, readDoc } from './docs';
 import { diagnose } from './diagnose';
 import { TEST_CARDS, PAYMENT_METHODS, ACTION_FLOWS, RESULT_CODES, RESULT_CODE_CATEGORIES, STATUS_GUIDE } from './data';
 
-const SERVER_VERSION = '1.2.0';
+const SERVER_VERSION = '1.3.0';
 
 // ---------------------------------------------------------------------------
 // Tool groups and access control (enable only the tools you need)

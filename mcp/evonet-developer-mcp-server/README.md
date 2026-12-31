@@ -151,7 +151,7 @@ All `create_*` tools accept an `extra` parameter for fields not listed separatel
 
 ## Versions
 
-Follows Semver. Current version `1.2.0`. Credentials are now read from environment variables only, and `configure_evonet` / `clear_config` were removed. 1.1.0 → 1.2.0: added `diagnose_payment`, `docs_search`, `docs_read`, `EVONET_DEBUG_LOG` and the `docs` group. 1.0.0 → 1.1.0: added the missing source files, fixed `create_interaction` to return both sessionID and linkUrl, added the wallet-subscription tools, the 200+ official result codes, tool groups, read-only mode and production protection.
+Follows Semver. Current version `1.3.0` (part of Evonet AI Toolkit 1.0.0; see the repository `CHANGELOG.md`). 1.2.0 → 1.3.0: `check_connection` returns `connected` / `summary`, official-endpoint guard for credential-bearing requests, redirects refused, KeyID and PII masking, debug-log permissions enforced. Earlier: Credentials are now read from environment variables only, and `configure_evonet` / `clear_config` were removed. 1.1.0 → 1.2.0: added `diagnose_payment`, `docs_search`, `docs_read`, `EVONET_DEBUG_LOG` and the `docs` group. 1.0.0 → 1.1.0: added the missing source files, fixed `create_interaction` to return both sessionID and linkUrl, added the wallet-subscription tools, the 200+ official result codes, tool groups, read-only mode and production protection.
 
 ## License
 

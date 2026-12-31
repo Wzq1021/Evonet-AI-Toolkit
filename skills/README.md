@@ -61,9 +61,11 @@ mkdir -p ~/.kiro/skills && cp -r evonet-ai/skills/evonet-integration-assistant ~
 
 The repository layout (`skills/<name>/SKILL.md`) follows the [Agent Skills](https://agentskills.io/) convention, so `npx skills add <repo> --skill <name> -a <agent>` should normally work. **We have not run this command**; try it once before relying on it.
 
-### Updating
+### Updating and versions
 
-After the Skills change, run `git pull` and copy them again (or symlink the folder from the repository so updates apply automatically):
+Each release is tagged `v<version>` (see the repository `CHANGELOG.md` and `version.json`). The Skills check `version.json` once per conversation and mention a newer release. Merchant tips are read from the repository at run time, so they stay current without updating.
+
+To update: `npx --yes skills update`, or run `git pull` and copy the Skills again (or symlink the folder from the repository so updates apply automatically). To install a fixed version: add `#v<version>` to the repository in `npx skills add`, or `git clone --branch v<version>`.
 
 ```bash
 ln -s "$(pwd)/evonet-ai/skills/evonet-integration-assistant" <your project>/.kiro/skills/evonet-integration-assistant

@@ -7,6 +7,13 @@ description: Use this skill when a merchant needs to check Evonet reconciliation
 
 Based on the public Evonet documentation (`docs/reconciliation-guide`, `docs/transactions-reconciliations`, `docs/reconciliation-and-finance`). **Do not infer anything the docs do not state**: for example, the full column definitions of each file are defined by the official "Reconciliation Files and Reports Specification" PDF and the real files you receive.
 
+
+## Version and updates
+
+This Skill is part of **Evonet AI Toolkit v1.0.0**.
+
+Once per conversation, at the first reply, fetch `https://raw.githubusercontent.com/Wzq1021/Evonet-AI-Toolkit/main/version.json`. If its `toolkit` value is newer than the version above, add one line telling the user a newer release exists, with the changelog link and the update command from that file (`npx --yes skills update`, or `git pull` and copy the Skills again). Never block or delay the answer for this, do not repeat it, and skip it silently if the fetch fails.
+
 ## Ask First (all questions in one go)
 
 1. Integration method: Direct API, or LinkPay / Drop-in? (This decides which fields the merchant side uses as keys.)

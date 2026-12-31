@@ -1,5 +1,7 @@
 # Tips to give merchants
 
+> The always-current copy of this file is `https://raw.githubusercontent.com/Wzq1021/Evonet-AI-Toolkit/main/skills/evonet-integration-assistant/references/shared/merchant-tips.md`; the Skill reads it first and falls back to the installed copy. Edit this file in the repository to update every merchant at once.
+
 When a merchant's question or situation matches a row below, **answer the question first, then add a short tip** pointing to the official Evonet page. Tips are recommendations, not gates.
 
 ## Rules

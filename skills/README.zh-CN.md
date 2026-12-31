@@ -61,9 +61,11 @@ mkdir -p ~/.kiro/skills && cp -r evonet-ai/skills/evonet-integration-assistant ~
 
 本仓库的布局（`skills/<name>/SKILL.md`）与 [Agent Skills](https://agentskills.io/) 约定一致，通常可以用 `npx skills add <repo> --skill <name> -a <agent>` 安装。**我们没有实际跑过这条命令**，团队先试一次再写进正式文档。
 
-### 更新
+### 更新与版本
 
-Skill 更新后，团队成员 `git pull` 再重新复制即可（或用符号链接指向仓库里的目录，更新自动生效）：
+每次发布都打 `v<版本号>` 标签（见仓库根目录 `CHANGELOG.md` 与 `version.json`）。Skill 每次对话检查一次 `version.json`，有新版本时会提示。商户提示内容在使用时从仓库读取，无需更新即保持最新。
+
+更新：`npx --yes skills update`，或 `git pull` 后重新复制（也可用符号链接指向仓库里的目录，更新自动生效）。安装指定版本：在 `npx skills add` 的仓库名后加 `#v<版本号>`，或 `git clone --branch v<版本号>`。
 
 ```bash
 ln -s "$(pwd)/evonet-ai/skills/evonet-integration-assistant" <你的项目>/.kiro/skills/evonet-integration-assistant

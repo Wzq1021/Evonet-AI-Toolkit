@@ -1,0 +1,11 @@
+{
+  "toolkit": "1.0.0",
+  "released": "2026-12-31",
+  "mcp": "1.3.0",
+  "changelog": "https://github.com/Wzq1021/Evonet-AI-Toolkit/blob/main/CHANGELOG.md",
+  "update": {
+    "npx": "npx --yes skills update",
+    "git": "git pull, then copy the skills/ folders again (a symlinked folder updates automatically)",
+    "pin": "npx --yes skills add Wzq1021/Evonet-AI-Toolkit#v<version> --project --skill \"*\" --agent <agent> --yes"
+  }
+}

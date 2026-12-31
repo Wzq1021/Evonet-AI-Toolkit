@@ -64,6 +64,15 @@ npm ci && npm run build
 
 AI 会先确认需求并选型，输出 `EVONET_INTEGRATION_PLAN.md` 等你确认，再生成代码，最后通过 MCP 建单并验证结果。
 
+## 版本与更新
+
+当前版本：**v1.0.0**（更新记录见 [CHANGELOG.md](./CHANGELOG.md)，最新版本号始终在 [version.json](./version.json)）。
+
+- **大部分提示内容自动更新**：集成 Skill 每次使用时从本仓库读取最新的商户提示文件，新增的提示和链接无需重装即可生效；读取失败时使用本地安装的版本。
+- **Skill 会提醒更新**：每次对话检查一次 `version.json`，有新版本时附一句提示和更新命令。
+- **更新到最新版**：`npx --yes skills update`，或 `git pull` 后重新复制 `skills/` 目录（用符号链接的目录会自动更新）。MCP 更新后需重新构建并重启（`npm ci && npm run build`）。
+- **安装指定版本**：`npx --yes skills add Wzq1021/Evonet-AI-Toolkit#v1.0.0 --project --skill "*" --agent <agent> --yes`，或 `git clone --branch v1.0.0 https://github.com/Wzq1021/Evonet-AI-Toolkit.git evonet-ai`。
+
 ## 设计原则
 
 - **事实来自官方文档**：端点、字段、状态、结果码取自 [Evonet 开发者中心](https://developer.evonetonline.com)。官方没写的（如 Webhook 签名），明确标注「官方文档未覆盖」，不编造。
