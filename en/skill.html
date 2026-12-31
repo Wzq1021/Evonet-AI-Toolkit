@@ -373,7 +373,7 @@ body.landing{background:#080f1b;color:#EBF2F9}
     <ul>
       <li>When describing your needs, state the payment scenario (for example one-time, subscription or saved-card payments), the market and the currency. Vague descriptions lead to wrong results.</li>
       <li>AI-generated code is a starting point. <b>Review the logic before deploying it.</b></li>
-      <li>The Skill follows the official Evonet docs; update it to the latest version regularly (see the FAQ).</li>
+      <li>Current version <b>v1.0.0</b>. Fast-changing content such as merchant tips is read live when the Skill runs, and the Skill tells you in the conversation when a newer version is available (see the FAQ).</li>
       <li>The Skills are written in English. The AI replies in the language you use (English or Chinese), and generated plan documents and setup guides follow your language too.</li>
       <li>The Skill is built from the official docs but <b>has not yet been tested against a real Evonet sandbox account</b>; see "Verification status" below.</li>
     </ul>
@@ -497,8 +497,15 @@ body.landing{background:#080f1b;color:#EBF2F9}
   <h2 id="faq">FAQ</h2>
 
   <details><summary>How do I update the Skill?</summary><div class="a">
-    <p>Reinstall the same way you first installed it. If it was installed in a project, do it in that same project:</p>
-    <p>Run <code>git pull</code> and copy the Skill folder again; or symlink to the folder in the repository from the start, so updates apply automatically.</p>
+    <p>Update the same way you first installed it. If it was installed in a project, do it in that same project:</p>
+    <p>Installed with npx: run <code>npx --yes skills update</code>. Copied with git: run <code>git pull</code> and copy the Skill folder again; with a symlink, <code>git pull</code> is enough.</p>
+    <p>What stays current without updating: merchant tips and official doc links are read from the repository when the Skill runs. The Skill also checks the version once per conversation and tells you when a newer one exists.</p>
+  </div></details>
+
+  <details><summary>Can I install a specific version?</summary><div class="a">
+    <p>Yes. Every release has a version number; see the <a href="https://github.com/Wzq1021/Evonet-AI-Toolkit/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> and <a href="https://github.com/Wzq1021/Evonet-AI-Toolkit/releases" target="_blank" rel="noopener">Releases</a>. Add <code>#v&lt;version&gt;</code> after the repository name to install that version, for example:</p>
+    <pre><code>npx --yes skills add Wzq1021/Evonet-AI-Toolkit#v1.0.0 --project --skill "*" --agent &lt;agent&gt; --yes</code></pre>
+    <p>With git: <code>git clone --branch v1.0.0 https://github.com/Wzq1021/Evonet-AI-Toolkit.git evonet-ai</code>.</p>
   </div></details>
 
   <details><summary>Do I need to invoke the Skill manually every time?</summary><div class="a">

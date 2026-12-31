@@ -373,7 +373,7 @@ body.landing{background:#080f1b;color:#EBF2F9}
     <ul>
       <li>向 AI 描述需求时，请说明支付场景（如单笔支付、订阅支付、绑卡支付）、市场与币种，避免模糊表述导致偏差。</li>
       <li>AI 生成的代码仅供参考，<b>务必审查代码逻辑后再部署上线</b>。</li>
-      <li>Skill 随 Evonet 官方文档同步整理，建议定期更新到最新版本（见常见问题）。</li>
+      <li>当前版本 <b>v1.0.0</b>。商户提示等常变内容会在使用时自动读取最新版；Skill 有新版本时会在对话中提醒你更新（见常见问题）。</li>
       <li>Skill 的内容为英文；AI 会按你使用的语言（中文或英文）回复，生成的方案文档和安装指南也使用你的语言。</li>
       <li>Skill 已按官方文档整理，但<b>尚未用真实 Evonet 沙箱账号联调</b>，见下方「验证情况」。</li>
     </ul>
@@ -497,8 +497,15 @@ body.landing{background:#080f1b;color:#EBF2F9}
   <h2 id="faq">常见问题</h2>
 
   <details><summary>如何更新 Skill？</summary><div class="a">
-    <p>按你最初的安装方式重新安装即可。如果之前装在某个项目里，请在同一个项目中操作：</p>
-    <p><code>git pull</code> 后重新复制 Skill 目录；或者一开始就用符号链接指向仓库里的目录，更新自动生效。</p>
+    <p>按你最初的安装方式更新。如果之前装在某个项目里，请在同一个项目中操作：</p>
+    <p>用 npx 安装的：运行 <code>npx --yes skills update</code>。用 git 复制的：<code>git pull</code> 后重新复制 Skill 目录；用符号链接的，<code>git pull</code> 后自动生效。</p>
+    <p>不更新也能用到的内容：商户提示和官方文档链接在 Skill 使用时从仓库读取最新版。Skill 每次对话会检查一次版本，有新版本时提醒你。</p>
+  </div></details>
+
+  <details><summary>能安装指定版本吗？</summary><div class="a">
+    <p>可以。每次发布都有版本号，更新内容见 <a href="https://github.com/Wzq1021/Evonet-AI-Toolkit/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a> 和 <a href="https://github.com/Wzq1021/Evonet-AI-Toolkit/releases" target="_blank" rel="noopener">Releases</a>。在仓库名后加 <code>#v版本号</code> 即可安装该版本，例如：</p>
+    <pre><code>npx --yes skills add Wzq1021/Evonet-AI-Toolkit#v1.0.0 --project --skill "*" --agent &lt;agent&gt; --yes</code></pre>
+    <p>用 git 时：<code>git clone --branch v1.0.0 https://github.com/Wzq1021/Evonet-AI-Toolkit.git evonet-ai</code>。</p>
   </div></details>
 
   <details><summary>需要每次手动调用 Skill 吗？</summary><div class="a">
